@@ -169,9 +169,7 @@ function renderDay() {
   const planned = fixedList.filter((f) => fixedDate(f.day) === selected &&
     !items.some((x) => x.fixedId === f.id && x.date.startsWith(selected.slice(0, 7))));
 
-  for (const it of groups.flatMap(([, list]) => list)) {
-    const group = groups.find(([, list]) => list.includes(it));
-    if (group[1][0] === it) addLine("group", group[0]);
+  const makeItem = (it) => {
     const li = document.createElement("li");
     li.className = "item";
 
@@ -205,9 +203,22 @@ function renderDay() {
 
     li.append(name, amt, edit, del);
     listEl.append(li);
+  };
+
+  // 고정지출 → 변동지출 → 수입 순서. 변동지출은 비어 있어도 구분해서 보여줌
+  const [fixedGroup, variableGroup, incomeGroup] = groups;
+  if (fixedGroup[1].length || planned.length) {
+    addLine("group", fixedGroup[0]);
+    fixedGroup[1].forEach(makeItem);
+    for (const f of planned) addLine("planned", `${f.name} ${won(f.amount)} · 예정 (아직 기록 전)`);
   }
-  for (const f of planned) addLine("planned", `📌 ${f.name} ${won(f.amount)} · 예정 (아직 기록 전)`);
-  $("empty").style.display = dayItems.length ? "none" : "block";
+  addLine("group", variableGroup[0] + " 내역");
+  variableGroup[1].forEach(makeItem);
+  if (!variableGroup[1].length) addLine("planned", "이 날은 아직 변동지출 내역이 없어요.");
+  if (incomeGroup[1].length) {
+    addLine("group", incomeGroup[0]);
+    incomeGroup[1].forEach(makeItem);
+  }
 }
 
 // 수정 시작: 입력 칸에 기존 내용을 채우기

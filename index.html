@@ -78,10 +78,9 @@
 
     <!-- 고정지출 -->
     <section class="no-print">
-      <h2 class="with-desc">📌 고정지출 <small>매달 나가는 돈이에요. 낸 달에 '○월에 기록'을 누르면 지출에 들어가요.</small></h2>
+      <h2 class="with-desc">📌 고정지출 <small>월세, 통신비, 구독료처럼 매달 나가는 돈을 적어 두세요.</small></h2>
       <p class="total">한 달 합계 <strong id="fixed-total">0원</strong></p>
       <ul id="fixed-list" class="list"></ul>
-      <p id="fixed-empty" class="empty">월세, 통신비, 구독료처럼 매달 나가는 돈을 적어 두세요.</p>
       <form id="fixed-form" class="form">
         <select id="fixed-category" aria-label="고정지출 분류"></select>
         <input type="text" id="fixed-name" maxlength="30" placeholder="이름 (예: 월세, 통신비)" required>
@@ -102,7 +101,6 @@
       </div>
       <p id="day-count" class="total"></p>
       <ul id="list" class="list"></ul>
-      <p id="empty" class="empty">이 날은 아직 내역이 없어요.</p>
       <form id="form" class="form">
         <div class="type-toggle">
           <label><input type="radio" name="type" value="expense" checked><span>지출</span></label>

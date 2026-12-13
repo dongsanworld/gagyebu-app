@@ -102,7 +102,6 @@ function renderFixed() {
   const month = fixedDate(1).slice(0, 7);
   renderFixedMonth(month);
   $("fixed-total").textContent = won(fixed.reduce((s, f) => s + f.amount, 0));
-  $("fixed-empty").hidden = fixed.length > 0;
 
   const list = $("fixed-list");
   list.innerHTML = "";
