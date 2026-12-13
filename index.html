@@ -62,13 +62,17 @@
       </div>
       <div id="days" class="days"></div>
     </section>
-    <aside class="fixed-month">
-      <h3 id="fixed-month-title"></h3>
-      <ul id="fixed-month-list"></ul>
-      <div class="split-totals">
-        <div class="box expense"><span>고정지출 합계</span><strong id="fixed-sum">0원</strong></div>
-        <div class="box expense"><span>변동지출 합계</span><strong id="variable-total">0원</strong></div>
-      </div>
+    <aside class="side">
+      <section class="fixed-month">
+        <h3 id="fixed-month-title"></h3>
+        <ul id="fixed-month-list"></ul>
+        <p class="card-total"><span>합계</span><strong id="fixed-sum">0원</strong></p>
+      </section>
+      <section class="fixed-month">
+        <h3 id="variable-month-title"></h3>
+        <ul id="variable-list"></ul>
+        <p class="card-total"><span>합계</span><strong id="variable-total">0원</strong></p>
+      </section>
     </aside>
     </div>
 
@@ -92,6 +96,9 @@
         </div>
         <input type="text" id="memo" placeholder="내용 (예: 점심, 월급)" maxlength="30" required>
         <input type="number" id="amount" placeholder="금액" min="1" inputmode="numeric" required>
+        <label id="category-row" class="size-row">분류
+          <select id="category"></select>
+        </label>
         <input type="date" id="edit-date" max="2037-12-31" hidden>
         <button type="submit" id="submit-btn">추가하기</button>
         <button type="button" id="cancel-btn" class="sub" hidden>수정 취소</button>

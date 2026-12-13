@@ -31,6 +31,16 @@ function won(n) {
   return n.toLocaleString("ko-KR") + "원";
 }
 
+// 분류 선택 상자 (지출일 때만 보임)
+for (const c of CATEGORIES) $("category").append(new Option(c, c));
+let categoryPicked = false; // 직접 골랐으면 자동 짐작을 멈춤
+
+function setCategory(value, picked) {
+  $("category").value = CATEGORIES.includes(value) ? value : "기타";
+  categoryPicked = picked;
+  $("category-row").hidden = form.querySelector("input[name=type]:checked").value !== "expense";
+}
+
 // 달력 칸은 좁아서 큰 금액은 "200만"처럼 줄여서 표시
 function short(n) {
   if (n < 100000) return n.toLocaleString("ko-KR");
@@ -149,6 +159,12 @@ function renderDay() {
     const name = document.createElement("span");
     name.className = "info";
     name.textContent = it.memo; // textContent: 입력값이 HTML로 해석되지 않아 안전
+    if (it.type === "expense") {
+      const tag = document.createElement("small");
+      tag.className = "tag";
+      tag.textContent = it.fixedId ? "고정지출" : it.category || "기타";
+      name.append(tag);
+    }
 
     const amt = document.createElement("span");
     amt.className = "amt " + it.type;
@@ -180,6 +196,7 @@ function startEdit(it) {
   form.querySelector(`input[name=type][value=${it.type}]`).checked = true;
   memoInput.value = it.memo;
   amountInput.value = it.amount;
+  setCategory(it.category, true);
   $("edit-date").value = it.date;
   $("edit-date").hidden = false;
   $("edit-date").required = true;
@@ -193,6 +210,7 @@ function stopEdit() {
   if (editingId === null) return;
   editingId = null;
   form.reset();
+  setCategory("기타", false);
   $("edit-date").hidden = true;
   $("edit-date").required = false;
   $("submit-btn").textContent = "추가하기";
@@ -247,12 +265,14 @@ form.addEventListener("submit", (e) => {
     type: form.querySelector("input[name=type]:checked").value,
     memo: memoInput.value.trim(),
     amount: Number(amountInput.value),
+    category: $("category").value,
   };
 
   if (editingId === null) {
     items.push({ id: Date.now(), ...data, date: selected });
     memoInput.value = "";
     amountInput.value = "";
+    setCategory("기타", false);
   } else {
     const date = $("edit-date").value;
     items = items.map((x) => (x.id === editingId ? { ...x, ...data, date } : x));
@@ -268,6 +288,14 @@ form.addEventListener("submit", (e) => {
 });
 
 $("cancel-btn").addEventListener("click", stopEdit);
+
+memoInput.addEventListener("input", () => {
+  if (!categoryPicked) setCategory(guessCategory(memoInput.value), false);
+});
+$("category").addEventListener("change", () => (categoryPicked = true));
+form.querySelectorAll("input[name=type]").forEach((r) =>
+  r.addEventListener("change", () => setCategory($("category").value, categoryPicked)));
+setCategory("기타", false);
 
 // ----- 제목 글씨와 크기 바꾸기 -----
 let title = JSON.parse(localStorage.getItem(TITLE_KEY) || "null") || { text: "내 가계부", size: 32 };
@@ -325,6 +353,7 @@ function fillForm(r) {
   form.querySelector("input[name=type][value=expense]").checked = true;
   memoInput.value = r.memo;
   amountInput.value = r.amount;
+  setCategory(guessCategory(r.memo), false);
   smsMessage("내용을 확인하고 '추가하기'를 눌러 주세요.");
   form.scrollIntoView({ behavior: "smooth", block: "center" });
 }
@@ -345,7 +374,7 @@ function applySms(text) {
     // 날짜·시간·금액·가게가 모두 같으면 같은 문자로 봅니다.
     const same = items.some((x) => x.date === r.date && x.amount === r.amount && x.memo === r.memo && x.smsTime === r.time);
     if (same) { duplicated++; continue; }
-    const item = { id: Date.now() + added.length, type: "expense", memo: r.memo, amount: r.amount, date: r.date, smsTime: r.time };
+    const item = { id: Date.now() + added.length, type: "expense", memo: r.memo, amount: r.amount, date: r.date, smsTime: r.time, category: guessCategory(r.memo) };
     items.push(item);
     added.push(item);
   }

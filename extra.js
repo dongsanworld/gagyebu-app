@@ -26,11 +26,23 @@ function makeButton(text, onClick) {
 function renderFixedMonth(month) {
   const sorted = [...fixed].sort((a, b) => a.day - b.day);
   $("fixed-month-title").textContent = `📌 ${viewMonth + 1}월 고정지출`;
+  $("variable-month-title").textContent = `🛒 ${viewMonth + 1}월 변동지출`;
 
   // 변동지출 = 이 달 지출 중 고정지출로 기록한 것을 뺀 나머지
   const monthExpense = items.filter((x) => x.type === "expense" && x.date.startsWith(month));
   const isFixed = (x) => sorted.some((f) => f.id === x.fixedId);
-  const variable = sum(monthExpense.filter((x) => !isFixed(x)), "expense");
+  const variableItems = monthExpense.filter((x) => !isFixed(x));
+  const variable = sum(variableItems, "expense");
+  const categoryOf = (x) => (CATEGORIES.includes(x.category) ? x.category : "기타");
+  $("variable-list").replaceChildren(...CATEGORIES.map((c) => {
+    const li = document.createElement("li");
+    const name = document.createElement("span");
+    name.textContent = c;
+    const amt = document.createElement("span");
+    amt.textContent = won(sum(variableItems.filter((x) => categoryOf(x) === c), "expense"));
+    li.append(name, amt);
+    return li;
+  }));
   // 고정 쪽은 이미 기록했으면 기록한 금액, 아직이면 예정 금액
   const fixedSum = sorted.reduce((s, f) => {
     const done = monthExpense.filter((x) => x.fixedId === f.id);

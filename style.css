@@ -81,10 +81,13 @@ button[type=submit] { padding: 12px; font-size: 16px; border: 0; border-radius: 
 @media (min-width: 820px) {
   .app { max-width: 760px; }
   .cal-row { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 8px; align-items: start; }
-  .fixed-month { margin-top: 0; }
+  .side { margin-top: 0; }
 }
 .sms-msg button { border: 0; border-radius: 6px; padding: 4px 10px; background: #111827; color: #fff; cursor: pointer; }
-.split-totals { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-.split-totals .box { border: 1px solid #e5e7eb; box-shadow: none; }
-@media (min-width: 820px) { .split-totals { grid-template-columns: 1fr; } }
+.side { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.side .fixed-month { margin-top: 0; }
+.card-total { display: flex; justify-content: space-between; margin: 8px 0 0; padding-top: 6px; border-top: 1px solid #e5e7eb; font-weight: bold; }
+.card-total strong { color: #e11d48; }
+.size-row select { flex: 1; padding: 10px; font: inherit; font-size: 16px; border: 1px solid #d5d9e3; border-radius: 8px; background: #fff; }
+.item .tag { display: block; color: #888; font-size: 12px; }
 .empty { text-align: center; color: #888; }

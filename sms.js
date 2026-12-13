@@ -41,4 +41,22 @@ function parseCardSms(text, now = new Date()) {
   return { amount, date, time, approved: /승인/.test(text), memo: (memo || "카드 결제").slice(0, 30) };
 }
 
+// ----- 변동지출 분류 -----
+const CATEGORIES = ["식비", "외식", "교통", "의료", "생활", "쇼핑", "여가", "육아", "기타"];
+
+// 가게 이름이나 내용으로 분류를 짐작합니다. 틀리면 '수정'에서 바꾸면 됩니다.
+function guessCategory(memo) {
+  const rules = [
+    ["의료", /병원|의원|약국|치과|한의원/],
+    ["육아", /어린이집|유치원|키즈|베이비|분유|기저귀/],
+    ["여가", /CGV|메가박스|시네마|영화|노래|PC방|헬스|넷플릭스/i],
+    ["교통", /택시|버스|지하철|주유|코레일|SRT|카카오T|톨게이트|주차/i],
+    ["외식", /식당|김밥|분식|치킨|피자|버거|맥도날드|국밥|커피|카페|스타벅스|배달|배민|요기요|점심|저녁/],
+    ["식비", /마트|GS25|CU|세븐일레븐|편의점|반찬|정육|청과/i],
+    ["생활", /다이소|올리브영|세탁|관리비|통신|미용/],
+    ["쇼핑", /쿠팡|무신사|백화점|아울렛|11번가|G마켓/i],
+  ];
+  return rules.find(([, re]) => re.test(memo))?.[0] || "기타";
+}
+
 if (typeof module !== "undefined") module.exports = parseCardSms; // PC에서 시험할 때 사용
