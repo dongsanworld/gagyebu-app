@@ -131,7 +131,7 @@ function renderFixed() {
     info.className = "info";
     info.textContent = f.name;
     const small = document.createElement("small");
-    small.textContent = `매월 ${f.day}일 · ${fixedCategoryOf(f)}`;
+    small.textContent = `매월 ${f.day}일 · ${fixedCategoryOf(f)}${origText(f.orig)}`;
     info.append(small);
 
     const amt = document.createElement("span");
@@ -144,7 +144,7 @@ function renderFixed() {
         if (!confirm(`${viewMonth + 1}월에 기록한 "${f.name}"을(를) 취소할까요?`)) return;
         items = items.filter((x) => !(x.fixedId === f.id && x.date.startsWith(month)));
       } else {
-        items.push({ id: Date.now(), type: "expense", memo: f.name, amount: f.amount, date: fixedDate(f.day), fixedId: f.id });
+        items.push({ id: Date.now(), type: "expense", memo: f.name, amount: f.amount, orig: f.orig, date: fixedDate(f.day), fixedId: f.id });
       }
       save();
       render();
@@ -153,7 +153,7 @@ function renderFixed() {
     const edit = makeButton("수정", () => {
       editingFixedId = f.id;
       $("fixed-name").value = f.name;
-      $("fixed-amount").value = f.amount;
+      setMoney($("fixed-amount"), f);
       $("fixed-day").value = f.day;
       $("fixed-category").value = fixedCategoryOf(f);
       fixedCategoryPicked = true;
@@ -196,7 +196,7 @@ $("fixed-form").addEventListener("submit", (e) => {
   e.preventDefault();
   const data = {
     name: $("fixed-name").value.trim(),
-    amount: Number($("fixed-amount").value),
+    ...readMoney($("fixed-amount")),
     day: Number($("fixed-day").value),
     category: $("fixed-category").value,
   };
@@ -211,7 +211,7 @@ $("fixed-form").addEventListener("submit", (e) => {
     // 보고 있는 달에 이미 기록했다면 그 내역도 같이 고침
     const month = fixedDate(1).slice(0, 7);
     items = items.map((x) => (x.fixedId === editingFixedId && x.date.startsWith(month)
-      ? { ...x, memo: data.name, amount: data.amount, date: fixedDate(data.day) } : x));
+      ? { ...x, memo: data.name, amount: data.amount, orig: data.orig, date: fixedDate(data.day) } : x));
     save();
   }
   saveFixed();
@@ -287,7 +287,7 @@ function fillPrintReport() {
   // 아직 '기록'하지 않은 고정지출도 합계에 들어가므로 예정으로 함께 인쇄
   for (const f of fixed) {
     if (isActiveFixed(f, month) && !rows.some((x) => x.fixedId === f.id)) {
-      rows.push({ type: "expense", memo: f.name + " (예정)", amount: f.amount, date: fixedDate(f.day), fixedId: f.id });
+      rows.push({ type: "expense", memo: f.name + " (예정)", amount: f.amount, orig: f.orig, date: fixedDate(f.day), fixedId: f.id });
     }
   }
   rows.sort((a, b) => a.date.localeCompare(b.date));

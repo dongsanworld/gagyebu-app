@@ -55,6 +55,9 @@ function setCategory(value, picked) {
 }
 
 // 달력 칸은 좁아서 큰 금액은 "200만"처럼 줄여서 표시
+// 외화로 적은 내역에는 원래 금액도 함께 표시
+const origText = (orig) => (orig ? ` · ${orig.currency === "USD" ? "$" : "¥"}${orig.amount.toLocaleString("ko-KR")}` : "");
+
 function short(value) {
   const n = toCurrency(value);
   if (n < 100000) return n.toLocaleString("ko-KR", { maximumFractionDigits: n < 100 ? 1 : 0 });
@@ -207,7 +210,7 @@ function renderDay() {
     name.textContent = it.memo; // textContent: 입력값이 HTML로 해석되지 않아 안전
     const tag = document.createElement("small");
     tag.className = "tag";
-    tag.textContent = it.category || "기타";
+    tag.textContent = (it.category || "기타") + origText(it.orig);
     name.append(tag);
 
     const amt = document.createElement("span");
@@ -238,7 +241,7 @@ function startEdit(it) {
   if (it.type === "income") return startIncomeEdit(it); // 수입은 수입 칸에서 수정
   editingId = it.id;
   memoInput.value = it.memo;
-  amountInput.value = it.amount;
+  setMoney(amountInput, it);
   setCategory(it.category, true);
   $("edit-date").value = it.date;
   $("edit-date").hidden = false;
@@ -308,14 +311,14 @@ form.addEventListener("submit", (e) => {
   const data = {
     type: "expense", // 이 칸은 지출만. 수입은 달력 밑 '수입' 칸에서
     memo: memoInput.value.trim(),
-    amount: Number(amountInput.value),
+    ...readMoney(amountInput),
     category: $("category").value,
   };
 
   if (editingId === null) {
     items.push({ id: Date.now(), ...data, date: selected });
     memoInput.value = "";
-    amountInput.value = "";
+    clearMoney(amountInput);
     setCategory("기타", false);
   } else {
     const date = $("edit-date").value;
@@ -393,7 +396,7 @@ function goToDate(date) {
 function fillForm(r) {
   goToDate(r.date);
   memoInput.value = r.memo;
-  amountInput.value = r.amount;
+  setMoney(amountInput, { amount: r.amount });
   setCategory(guessCategory(r.memo), false);
   smsMessage("내용을 확인하고 '변동지출 저장'을 눌러 주세요.");
   form.scrollIntoView({ behavior: "smooth", block: "center" });

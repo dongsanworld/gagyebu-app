@@ -127,6 +127,11 @@ button[type=submit] { padding: 12px; font-size: 16px; border: 0; border-radius: 
 .income-group strong { color: #e11d48; }
 .empty { text-align: center; color: #888; }
 .print-only { display: none; }
+.money-row { display: flex; gap: 6px; }
+.form .money-row select { flex: 0 0 104px; padding: 10px 6px; }
+.form .money-row input { flex: 1; min-width: 0; }
+.money-hint { font-size: 13px; color: #555; }
+.money-hint:empty { display: none; }
 .currency { display: flex; gap: 4px; margin-bottom: 8px; }
 .currency button { flex: 1; padding: 9px 4px; font: inherit; font-size: 15px; border: 0; border-radius: 8px; background: #eceff5; color: #222; cursor: pointer; }
 .currency button.on { background: #111827; color: #fff; font-weight: bold; }
