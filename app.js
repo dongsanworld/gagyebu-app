@@ -262,6 +262,7 @@ function render() {
   renderDay();
   if (typeof renderFixed === "function") renderFixed();
   if (typeof renderIncome === "function") renderIncome();
+  if (typeof renderChart === "function") renderChart();
 }
 
 // 달 이동: 이번 달이면 오늘을, 다른 달이면 1일을 선택

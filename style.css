@@ -104,6 +104,20 @@ button[type=submit] { padding: 12px; font-size: 16px; border: 0; border-radius: 
 #cat-form { margin-top: 8px; }
 .day-summary.one { grid-template-columns: 1fr; }
 .side .card-total.month { margin-top: 0; border-top: 0; }
+.legend { margin: 0 2px; font-size: 13px; color: #555; }
+.legend .key { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin: 0 4px 0 0; }
+.legend .key.out { margin-left: 12px; }
+.key.in, .fill.in { background: #e11d48; }
+.key.out, .fill.out { background: #2563eb; }
+.chart { background: #fff; border-radius: 12px; padding: 6px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+.chart-row { display: flex; align-items: center; gap: 8px; width: 100%; padding: 5px 4px; border: 0; border-radius: 8px; background: none; color: inherit; font-family: inherit; cursor: pointer; }
+.chart-row.current { background: #f1f5f9; font-weight: bold; }
+.chart-row .month { width: 34px; flex-shrink: 0; text-align: right; font-size: 13px; }
+.chart-row .bars { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.bar-line { display: flex; align-items: center; gap: 6px; }
+.bar-line .track { flex: 1; min-width: 0; height: 9px; border-left: 1px solid #cbd5e1; }
+.bar-line .fill { display: block; height: 100%; border-radius: 0 4px 4px 0; }
+.bar-line .value { width: 92px; flex-shrink: 0; text-align: right; font-size: 11px; line-height: 14px; color: #333; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .empty { text-align: center; color: #888; }
 .print-only { display: none; }
 @media print {
