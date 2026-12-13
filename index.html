@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>내 가계부</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="가계부">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <h1>내 가계부</h1>
+
+    <!-- 합계 -->
+    <section class="summary">
+      <div class="box income"><span>수입</span><strong id="sum-income">0원</strong></div>
+      <div class="box expense"><span>지출</span><strong id="sum-expense">0원</strong></div>
+      <div class="box balance"><span>잔액</span><strong id="sum-balance">0원</strong></div>
+    </section>
+
+    <!-- 입력 폼 -->
+    <form id="form" class="form">
+      <div class="type-toggle">
+        <label><input type="radio" name="type" value="expense" checked><span>지출</span></label>
+        <label><input type="radio" name="type" value="income"><span>수입</span></label>
+      </div>
+      <input type="text" id="memo" placeholder="내용 (예: 점심, 월급)" maxlength="30" required>
+      <input type="number" id="amount" placeholder="금액" min="1" inputmode="numeric" required>
+      <input type="date" id="date" required>
+      <button type="submit">추가하기</button>
+    </form>
+
+    <!-- 목록 -->
+    <section>
+      <h2>내역</h2>
+      <ul id="list" class="list"></ul>
+      <p id="empty" class="empty">아직 내역이 없어요. 위에서 추가해 보세요!</p>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
