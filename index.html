@@ -64,16 +64,41 @@
         <h3 id="fixed-month-title"></h3>
         <ul id="fixed-month-list"></ul>
         <p class="card-total"><span>매달 합계</span><strong id="fixed-sum">0원</strong></p>
+        <button type="button" id="fixed-cat-edit" class="cat-edit">✏️ 분류 수정</button>
       </section>
       <section class="fixed-month">
         <h3 id="variable-month-title"></h3>
         <ul id="variable-list"></ul>
         <p class="card-total"><span>합계</span><strong id="variable-total">0원</strong></p>
+        <button type="button" id="variable-cat-edit" class="cat-edit">✏️ 분류 수정</button>
       </section>
     </aside>
     </div>
 
+    <form id="cat-form" class="form" hidden>
+      <strong id="cat-title"></strong>
+      <p id="cat-msg" class="note" role="status"></p>
+      <div id="cat-rows"></div>
+      <button type="button" id="cat-add" class="sub">+ 분류 추가</button>
+      <button type="submit">분류 저장</button>
+      <button type="button" id="cat-cancel" class="sub">취소</button>
+    </form>
+
     <p id="forecast-note" class="note" hidden>2028년 이후 공휴일은 현재 법 기준 예상이에요. (선거일·임시공휴일 제외)</p>
+
+    <!-- 수입 -->
+    <section class="no-print">
+      <h2 class="with-desc">💰 수입 <small>월급, 용돈처럼 들어온 돈을 적어 두세요.</small></h2>
+      <p class="total">이번 달 수입 <strong id="income-total">0원</strong></p>
+      <ul id="income-list" class="list"></ul>
+      <form id="income-form" class="form">
+        <input type="date" id="income-date" max="2037-12-31" required aria-label="받은 날짜">
+        <input type="text" id="income-memo" maxlength="30" placeholder="내용 (예: 월급, 용돈)" required>
+        <input type="number" id="income-amount" min="1" inputmode="numeric" placeholder="금액" required>
+        <button type="submit" id="income-submit">수입 저장</button>
+        <button type="button" id="income-cancel" class="sub" hidden>수정 취소</button>
+      </form>
+    </section>
 
     <!-- 고정지출 -->
     <section class="no-print">
@@ -95,22 +120,17 @@
       <h2 class="with-desc">🛒 변동지출 <small>식비, 외식, 교통처럼 그때그때 쓰는 돈을 적어 두세요.</small></h2>
       <p id="form-date" class="total"></p>
       <form id="form" class="form">
-        <div class="type-toggle">
-          <label><input type="radio" name="type" value="expense" checked><span>지출</span></label>
-          <label><input type="radio" name="type" value="income"><span>수입</span></label>
-        </div>
         <div id="category-row" class="size-row"><select id="category" aria-label="지출 분류"></select></div>
-        <input type="text" id="memo" placeholder="내용 (예: 점심, 월급)" maxlength="30" required>
+        <input type="text" id="memo" placeholder="내용 (예: 점심, 커피)" maxlength="30" required>
         <input type="number" id="amount" placeholder="금액" min="1" inputmode="numeric" required>
         <input type="date" id="edit-date" max="2037-12-31" hidden>
         <button type="submit" id="submit-btn">변동지출 저장</button>
         <button type="button" id="cancel-btn" class="sub" hidden>수정 취소</button>
       </form>
       <h2 id="day-title"></h2>
-      <div class="summary day-summary">
+      <div class="summary day-summary two">
         <div class="box expense"><span>고정지출</span><strong id="day-fixed">0원</strong></div>
         <div class="box expense"><span>변동지출</span><strong id="day-variable">0원</strong></div>
-        <div class="box income"><span>수입</span><strong id="day-income">0원</strong></div>
       </div>
       <p id="day-count" class="total"></p>
       <ul id="list" class="list"></ul>
@@ -140,5 +160,7 @@
   <script src="sms.js"></script>
   <script src="app.js"></script>
   <script src="extra.js"></script>
+  <script src="cats.js"></script>
+  <script src="income.js"></script>
 </body>
 </html>

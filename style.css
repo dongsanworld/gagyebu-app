@@ -96,6 +96,13 @@ button[type=submit] { padding: 12px; font-size: 16px; border: 0; border-radius: 
 .with-desc small { font-size: 12px; font-weight: normal; color: #666; margin-left: 4px; }
 .form select, .size-row select { flex: 1; padding: 10px; font: inherit; font-size: 16px; border: 1px solid #d5d9e3; border-radius: 8px; background: #fff; }
 .item .tag { display: block; color: #888; font-size: 12px; }
+.cat-edit { margin-top: 8px; padding: 6px; border: 0; border-radius: 8px; background: #eceff5; font-size: 13px; cursor: pointer; }
+#cat-rows { display: flex; flex-direction: column; gap: 6px; }
+.cat-row { display: flex; gap: 6px; }
+.cat-row input { flex: 1; min-width: 0; }
+.cat-row button { border: 0; border-radius: 8px; padding: 0 14px; background: #eceff5; cursor: pointer; }
+#cat-form { margin-top: 8px; }
+.day-summary.two { grid-template-columns: 1fr 1fr; }
 .empty { text-align: center; color: #888; }
 .print-only { display: none; }
 @media print {
@@ -104,7 +111,7 @@ button[type=submit] { padding: 12px; font-size: 16px; border: 0; border-radius: 
   .app { max-width: none; padding: 0; }
   .print-only { display: block; }
   #print-month { text-align: center; }
-  .no-print, .month-nav, #today-label, #title-edit, #title-form, #print-btn, #sms-msg, #forecast-note, #day-panel { display: none !important; }
+  .no-print, .month-nav, #today-label, #title-edit, #title-form, #print-btn, #sms-msg, #forecast-note, #day-panel, .cat-edit, #cat-form { display: none !important; }
   .box, .calendar, .fixed-month { box-shadow: none; border: 1px solid #ccc; }
   .day.selected { border-color: transparent; background: none; }
   .day { min-height: 48px; }

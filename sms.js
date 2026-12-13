@@ -44,6 +44,17 @@ function parseCardSms(text, now = new Date()) {
 // ----- 변동지출 분류 -----
 const CATEGORIES = ["교통", "생활", "쇼핑", "식비", "여가", "외식", "육아", "의료", "기타"]; // ㄱㄴㄷ 순
 
+// 직접 수정한 분류가 있으면 불러옵니다.
+const CATEGORY_KEY = "gagyebu-categories";
+// ㄱㄴㄷ 순, '기타'는 맨 끝
+const sortCategories = (names) => [...names.filter((n) => n !== "기타").sort((a, b) => a.localeCompare(b, "ko")), "기타"];
+function loadCategories(target, kind) {
+  if (typeof localStorage === "undefined") return; // PC에서 시험할 때
+  const saved = JSON.parse(localStorage.getItem(CATEGORY_KEY) || "null");
+  if (Array.isArray(saved?.[kind])) target.splice(0, target.length, ...sortCategories(saved[kind]));
+}
+loadCategories(CATEGORIES, "variable");
+
 // 가게 이름이나 내용으로 분류를 짐작합니다. 틀리면 '수정'에서 바꾸면 됩니다.
 function guessCategory(memo) {
   const rules = [

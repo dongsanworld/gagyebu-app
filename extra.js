@@ -4,8 +4,9 @@ let fixed = JSON.parse(localStorage.getItem(FIXED_KEY) || "[]");
 let editingFixedId = null;
 
 const FIXED_CATEGORIES = ["경조사", "관리비", "교육", "렌탈", "보험", "세금", "연금", "통신", "기타"]; // ㄱㄴㄷ 순
+loadCategories(FIXED_CATEGORIES, "fixed");
 for (const c of FIXED_CATEGORIES) $("fixed-category").append(new Option(c, c));
-$("fixed-category").value = "관리비";
+$("fixed-category").value = defaultFixedCategory();
 let fixedCategoryPicked = false;
 
 // 분류가 없는 예전 항목은 이름으로 짐작
@@ -16,10 +17,15 @@ function guessFixedCategory(name) {
   ];
   return rules.find(([, re]) => re.test(name))?.[0] || "기타";
 }
-const fixedCategoryOf = (f) => (FIXED_CATEGORIES.includes(f.category) ? f.category : guessFixedCategory(f.name));
+const fixedCategoryOf = (f) => [f.category, guessFixedCategory(f.name), "기타"].find((c) => FIXED_CATEGORIES.includes(c));
+function defaultFixedCategory() {
+  return FIXED_CATEGORIES.includes("관리비") ? "관리비" : FIXED_CATEGORIES[0];
+}
 
 $("fixed-name").addEventListener("input", () => {
-  if (!fixedCategoryPicked) $("fixed-category").value = guessFixedCategory($("fixed-name").value);
+  if (fixedCategoryPicked) return;
+  const guess = guessFixedCategory($("fixed-name").value);
+  $("fixed-category").value = FIXED_CATEGORIES.includes(guess) ? guess : "기타";
 });
 $("fixed-category").addEventListener("change", () => (fixedCategoryPicked = true));
 
@@ -105,7 +111,8 @@ function renderFixed() {
 
   const list = $("fixed-list");
   list.innerHTML = "";
-  for (const f of [...fixed].sort((a, b) => a.day - b.day)) {
+  const order = (f) => FIXED_CATEGORIES.indexOf(fixedCategoryOf(f));
+  for (const f of [...fixed].sort((a, b) => order(a) - order(b) || a.day - b.day)) {
     const li = document.createElement("li");
     li.className = "item fixed-item";
 
@@ -159,7 +166,7 @@ function renderFixed() {
 function resetFixedForm() {
   editingFixedId = null;
   $("fixed-form").reset();
-  $("fixed-category").value = "관리비";
+  $("fixed-category").value = defaultFixedCategory();
   fixedCategoryPicked = false;
   $("fixed-submit").textContent = "고정지출 저장";
   $("fixed-cancel").hidden = true;
@@ -184,7 +191,7 @@ $("fixed-cancel").addEventListener("click", resetFixedForm);
 
 // ----- 백업: 파일로 저장 / 불러오기 -----
 $("backup-save").addEventListener("click", () => {
-  const data = { app: "gagyebu", version: 1, items, fixed, title };
+  const data = { app: "gagyebu", version: 1, items, fixed, title, categories: { variable: CATEGORIES, fixed: FIXED_CATEGORIES } };
   const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: "application/json" }));
   const a = document.createElement("a");
   a.href = url;
@@ -220,6 +227,13 @@ $("backup-file").addEventListener("change", async () => {
       fixed = data.fixed;
       save();
       saveFixed();
+      const okNames = (a) => Array.isArray(a) && a.every((n) => typeof n === "string" && n);
+      if (okNames(data.categories?.variable) && okNames(data.categories?.fixed)) {
+        CATEGORIES.splice(0, CATEGORIES.length, ...sortCategories(data.categories.variable));
+        FIXED_CATEGORIES.splice(0, FIXED_CATEGORIES.length, ...sortCategories(data.categories.fixed));
+        saveCategories();
+        refreshSelects();
+      }
       if (data.title && typeof data.title.text === "string") {
         title = { text: data.title.text, size: Number(data.title.size) || 32 };
         localStorage.setItem(TITLE_KEY, JSON.stringify(title));

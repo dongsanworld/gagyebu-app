@@ -1,0 +1,84 @@
+// 분류 직접 수정하기: 이름 바꾸기, 추가, 삭제. ('기타'는 항상 남습니다)
+let editingKind = null; // "fixed" 또는 "variable"
+
+const listOf = (kind) => (kind === "fixed" ? FIXED_CATEGORIES : CATEGORIES);
+
+function addCategoryRow(name, old) {
+  const row = document.createElement("div");
+  row.className = "cat-row";
+  const input = document.createElement("input");
+  input.type = "text";
+  input.maxLength = 8;
+  input.value = name;
+  input.placeholder = "새 분류 이름";
+  input.dataset.old = old; // 원래 이름 (새로 만든 줄은 빈 값)
+  const del = makeButton("삭제", () => row.remove());
+  row.append(input, del);
+  $("cat-rows").append(row);
+  return input;
+}
+
+function openCategoryEditor(kind) {
+  editingKind = kind;
+  $("cat-title").textContent = (kind === "fixed" ? "고정지출" : "변동지출") + " 분류 수정";
+  $("cat-rows").replaceChildren();
+  for (const c of listOf(kind)) if (c !== "기타") addCategoryRow(c, c);
+  $("cat-msg").textContent = "'기타'는 항상 남아요. 삭제한 분류의 내역은 '기타'로 옮겨져요.";
+  $("cat-form").hidden = false;
+  $("cat-form").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function closeCategoryEditor() {
+  editingKind = null;
+  $("cat-form").hidden = true;
+}
+
+// 선택 상자를 새 분류 목록으로 다시 채우기
+function refreshSelects() {
+  $("category").replaceChildren(...CATEGORIES.map((c) => new Option(c, c)));
+  $("fixed-category").replaceChildren(...FIXED_CATEGORIES.map((c) => new Option(c, c)));
+  stopEdit();
+  setCategory("기타", false);
+  resetFixedForm();
+}
+
+function saveCategories() {
+  localStorage.setItem(CATEGORY_KEY, JSON.stringify({ variable: CATEGORIES, fixed: FIXED_CATEGORIES }));
+}
+
+$("cat-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const rows = [...$("cat-rows").querySelectorAll("input")]
+    .map((i) => ({ name: i.value.trim(), old: i.dataset.old }))
+    .filter((r) => r.name);
+  const names = rows.map((r) => r.name);
+  if (names.includes("기타") || new Set(names).size !== names.length) {
+    $("cat-msg").textContent = "같은 이름이 두 번 있거나 '기타'가 들어 있어요. 이름을 바꿔 주세요.";
+    return;
+  }
+
+  const list = listOf(editingKind);
+  // 옛 이름 → 새 이름 (삭제했거나 이름을 비운 것은 '기타')
+  const renamed = new Map(list.map((c) => [c, "기타"]));
+  renamed.set("기타", "기타");
+  for (const r of rows) if (r.old) renamed.set(r.old, r.name);
+
+  if (editingKind === "fixed") {
+    fixed = fixed.map((f) => ({ ...f, category: renamed.get(fixedCategoryOf(f)) }));
+    saveFixed();
+  } else {
+    items = items.map((x) => (isVariableItem(x) && renamed.has(x.category) ? { ...x, category: renamed.get(x.category) } : x));
+    save();
+  }
+
+  list.splice(0, list.length, ...sortCategories(names));
+  saveCategories();
+  refreshSelects();
+  closeCategoryEditor();
+  render();
+});
+
+$("cat-add").addEventListener("click", () => addCategoryRow("", "").focus());
+$("cat-cancel").addEventListener("click", closeCategoryEditor);
+$("fixed-cat-edit").addEventListener("click", () => openCategoryEditor("fixed"));
+$("variable-cat-edit").addEventListener("click", () => openCategoryEditor("variable"));

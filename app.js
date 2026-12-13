@@ -38,9 +38,7 @@ let categoryPicked = false; // 직접 골랐으면 자동 짐작을 멈춤
 function setCategory(value, picked) {
   $("category").value = CATEGORIES.includes(value) ? value : "기타";
   categoryPicked = picked;
-  const isExpense = form.querySelector("input[name=type]:checked").value === "expense";
-  $("category-row").hidden = !isExpense;
-  $("submit-btn").textContent = editingId !== null ? "수정 완료" : isExpense ? "변동지출 저장" : "수입 저장";
+  $("submit-btn").textContent = editingId !== null ? "수정 완료" : "변동지출 저장";
 }
 
 // 달력 칸은 좁아서 큰 금액은 "200만"처럼 줄여서 표시
@@ -150,21 +148,21 @@ function renderDay() {
   $("day-title").textContent = label(selected) + holiday + " 내역";
   $("form-date").textContent = label(selected) + "에 적어요";
   const listEl = $("list");
-  const dayItems = items.filter((x) => x.date === selected).sort((a, b) => b.id - a.id);
+  const order = (x) => {
+    const i = CATEGORIES.indexOf(x.category);
+    return i < 0 ? CATEGORIES.length - 1 : i;
+  };
+  const dayItems = items.filter((x) => x.date === selected && x.type === "expense").sort((a, b) => order(a) - order(b) || b.id - a.id);
 
   // 하루 총액: 지출은 고정지출과 변동지출로 나눔
   const fixedList = typeof fixed !== "undefined" ? fixed : []; // extra.js가 아직이면 빈 목록
   const groups = [
     ["📌 고정지출", dayItems.filter(isFixedItem)],
     ["🛒 변동지출", dayItems.filter(isVariableItem)],
-    ["💰 수입", dayItems.filter((x) => x.type === "income")],
   ];
-  const income = sum(dayItems, "income");
-  const expense = sum(dayItems, "expense");
   $("day-fixed").textContent = won(sum(groups[0][1], "expense"));
   $("day-variable").textContent = won(sum(groups[1][1], "expense"));
-  $("day-income").textContent = won(income);
-  $("day-count").textContent = `총 ${dayItems.length}건 · 수입 - 지출 ${won(income - expense)}`;
+  $("day-count").textContent = `총 ${dayItems.length}건`;
 
   listEl.innerHTML = "";
   const addLine = (className, text) => {
@@ -214,25 +212,22 @@ function renderDay() {
   };
 
   // 고정지출 → 변동지출 → 수입 순서. 변동지출은 비어 있어도 구분해서 보여줌
-  const [fixedGroup, variableGroup, incomeGroup] = groups;
+  const [fixedGroup, variableGroup] = groups;
   if (fixedGroup[1].length || planned.length) {
     addLine("group", fixedGroup[0]);
     fixedGroup[1].forEach(makeItem);
     for (const f of planned) addLine("planned", `${f.name} ${won(f.amount)} · 예정 (아직 기록 전)`);
   }
-  addLine("group", variableGroup[0] + " 내역");
-  variableGroup[1].forEach(makeItem);
-  if (!variableGroup[1].length) addLine("planned", "이 날은 아직 변동지출 내역이 없어요.");
-  if (incomeGroup[1].length) {
-    addLine("group", incomeGroup[0]);
-    incomeGroup[1].forEach(makeItem);
+  if (variableGroup[1].length) {
+    addLine("group", variableGroup[0] + " 내역");
+    variableGroup[1].forEach(makeItem);
   }
 }
 
 // 수정 시작: 입력 칸에 기존 내용을 채우기
 function startEdit(it) {
+  if (it.type === "income") return startIncomeEdit(it); // 수입은 수입 칸에서 수정
   editingId = it.id;
-  form.querySelector(`input[name=type][value=${it.type}]`).checked = true;
   memoInput.value = it.memo;
   amountInput.value = it.amount;
   setCategory(it.category, true);
@@ -260,6 +255,7 @@ function render() {
   renderCalendar();
   renderDay();
   if (typeof renderFixed === "function") renderFixed();
+  if (typeof renderIncome === "function") renderIncome();
 }
 
 // 달 이동: 이번 달이면 오늘을, 다른 달이면 1일을 선택
@@ -299,7 +295,7 @@ document.addEventListener("visibilitychange", () => {
 form.addEventListener("submit", (e) => {
   e.preventDefault(); // 페이지 새로고침 막기
   const data = {
-    type: form.querySelector("input[name=type]:checked").value,
+    type: "expense", // 이 칸은 지출만. 수입은 달력 밑 '수입' 칸에서
     memo: memoInput.value.trim(),
     amount: Number(amountInput.value),
     category: $("category").value,
@@ -330,8 +326,6 @@ memoInput.addEventListener("input", () => {
   if (!categoryPicked) setCategory(guessCategory(memoInput.value), false);
 });
 $("category").addEventListener("change", () => (categoryPicked = true));
-form.querySelectorAll("input[name=type]").forEach((r) =>
-  r.addEventListener("change", () => setCategory($("category").value, categoryPicked)));
 setCategory("기타", false);
 
 // ----- 제목 글씨와 크기 바꾸기 -----
@@ -387,7 +381,6 @@ function goToDate(date) {
 // 승인 문자가 아닐 때: 입력 칸만 채우고, "변동지출 저장"을 눌러야 저장
 function fillForm(r) {
   goToDate(r.date);
-  form.querySelector("input[name=type][value=expense]").checked = true;
   memoInput.value = r.memo;
   amountInput.value = r.amount;
   setCategory(guessCategory(r.memo), false);
