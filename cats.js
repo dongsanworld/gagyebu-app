@@ -15,8 +15,16 @@ function addCategoryRow(name, old) {
   input.dataset.old = old; // 원래 이름 (새로 만든 줄은 빈 값)
   const del = makeButton(tr("삭제"), () => row.remove());
   row.append(input, del);
+  input.addEventListener("change", sortCategoryRows); // 이름을 적으면 바로 제자리로
   $("cat-rows").append(row);
   return input;
+}
+
+// 수정창의 줄을 ㄱㄴㄷ 순으로 (이름이 빈 새 줄은 맨 아래, '기타'는 저장할 때 항상 끝)
+function sortCategoryRows() {
+  const name = (row) => row.querySelector("input").value.trim();
+  $("cat-rows").append(...[...$("cat-rows").children]
+    .sort((a, b) => !name(a) - !name(b) || name(a).localeCompare(name(b), LANG)));
 }
 
 function openCategoryEditor(kind) {
@@ -24,6 +32,7 @@ function openCategoryEditor(kind) {
   $("cat-title").textContent = tr(kind === "fixed" ? "고정지출 분류 수정" : "변동지출 분류 수정");
   $("cat-rows").replaceChildren();
   for (const c of listOf(kind)) if (c !== "기타") addCategoryRow(c, c);
+  sortCategoryRows();
   $("cat-msg").textContent = tr("'기타'는 항상 남아요. 삭제한 분류의 내역은 '기타'로 옮겨져요.");
   $("cat-form").hidden = false;
   $("cat-form").scrollIntoView({ behavior: "smooth", block: "start" });
