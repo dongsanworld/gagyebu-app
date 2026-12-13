@@ -13,7 +13,7 @@ function renderChart() {
   // 수입과 지출이 같은 눈금을 써야 길이를 비교할 수 있음
   const max = Math.max(1, ...months.flatMap((m) => [m.income, m.expense]));
 
-  $("chart-title").textContent = tr("📊 {y} 12달 그래프", { y: yearName(viewYear) });
+  $("chart-title").textContent = tr("📊 {y} 연간 그래프", { y: yearName(viewYear) });
   $("chart-total").replaceChildren(
     tr("연 수입 "), amountTag("income", months.reduce((s, m) => s + m.income, 0)),
     tr(" · 연 지출 "), amountTag("expense", months.reduce((s, m) => s + m.expense, 0)));
