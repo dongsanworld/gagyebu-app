@@ -17,6 +17,13 @@ function renderChart() {
   $("chart-total").replaceChildren(
     tr("연 수입 "), amountTag("income", months.reduce((s, m) => s + m.income, 0)),
     tr(" · 연 지출 "), amountTag("expense", months.reduce((s, m) => s + m.expense, 0)));
+  // 합계 = 수입 - 지출
+  const net = document.createElement("strong");
+  net.textContent = won(months.reduce((s, m) => s + m.income - m.expense, 0));
+  const netLine = document.createElement("span");
+  netLine.className = "net-line";
+  netLine.append(tr("연 합계 "), net);
+  $("chart-total").append(netLine);
 
   // 1월~12월을 가로로 놓고, 달마다 수입·지출 세로 막대 두 개
   const bar = (kind, value) => {
@@ -41,7 +48,7 @@ function renderChart() {
     const col = document.createElement("button");
     col.type = "button";
     col.className = "chart-col" + (m.month === viewMonth ? " current" : "");
-    const text = tr("{m} 수입 {a}, 지출 {b}", { m: monthName(m.month), a: won(m.income), b: won(m.expense) });
+    const text = tr("{m} 수입 {a}, 지출 {b}, 합계 {c}", { m: monthName(m.month), a: won(m.income), b: won(m.expense), c: won(m.income - m.expense) });
     col.setAttribute("aria-label", text);
     col.title = text;
     const bars = document.createElement("span");
@@ -50,7 +57,7 @@ function renderChart() {
     const label = document.createElement("span");
     label.className = "month";
     label.textContent = monthName(m.month);
-    col.append(bars, label, amount("in", m.income), amount("out", m.expense));
+    col.append(bars, label, amount("in", m.income), amount("out", m.expense), amount("net", m.income - m.expense));
     col.addEventListener("click", () => showMonth(viewYear, m.month));
     return col;
   }));
