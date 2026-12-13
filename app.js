@@ -154,7 +154,6 @@ function renderCalendar() {
 function renderDay() {
   const holiday = HOLIDAYS[selected] ? " · " + HOLIDAYS[selected][1] : "";
   $("day-title").textContent = label(selected) + holiday + " 내역";
-  $("form-date").textContent = label(selected) + "에 적어요";
   const listEl = $("list");
   const order = (x) => {
     const i = CATEGORIES.indexOf(x.category);
