@@ -27,8 +27,21 @@ let viewMonth = new Date().getMonth(); // 달력에 보이는 월 (0 = 1월)
 
 let editingId = null; // 지금 수정 중인 내역 (없으면 null)
 
+// 보는 통화: 켤 때는 항상 원화. 달러·엔화는 마지막으로 받은 환율로 바꿔서 보여줌 (fx.js)
+const FX_KEY = "gagyebu-fx";
+let fx = JSON.parse(localStorage.getItem(FX_KEY) || "null");
+let currency = "KRW";
+const toCurrency = (n) => (currency === "KRW" ? n : currency === "USD" ? n / fx.krw : (n / fx.krw) * fx.jpy);
+
+// 단위 없이 숫자만 (원·엔은 소수점 없이, 달러는 센트까지)
+function amountText(n) {
+  const digits = currency === "USD" ? 2 : 0;
+  return toCurrency(n).toLocaleString("ko-KR", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+}
+
 function won(n) {
-  return n.toLocaleString("ko-KR") + "원";
+  if (currency === "KRW") return amountText(n) + "원";
+  return (n < 0 ? "-" : "") + (currency === "USD" ? "$" : "¥") + amountText(Math.abs(n));
 }
 
 // 분류 선택 상자 (지출일 때만 보임)
@@ -42,8 +55,9 @@ function setCategory(value, picked) {
 }
 
 // 달력 칸은 좁아서 큰 금액은 "200만"처럼 줄여서 표시
-function short(n) {
-  if (n < 100000) return n.toLocaleString("ko-KR");
+function short(value) {
+  const n = toCurrency(value);
+  if (n < 100000) return n.toLocaleString("ko-KR", { maximumFractionDigits: n < 100 ? 1 : 0 });
   // 천만 원부터는 소수점을 빼야 폰의 달력 칸에 들어감
   return new Intl.NumberFormat("ko-KR", { notation: "compact", maximumFractionDigits: n < 10000000 ? 1 : 0 }).format(n);
 }
@@ -252,7 +266,7 @@ function render() {
   if (typeof renderFixed === "function") renderFixed();
   if (typeof renderIncome === "function") renderIncome();
   if (typeof renderChart === "function") renderChart();
-  if (typeof renderFx === "function") renderFx();
+  if (typeof renderFxNote === "function") renderFxNote();
 }
 
 // 달 이동: 이번 달이면 오늘을, 다른 달이면 1일을 선택
