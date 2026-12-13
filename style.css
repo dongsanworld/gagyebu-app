@@ -91,3 +91,20 @@ button[type=submit] { padding: 12px; font-size: 16px; border: 0; border-radius: 
 .size-row select { flex: 1; padding: 10px; font: inherit; font-size: 16px; border: 1px solid #d5d9e3; border-radius: 8px; background: #fff; }
 .item .tag { display: block; color: #888; font-size: 12px; }
 .empty { text-align: center; color: #888; }
+.print-only { display: none; }
+@media print {
+  @page { margin: 12mm; }
+  body { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .app { max-width: none; padding: 0; }
+  .print-only { display: block; }
+  #print-month { text-align: center; }
+  .no-print, .month-nav, #today-label, #title-edit, #title-form, #print-btn, #sms-open, #sms-form, #sms-msg, #forecast-note, #day-panel { display: none !important; }
+  .box, .calendar, .fixed-month { box-shadow: none; border: 1px solid #ccc; }
+  .day.selected { border-color: transparent; background: none; }
+  .day { min-height: 48px; }
+  .side { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
+  .calendar, .fixed-month, tr { break-inside: avoid; }
+  #print-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  #print-table th, #print-table td { border: 1px solid #ccc; padding: 4px 6px; text-align: left; }
+  #print-table td:last-child { text-align: right; white-space: nowrap; }
+}

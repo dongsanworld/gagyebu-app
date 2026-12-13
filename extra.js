@@ -214,4 +214,26 @@ $("backup-file").addEventListener("change", async () => {
   $("backup-file").value = ""; // 같은 파일을 다시 고를 수 있게
 });
 
+// ----- 인쇄 -----
+function fillPrintReport() {
+  const month = fixedDate(1).slice(0, 7);
+  $("print-month").textContent = `${viewYear}년 ${viewMonth + 1}월`;
+  const rows = items.filter((x) => x.date.startsWith(month)).sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
+  $("print-table").tBodies[0].replaceChildren(...rows.map((x) => {
+    const tr = document.createElement("tr");
+    const category = x.type === "income" ? "수입" : x.fixedId ? "고정지출" : x.category || "기타";
+    for (const text of [label(x.date), x.memo, category, (x.type === "income" ? "+" : "-") + won(x.amount)]) {
+      const td = document.createElement("td");
+      td.textContent = text;
+      tr.append(td);
+    }
+    return tr;
+  }));
+}
+window.addEventListener("beforeprint", fillPrintReport); // Ctrl+P로 인쇄해도 채워지게
+$("print-btn").addEventListener("click", () => {
+  fillPrintReport();
+  window.print(); // 인쇄 창에서 컴퓨터에 연결된 프린터를 고릅니다.
+});
+
 renderFixed();
