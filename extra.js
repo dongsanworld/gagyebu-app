@@ -75,7 +75,8 @@ function renderFixedMonth(month) {
   $("variable-total").textContent = won(variable);
   // 아래 변동지출 입력 칸에는 선택한 날의 하루 합계를 표시
   const holiday = HOLIDAYS[selected] ? ` · ${HOLIDAYS[selected][1]}` : "";
-  $("form-date").textContent = `${label(selected)}${holiday} 합계 ${won(sum(variableItems.filter((x) => x.date === selected), "expense"))}`;
+  $("form-date").replaceChildren(`${label(selected)}${holiday} 합계 `,
+    amountTag("expense", sum(variableItems.filter((x) => x.date === selected), "expense")));
 
   // 분류별 금액 = 기록한 내역 + 아직 기록 전인 예정 금액 (다 더하면 항상 합계와 같음)
   const recorded = monthExpense.filter(isFixedItem);

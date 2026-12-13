@@ -58,6 +58,14 @@ function setCategory(value, picked) {
 // 외화로 적은 내역에는 원래 금액도 함께 표시
 const origText = (orig) => (orig ? ` · ${orig.currency === "USD" ? "$" : "¥"}${orig.amount.toLocaleString("ko-KR")}` : "");
 
+// 색이 있는 금액 (수입은 빨간색, 지출은 파란색)
+function amountTag(type, n) {
+  const el = document.createElement("strong");
+  el.className = "amount-" + type;
+  el.textContent = won(n);
+  return el;
+}
+
 function short(value) {
   const n = toCurrency(value);
   if (n < 100000) return n.toLocaleString("ko-KR", { maximumFractionDigits: n < 100 ? 1 : 0 });

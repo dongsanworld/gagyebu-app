@@ -14,8 +14,9 @@ function renderChart() {
   const max = Math.max(1, ...months.flatMap((m) => [m.income, m.expense]));
 
   $("chart-title").textContent = `📊 ${viewYear}년 12달 그래프`;
-  $("chart-total").textContent =
-    `연 수입 ${won(months.reduce((s, m) => s + m.income, 0))} · 연 지출 ${won(months.reduce((s, m) => s + m.expense, 0))}`;
+  $("chart-total").replaceChildren(
+    "연 수입 ", amountTag("income", months.reduce((s, m) => s + m.income, 0)),
+    " · 연 지출 ", amountTag("expense", months.reduce((s, m) => s + m.expense, 0)));
 
   // 1월~12월을 가로로 놓고, 달마다 수입·지출 세로 막대 두 개
   const bar = (kind, value) => {
