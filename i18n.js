@@ -4,7 +4,7 @@
 const LANG_KEY = "gagyebu-lang";
 const FX_KEY = "gagyebu-fx";
 // 맨 아래 '만든이·문의' 연결 주소 (비어 있으면 글자만 보임)
-const INSTAGRAM_URL = "";
+const INSTAGRAM_URL = "https://www.instagram.com/_______2020dongsan";
 const KAKAO_URL = "";
 const LANG = ["ja", "en"].includes(localStorage.getItem(LANG_KEY)) ? localStorage.getItem(LANG_KEY) : "ko";
 let fx = JSON.parse(localStorage.getItem(FX_KEY) || "null"); // { date, krw: 1달러의 원, jpy: 1달러의 엔 }
