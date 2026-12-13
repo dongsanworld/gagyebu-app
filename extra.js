@@ -77,13 +77,18 @@ function renderFixedMonth(month) {
   const holiday = HOLIDAYS[selected] ? ` · ${HOLIDAYS[selected][1]}` : "";
   $("form-date").textContent = `${label(selected)}${holiday} 합계 ${won(sum(variableItems.filter((x) => x.date === selected), "expense"))}`;
 
-  // 분류별 금액: 이미 기록했으면 기록한 금액, 아직이면 예정 금액
-  const amountOf = (f) => {
-    const done = monthExpense.filter((x) => x.fixedId === f.id);
-    return done.length ? sum(done, "expense") : f.amount;
-  };
+  // 분류별 금액 = 기록한 내역 + 아직 기록 전인 예정 금액 (다 더하면 항상 합계와 같음)
+  const recorded = monthExpense.filter(isFixedItem);
+  const lines = [
+    ...recorded.map((x) => {
+      const def = fixed.find((f) => f.id === x.fixedId);
+      return { category: fixedCategoryOf(def || { category: x.category, name: x.memo }), amount: x.amount };
+    }),
+    ...sorted.filter((f) => !recorded.some((x) => x.fixedId === f.id))
+      .map((f) => ({ category: fixedCategoryOf(f), amount: f.amount })),
+  ];
   $("fixed-month-list").replaceChildren(...FIXED_CATEGORIES.map((c) => {
-    const total = sorted.filter((f) => fixedCategoryOf(f) === c).reduce((s, f) => s + amountOf(f), 0);
+    const total = lines.filter((l) => l.category === c).reduce((s, l) => s + l.amount, 0);
     const li = document.createElement("li");
     const name = document.createElement("span");
     name.textContent = c;
@@ -157,7 +162,12 @@ function renderFixed() {
     });
 
     const del = makeButton("삭제", () => {
-      if (!confirm(`고정지출 "${f.name}"을(를) 삭제할까요?`)) return;
+      const also = recorded ? `\n${viewMonth + 1}월에 기록한 금액도 함께 지워져요. (지난 달 기록은 남아요)` : "";
+      if (!confirm(`고정지출 "${f.name}"을(를) 삭제할까요?${also}`)) return;
+      // 보고 있는 달의 기록은 지우고, 다른 달 기록에는 분류를 남겨 둠
+      items = items.filter((x) => !(x.fixedId === f.id && x.date.startsWith(month)))
+        .map((x) => (x.fixedId === f.id ? { ...x, category: fixedCategoryOf(f) } : x));
+      save();
       fixed = fixed.filter((x) => x.id !== f.id);
       if (editingFixedId === f.id) resetFixedForm();
       saveFixed();
@@ -191,7 +201,14 @@ $("fixed-form").addEventListener("submit", (e) => {
   };
   // 번호는 항상 이전 것보다 크게 (겹치면 기록 여부가 섞임)
   if (editingFixedId === null) fixed.push({ id: Math.max(Date.now(), ...fixed.map((x) => x.id + 1)), ...data });
-  else fixed = fixed.map((x) => (x.id === editingFixedId ? { ...x, ...data } : x));
+  else {
+    fixed = fixed.map((x) => (x.id === editingFixedId ? { ...x, ...data } : x));
+    // 보고 있는 달에 이미 기록했다면 그 내역도 같이 고침
+    const month = fixedDate(1).slice(0, 7);
+    items = items.map((x) => (x.fixedId === editingFixedId && x.date.startsWith(month)
+      ? { ...x, memo: data.name, amount: data.amount, date: fixedDate(data.day) } : x));
+    save();
+  }
   saveFixed();
   resetFixedForm();
   render();

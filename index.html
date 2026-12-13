@@ -95,6 +95,11 @@
     <section class="no-print">
       <h2 class="with-desc">💰 수입 <small>월급, 용돈처럼 들어온 돈을 적어 두세요.</small></h2>
       <p class="total">이번 달 수입 <strong id="income-total">0원</strong></p>
+      <div id="income-group" class="income-group" hidden>
+        <h3 id="income-group-title"></h3>
+        <ul id="income-group-list"></ul>
+        <p><span>합계</span><strong id="income-group-sum">0원</strong></p>
+      </div>
       <ul id="income-list" class="list"></ul>
       <form id="income-form" class="form">
         <input type="date" id="income-date" max="2037-12-31" required aria-label="받은 날짜">

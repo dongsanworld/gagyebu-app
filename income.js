@@ -8,6 +8,25 @@ function renderIncome() {
     .sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
   $("income-total").textContent = won(sum(list, "income"));
 
+  // 내역별 합계: 같은 이름으로 적은 수입은 하나로 합침
+  const groups = new Map();
+  for (const it of list) {
+    const g = groups.get(it.memo.trim()) || { count: 0, amount: 0 };
+    groups.set(it.memo.trim(), { count: g.count + 1, amount: g.amount + it.amount });
+  }
+  $("income-group").hidden = !list.length;
+  $("income-group-title").textContent = `${viewMonth + 1}월 내역별 합계`;
+  $("income-group-list").replaceChildren(...[...groups].sort((a, b) => a[0].localeCompare(b[0], "ko")).map(([memo, g]) => {
+    const li = document.createElement("li");
+    const name = document.createElement("span");
+    name.textContent = g.count > 1 ? `${memo} (${g.count}건)` : memo;
+    const amt = document.createElement("span");
+    amt.textContent = won(g.amount);
+    li.append(name, amt);
+    return li;
+  }));
+  $("income-group-sum").textContent = won(sum(list, "income"));
+
   $("income-list").replaceChildren(...list.map((it) => {
     const li = document.createElement("li");
     li.className = "item";
