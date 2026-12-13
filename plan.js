@@ -6,6 +6,22 @@ let year = Math.min(2037, Math.max(2025, new Date().getFullYear()));
 
 for (let y = 2025; y <= 2037; y++) $("plan-year").append(new Option(y + "년 계획", y));
 
+// 참고 자료: 달마다 내는 세금 (일반적인 납부 기한). '사업자' 표시는 장사·사업을 하는 경우만
+const TAXES = [
+  ["자동차세 연납 신청·납부 (16~31일, 한 번에 내면 할인)", "등록면허세 면허분 (16~31일)", "[사업자] 부가가치세 확정신고 (25일)"],
+  ["연말정산 결과 확인 (2월 월급에 반영)", "[사업자] 면세사업자 사업장현황신고 (10일)"],
+  ["자동차세 연납 (16~31일, 1월에 못 낸 경우)", "[법인] 법인세 (31일, 12월 결산)"],
+  ["[사업자] 부가가치세 예정신고·고지 (25일)", "[법인] 법인지방소득세 (30일)"],
+  ["종합소득세·개인지방소득세 (31일까지, 부업·사업·임대 소득 등)"],
+  ["자동차세 1기분 (16~30일)", "자동차세 연납 (16~30일)", "[사업자] 성실신고 대상 종합소득세 (30일)"],
+  ["재산세 1차: 주택 절반·건물 (16~31일)", "[사업자] 부가가치세 확정신고 (25일)"],
+  ["주민세 개인분 (16~31일)", "[사업자] 주민세 사업소분 (1~31일)"],
+  ["재산세 2차: 주택 절반·토지 (16~30일)", "자동차세 연납 (16~30일)"],
+  ["[사업자] 부가가치세 예정신고·고지 (25일)"],
+  ["[사업자 등] 종합소득세 중간예납 (30일)"],
+  ["자동차세 2기분 (16~31일)", "종합부동산세 (1~15일, 대상자만)"],
+];
+
 const boxes = [];
 for (let m = 0; m < 12; m++) {
   const section = document.createElement("section");
@@ -17,7 +33,18 @@ for (let m = 0; m < 12; m++) {
   area.id = "plan-" + m;
   area.rows = 3;
   area.placeholder = "이 달의 계획 (예: 여행 적금, 자동차세)";
-  section.append(label, area);
+  const tax = document.createElement("div");
+  tax.className = "tax-ref";
+  const title = document.createElement("strong");
+  title.textContent = "💡 참고: 이 달에 내는 세금";
+  const list = document.createElement("ul");
+  for (const text of TAXES[m]) {
+    const li = document.createElement("li");
+    li.textContent = text;
+    list.append(li);
+  }
+  tax.append(title, list);
+  section.append(label, tax, area);
   $("plan-months").append(section);
   boxes.push(area);
 }
