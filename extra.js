@@ -3,8 +3,9 @@ const FIXED_KEY = "gagyebu-fixed";
 let fixed = JSON.parse(localStorage.getItem(FIXED_KEY) || "[]");
 let editingFixedId = null;
 
-const FIXED_CATEGORIES = ["관리비", "연금", "보험", "통신", "렌탈", "경조사", "교육", "세금", "기타"];
+const FIXED_CATEGORIES = ["경조사", "관리비", "교육", "렌탈", "보험", "세금", "연금", "통신", "기타"]; // ㄱㄴㄷ 순
 for (const c of FIXED_CATEGORIES) $("fixed-category").append(new Option(c, c));
+$("fixed-category").value = "관리비";
 let fixedCategoryPicked = false;
 
 // 분류가 없는 예전 항목은 이름으로 짐작

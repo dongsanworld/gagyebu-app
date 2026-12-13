@@ -42,7 +42,7 @@ function parseCardSms(text, now = new Date()) {
 }
 
 // ----- 변동지출 분류 -----
-const CATEGORIES = ["식비", "외식", "교통", "의료", "생활", "쇼핑", "여가", "육아", "기타"];
+const CATEGORIES = ["교통", "생활", "쇼핑", "식비", "여가", "외식", "육아", "의료", "기타"]; // ㄱㄴㄷ 순
 
 // 가게 이름이나 내용으로 분류를 짐작합니다. 틀리면 '수정'에서 바꾸면 됩니다.
 function guessCategory(memo) {
