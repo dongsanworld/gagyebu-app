@@ -311,25 +311,66 @@ function smsMessage(text) {
   $("sms-msg").hidden = !text;
 }
 
-// 문자를 읽어 입력 칸을 채웁니다. 확인 후 "추가하기"를 눌러야 저장됩니다.
-function applySms(text) {
-  const r = parseCardSms(text);
-  if (r.error) return smsMessage(r.error);
-
+function goToDate(date) {
   stopEdit();
-  selected = r.date;
-  viewYear = Number(r.date.slice(0, 4));
-  viewMonth = Number(r.date.slice(5, 7)) - 1;
+  selected = date;
+  viewYear = Number(date.slice(0, 4));
+  viewMonth = Number(date.slice(5, 7)) - 1;
   render();
+}
+
+// 승인 문자가 아닐 때: 입력 칸만 채우고, "추가하기"를 눌러야 저장
+function fillForm(r) {
+  goToDate(r.date);
   form.querySelector("input[name=type][value=expense]").checked = true;
   memoInput.value = r.memo;
   amountInput.value = r.amount;
+  smsMessage("내용을 확인하고 '추가하기'를 눌러 주세요.");
+  form.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+// 카드 승인 문자는 읽자마자 달력에 저장합니다. 여러 통을 한 번에 붙여넣어도 됩니다.
+function applySms(text) {
+  const results = text.split(/(?=[\[(]Web발신[\])])/).filter((t) => t.trim()).map((t) => parseCardSms(t));
+  const good = results.filter((r) => !r.error);
+  if (!good.length) return smsMessage(results[0]?.error || "문자 내용이 비어 있어요.");
+
   $("sms-form").hidden = true;
   $("sms-text").value = "";
+  if (results.length === 1 && !good[0].approved) return fillForm(good[0]);
 
-  const same = items.some((x) => x.date === r.date && x.amount === r.amount && x.memo === r.memo);
-  smsMessage(same ? "이미 같은 내역이 있어요. 중복인지 확인해 주세요." : "내용을 확인하고 '추가하기'를 눌러 주세요.");
-  form.scrollIntoView({ behavior: "smooth", block: "center" });
+  const added = [];
+  let duplicated = 0;
+  for (const r of good.filter((x) => x.approved)) {
+    // 날짜·시간·금액·가게가 모두 같으면 같은 문자로 봅니다.
+    const same = items.some((x) => x.date === r.date && x.amount === r.amount && x.memo === r.memo && x.smsTime === r.time);
+    if (same) { duplicated++; continue; }
+    const item = { id: Date.now() + added.length, type: "expense", memo: r.memo, amount: r.amount, date: r.date, smsTime: r.time };
+    items.push(item);
+    added.push(item);
+  }
+  save();
+  goToDate(good[good.length - 1].date);
+
+  const skipped = results.length - added.length - duplicated;
+  let message = added.length === 1 ? `${label(added[0].date)} ${added[0].memo} ${won(added[0].amount)}을 기록했어요.` : added.length ? `${added.length}건을 기록했어요.` : "새로 기록한 내역이 없어요.";
+  if (duplicated) message += ` 이미 있는 ${duplicated}건은 건너뛰었어요.`;
+  if (skipped) message += ` ${skipped}건은 자동으로 기록하지 않았어요. (취소·승인 아닌 문자 등)`;
+  smsMessage(message);
+
+  if (added.length) {
+    const undo = document.createElement("button");
+    undo.type = "button";
+    undo.textContent = "되돌리기";
+    undo.addEventListener("click", () => {
+      items = items.filter((x) => !added.some((a) => a.id === x.id));
+      save();
+      render();
+      smsMessage("방금 기록한 내용을 지웠어요.");
+    });
+    $("sms-msg").append(" ", undo);
+  }
+  $("sms-msg").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 $("sms-open").addEventListener("click", () => {

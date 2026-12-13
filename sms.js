@@ -24,6 +24,8 @@ function parseCardSms(text, now = new Date()) {
   const pad = (n) => String(n).padStart(2, "0");
   const date = `${day.getFullYear()}-${pad(day.getMonth() + 1)}-${pad(day.getDate())}`;
 
+  const time = (text.match(/(?<!\d)\d{1,2}:\d{2}(?!\d)/) || [""])[0];
+
   // 가게 이름: 카드사, 이름, 시간 같은 말을 지우고 남는 첫 부분
   const memo = rest
     .replace(/\d{1,2}:\d{2}/g, "\n")
@@ -35,7 +37,8 @@ function parseCardSms(text, now = new Date()) {
     .map((s) => s.replace(/^[\s\[\]():\-,]+|[\s\[\]:\-,]+$/g, ""))
     .find((s) => s.length > 1 && !/^(체크|신용|해외|국내|사용|결제|출금)$/.test(s));
 
-  return { amount, date, memo: (memo || "카드 결제").slice(0, 30) };
+  // "승인" 문자만 바로 저장하고, 그 밖의 문자는 확인을 받습니다.
+  return { amount, date, time, approved: /승인/.test(text), memo: (memo || "카드 결제").slice(0, 30) };
 }
 
 if (typeof module !== "undefined") module.exports = parseCardSms; // PC에서 시험할 때 사용

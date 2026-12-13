@@ -49,18 +49,28 @@
     <!-- 카드 문자로 입력 -->
     <button type="button" id="sms-open" class="wide">💳 카드 문자 붙여넣기</button>
     <form id="sms-form" class="form" hidden>
-      <textarea id="sms-text" rows="5" placeholder="카드 승인 문자를 복사해서 여기에 붙여넣으세요" required></textarea>
-      <button type="submit">읽어오기</button>
+      <textarea id="sms-text" rows="5" placeholder="카드 승인 문자를 여기에 붙여넣으세요 (여러 통도 가능)" required></textarea>
+      <button type="submit">달력에 기록하기</button>
     </form>
     <p id="sms-msg" class="sms-msg" role="status" hidden></p>
 
     <!-- 달력 -->
+    <div class="cal-row">
     <section class="calendar">
       <div class="weekdays">
         <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
       </div>
       <div id="days" class="days"></div>
     </section>
+    <aside class="fixed-month">
+      <h3 id="fixed-month-title"></h3>
+      <ul id="fixed-month-list"></ul>
+      <dl class="month-totals">
+        <div><dt>변동지출 합계</dt><dd id="variable-total">0원</dd></div>
+        <div class="grand"><dt>고정 + 변동</dt><dd id="grand-total">0원</dd></div>
+      </dl>
+    </aside>
+    </div>
 
     <p id="forecast-note" class="note" hidden>2028년 이후 공휴일은 현재 법 기준 예상이에요. (선거일·임시공휴일 제외)</p>
 

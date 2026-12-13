@@ -22,8 +22,59 @@ function makeButton(text, onClick) {
   return b;
 }
 
+// 달력 옆(폰에서는 아래)의 이번 달 고정지출과 날짜 칸의 📌 표시
+function renderFixedMonth(month) {
+  const sorted = [...fixed].sort((a, b) => a.day - b.day);
+  const total = sorted.reduce((s, f) => s + f.amount, 0);
+  $("fixed-month-title").textContent = `📌 ${viewMonth + 1}월 고정지출 ${won(total)}`;
+
+  // 변동지출 = 이 달 지출 중 고정지출로 기록한 것을 뺀 나머지
+  const monthExpense = items.filter((x) => x.type === "expense" && x.date.startsWith(month));
+  const isFixed = (x) => sorted.some((f) => f.id === x.fixedId);
+  const variable = sum(monthExpense.filter((x) => !isFixed(x)), "expense");
+  // 고정 쪽은 이미 기록했으면 기록한 금액, 아직이면 예정 금액
+  const fixedSum = sorted.reduce((s, f) => {
+    const done = monthExpense.filter((x) => x.fixedId === f.id);
+    return s + (done.length ? sum(done, "expense") : f.amount);
+  }, 0);
+  $("variable-total").textContent = won(variable);
+  $("grand-total").textContent = won(fixedSum + variable);
+
+  const cells = document.querySelectorAll("#days .day");
+  cells.forEach((c) => c.querySelector(".pin")?.remove());
+
+  const list = $("fixed-month-list");
+  list.innerHTML = "";
+  for (const f of sorted) {
+    const day = Number(fixedDate(f.day).slice(8));
+    const recorded = items.some((x) => x.fixedId === f.id && x.date.startsWith(month));
+
+    const li = document.createElement("li");
+    const name = document.createElement("span");
+    name.textContent = `${day}일 ${f.name}`;
+    const amt = document.createElement("span");
+    amt.textContent = won(f.amount) + (recorded ? " ✓" : "");
+    li.append(name, amt);
+    list.append(li);
+
+    const cell = cells[day - 1];
+    if (cell && !cell.querySelector(".pin")) {
+      const pin = document.createElement("small");
+      pin.className = "pin";
+      pin.textContent = "📌" + f.name;
+      cell.append(pin);
+    }
+  }
+  if (!sorted.length) {
+    const li = document.createElement("li");
+    li.textContent = "아래 '고정지출'에서 추가하면 여기에 보여요.";
+    list.append(li);
+  }
+}
+
 function renderFixed() {
   const month = fixedDate(1).slice(0, 7);
+  renderFixedMonth(month);
   $("fixed-total").textContent = won(fixed.reduce((s, f) => s + f.amount, 0));
   $("fixed-empty").hidden = fixed.length > 0;
 
