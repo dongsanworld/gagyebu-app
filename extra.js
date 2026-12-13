@@ -84,7 +84,7 @@ function renderFixedMonth(month) {
       const def = fixed.find((f) => f.id === x.fixedId);
       return { category: fixedCategoryOf(def || { category: x.category, name: x.memo }), amount: x.amount };
     }),
-    ...sorted.filter((f) => !recorded.some((x) => x.fixedId === f.id))
+    ...sorted.filter((f) => isActiveFixed(f, month) && !recorded.some((x) => x.fixedId === f.id))
       .map((f) => ({ category: fixedCategoryOf(f), amount: f.amount })),
   ];
   $("fixed-month-list").replaceChildren(...FIXED_CATEGORIES.map((c) => {
@@ -103,12 +103,13 @@ function renderFixedMonth(month) {
   $("variable-day").textContent = won(sum(variableItems.filter((x) => x.date === selected), "expense"));
 
   // 달력 날짜 칸의 📌 표시
-  for (const f of sorted) {
+  for (const f of sorted.filter((x) => isActiveFixed(x, month))) {
     const cell = cells[Number(fixedDate(f.day).slice(8)) - 1];
     if (cell && !cell.querySelector(".pin")) {
       const pin = document.createElement("small");
       pin.className = "pin";
-      pin.textContent = "📌" + f.name;
+      pin.textContent = f.name; // 📌 그림은 넓은 화면에서만 (style.css)
+      pin.title = f.name;
       cell.append(pin);
     }
   }
@@ -200,7 +201,11 @@ $("fixed-form").addEventListener("submit", (e) => {
     category: $("fixed-category").value,
   };
   // 번호는 항상 이전 것보다 크게 (겹치면 기록 여부가 섞임)
-  if (editingFixedId === null) fixed.push({ id: Math.max(Date.now(), ...fixed.map((x) => x.id + 1)), ...data });
+  if (editingFixedId === null) {
+    // 지난 달 화면에서 등록하면 그 달부터, 아니면 이번 달부터
+    const start = [fixedDate(1).slice(0, 7), today.slice(0, 7)].sort()[0];
+    fixed.push({ id: Math.max(Date.now(), ...fixed.map((x) => x.id + 1)), ...data, start });
+  }
   else {
     fixed = fixed.map((x) => (x.id === editingFixedId ? { ...x, ...data } : x));
     // 보고 있는 달에 이미 기록했다면 그 내역도 같이 고침
@@ -279,6 +284,13 @@ function fillPrintReport() {
   const month = fixedDate(1).slice(0, 7);
   $("print-month").textContent = `${viewYear}년 ${viewMonth + 1}월`;
   const rows = items.filter((x) => x.date.startsWith(month)).sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
+  // 아직 '기록'하지 않은 고정지출도 합계에 들어가므로 예정으로 함께 인쇄
+  for (const f of fixed) {
+    if (isActiveFixed(f, month) && !rows.some((x) => x.fixedId === f.id)) {
+      rows.push({ type: "expense", memo: f.name + " (예정)", amount: f.amount, date: fixedDate(f.day), fixedId: f.id });
+    }
+  }
+  rows.sort((a, b) => a.date.localeCompare(b.date));
   $("print-table").tBodies[0].replaceChildren(...rows.map((x) => {
     const tr = document.createElement("tr");
     const category = x.type === "income" ? "수입" : x.fixedId ? "고정지출" : x.category || "기타";

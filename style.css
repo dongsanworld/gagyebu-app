@@ -132,6 +132,24 @@ button[type=submit] { padding: 12px; font-size: 16px; border: 0; border-radius: 
 .income-group strong { color: #e11d48; }
 .empty { text-align: center; color: #888; }
 .print-only { display: none; }
+/* 폰 화면 비율 맞추기 */
+@media screen and (max-width: 560px) {
+  .app { padding: 12px 10px; }
+  .side .fixed-month { padding: 10px 8px; }
+  .fixed-month h3 { font-size: 15px; }
+  .fixed-month ul { font-size: 14px; }
+  .fixed-month li { flex-wrap: wrap; gap: 0 4px; }
+  .fixed-month li span:first-child { white-space: nowrap; }
+  .fixed-month li span + span { margin-left: auto; }
+  /* 내역: 이름은 윗줄 전체, 금액과 버튼은 아랫줄 */
+  .item:not(.fixed-item) { flex-wrap: wrap; row-gap: 6px; }
+  .item:not(.fixed-item) .info { flex-basis: 100%; }
+  .item:not(.fixed-item) .amt { margin: 0 auto 0 0; }
+  .item .tag { display: inline; margin-left: 8px; }
+  .with-desc small { display: block; margin: 4px 0 0; }
+  .day .pin { font-size: 9px; letter-spacing: -0.5px; text-overflow: clip; }
+}
+@media screen and (min-width: 561px) { .day .pin::before { content: "📌"; } }
 /* 화면에서는 금액과 글씨를 크게 (인쇄 모양은 그대로) */
 @media screen {
   body { font-size: 17px; }

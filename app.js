@@ -44,7 +44,8 @@ function setCategory(value, picked) {
 // 달력 칸은 좁아서 큰 금액은 "200만"처럼 줄여서 표시
 function short(n) {
   if (n < 100000) return n.toLocaleString("ko-KR");
-  return new Intl.NumberFormat("ko-KR", { notation: "compact", maximumFractionDigits: 1 }).format(n);
+  // 천만 원부터는 소수점을 빼야 폰의 달력 칸에 들어감
+  return new Intl.NumberFormat("ko-KR", { notation: "compact", maximumFractionDigits: n < 10000000 ? 1 : 0 }).format(n);
 }
 
 function label(key) {
@@ -64,8 +65,25 @@ const isVariableItem = (x) => x.type === "expense" && !x.fixedId;
 function monthFixedTotal(month) {
   const recorded = items.filter((x) => isFixedItem(x) && x.date.startsWith(month));
   const list = typeof fixed !== "undefined" ? fixed : []; // extra.js가 아직이면 빈 목록
-  const planned = list.filter((f) => !recorded.some((x) => x.fixedId === f.id)).reduce((s, f) => s + f.amount, 0);
+  const planned = list.filter((f) => isActiveFixed(f, month) && !recorded.some((x) => x.fixedId === f.id))
+    .reduce((s, f) => s + f.amount, 0);
   return sum(recorded, "expense") + planned;
+}
+
+// 고정지출은 등록한 달부터 계산 (그 전 달에는 넣지 않음). 예전 항목은 번호(만든 시각)로 판단
+const fixedStart = (f) => f.start || toKey(new Date(f.id)).slice(0, 7);
+const isActiveFixed = (f, month) => month >= fixedStart(f);
+
+// 처음 적은 달부터 month까지의 잔액을 모두 더함 (위쪽 '월 잔액'과 같은 방식)
+function balanceUntil(month) {
+  const list = typeof fixed !== "undefined" ? fixed : [];
+  const starts = [...items.map((x) => x.date.slice(0, 7)), ...list.map(fixedStart)].sort();
+  let total = 0;
+  for (let m = starts[0]; m && m <= month; m = toKey(new Date(Number(m.slice(0, 4)), Number(m.slice(5)), 1)).slice(0, 7)) {
+    const monthItems = items.filter((x) => x.date.startsWith(m));
+    total += sum(monthItems, "income") - monthFixedTotal(m) - sum(monthItems.filter(isVariableItem), "expense");
+  }
+  return total;
 }
 
 function save() {
@@ -87,7 +105,7 @@ function renderSummary() {
   $("cal-expense-label").textContent = `${viewMonth + 1}월 지출 합계`;
   $("cal-income").textContent = won(income);
   $("cal-expense").textContent = won(fixedTotal + variable);
-  $("total-balance").textContent = "기록한 내역 전체 잔액 " + won(sum(items, "income") - sum(items, "expense"));
+  $("total-balance").textContent = `${viewMonth + 1}월까지 모은 잔액 ${won(balanceUntil(prefix))}`;
 }
 
 function renderCalendar() {
