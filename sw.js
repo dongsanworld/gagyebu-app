@@ -1,6 +1,6 @@
 // 서비스 워커: 인터넷이 되면 항상 최신 파일을 받고, 안 되면 저장해 둔 파일로 앱을 엽니다.
-const CACHE = "gagyebu-v2";
-const FILES = ["./", "index.html", "style.css", "app.js", "manifest.json", "icon-192.png", "icon-512.png"];
+const CACHE = "gagyebu-v3";
+const FILES = ["./", "index.html", "style.css", "app.js", "sms.js", "manifest.json", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", (e) => {
   // cache: "reload" → 브라우저에 남은 옛 파일 말고 새 파일을 받기
@@ -16,6 +16,16 @@ self.addEventListener("activate", (e) => {
 });
 
 self.addEventListener("fetch", (e) => {
+  // 문자 앱에서 "공유"한 내용 받기: 서버로 보내지 않고 폰 안에서 앱에 넘깁니다.
+  if (e.request.method === "POST" && new URL(e.request.url).pathname.endsWith("/share")) {
+    e.respondWith(
+      e.request.formData().then((data) => {
+        const text = data.get("text") || data.get("title") || "";
+        return Response.redirect("./index.html#sms=" + encodeURIComponent(text), 303);
+      })
+    );
+    return;
+  }
   if (e.request.method !== "GET") return;
   e.respondWith(
     fetch(e.request, { cache: "no-cache" })

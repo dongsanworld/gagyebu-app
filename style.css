@@ -60,4 +60,7 @@ button[type=submit] { padding: 12px; font-size: 16px; border: 0; border-radius: 
 .item button + button { margin-left: 4px; }
 .item button { white-space: nowrap; }
 .form button.sub { border: 0; border-radius: 8px; padding: 10px; background: #eceff5; cursor: pointer; }
+.wide { width: 100%; margin-bottom: 8px; padding: 12px; font-size: 15px; border: 0; border-radius: 10px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.1); cursor: pointer; }
+#sms-text { padding: 10px; font: inherit; font-size: 16px; border: 1px solid #d5d9e3; border-radius: 8px; resize: vertical; }
+.sms-msg { margin: 0 0 8px; padding: 10px; border-radius: 8px; background: #fef9c3; font-size: 14px; }
 .empty { text-align: center; color: #888; }

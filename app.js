@@ -308,6 +308,53 @@ $("title-form").addEventListener("submit", (e) => {
 showTitle(title.text, title.size);
 render();
 
+// ----- 카드 문자로 입력하기 -----
+function smsMessage(text) {
+  $("sms-msg").textContent = text;
+  $("sms-msg").hidden = !text;
+}
+
+// 문자를 읽어 입력 칸을 채웁니다. 확인 후 "추가하기"를 눌러야 저장됩니다.
+function applySms(text) {
+  const r = parseCardSms(text);
+  if (r.error) return smsMessage(r.error);
+
+  stopEdit();
+  selected = r.date;
+  viewYear = Number(r.date.slice(0, 4));
+  viewMonth = Number(r.date.slice(5, 7)) - 1;
+  render();
+  form.querySelector("input[name=type][value=expense]").checked = true;
+  memoInput.value = r.memo;
+  amountInput.value = r.amount;
+  $("sms-form").hidden = true;
+  $("sms-text").value = "";
+
+  const same = items.some((x) => x.date === r.date && x.amount === r.amount && x.memo === r.memo);
+  smsMessage(same ? "이미 같은 내역이 있어요. 중복인지 확인해 주세요." : "내용을 확인하고 '추가하기'를 눌러 주세요.");
+  form.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+$("sms-open").addEventListener("click", () => {
+  $("sms-form").hidden = !$("sms-form").hidden;
+  smsMessage("");
+});
+$("sms-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  applySms($("sms-text").value);
+});
+form.addEventListener("submit", () => smsMessage(""));
+
+// 문자 앱에서 "공유"로 들어온 내용 (주소의 # 뒤는 인터넷으로 전송되지 않음)
+function readShared() {
+  if (!location.hash.startsWith("#sms=")) return;
+  const text = decodeURIComponent(location.hash.slice(5));
+  history.replaceState(null, "", location.pathname);
+  applySms(text);
+}
+window.addEventListener("hashchange", readShared);
+readShared();
+
 // 서비스 워커 등록 (설치형 앱 + 오프라인 사용을 위해)
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js");
