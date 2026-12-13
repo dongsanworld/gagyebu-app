@@ -1,92 +1,273 @@
 // 가계부 앱 - 데이터는 브라우저의 localStorage에 저장됩니다.
 const STORAGE_KEY = "gagyebu-items";
+const TITLE_KEY = "gagyebu-title";
+const WEEK = ["일", "월", "화", "수", "목", "금", "토"];
 
 // 저장된 내역 불러오기 (없으면 빈 목록)
 let items = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
 
-const form = document.getElementById("form");
-const memoInput = document.getElementById("memo");
-const amountInput = document.getElementById("amount");
-const dateInput = document.getElementById("date");
-const listEl = document.getElementById("list");
-const emptyEl = document.getElementById("empty");
+const $ = (id) => document.getElementById(id);
+const form = $("form");
+const memoInput = $("memo");
+const amountInput = $("amount");
 
-// 오늘 날짜를 기본값으로 (로컬 시간 기준)
-function today() {
-  const d = new Date();
+// 날짜를 "2026-12-13" 모양의 글자로 바꾸기 (로컬 시간 기준)
+function toKey(d) {
   const m = String(d.getMonth() + 1).padStart(2, "0");
   const day = String(d.getDate()).padStart(2, "0");
   return `${d.getFullYear()}-${m}-${day}`;
 }
-dateInput.value = today();
+
+let today = toKey(new Date());
+let selected = today; // 지금 선택한 날짜
+let viewYear = new Date().getFullYear(); // 달력에 보이는 연도
+let viewMonth = new Date().getMonth(); // 달력에 보이는 월 (0 = 1월)
+
+let editingId = null; // 지금 수정 중인 내역 (없으면 null)
 
 function won(n) {
   return n.toLocaleString("ko-KR") + "원";
+}
+
+// 달력 칸은 좁아서 큰 금액은 "200만"처럼 줄여서 표시
+function short(n) {
+  if (n < 100000) return n.toLocaleString("ko-KR");
+  return new Intl.NumberFormat("ko-KR", { notation: "compact", maximumFractionDigits: 1 }).format(n);
+}
+
+function label(key) {
+  const [y, m, d] = key.split("-").map(Number);
+  return `${m}월 ${d}일 (${WEEK[new Date(y, m - 1, d).getDay()]})`;
+}
+
+function sum(list, type) {
+  return list.filter((x) => x.type === type).reduce((s, x) => s + x.amount, 0);
 }
 
 function save() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
 }
 
-function render() {
-  // 최신 날짜가 위로 오게 정렬
-  const sorted = [...items].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+function renderSummary() {
+  const prefix = `${viewYear}-${String(viewMonth + 1).padStart(2, "0")}`;
+  const monthItems = items.filter((x) => x.date.startsWith(prefix));
+  const income = sum(monthItems, "income");
+  const expense = sum(monthItems, "expense");
+  $("sum-income").textContent = won(income);
+  $("sum-expense").textContent = won(expense);
+  $("sum-balance").textContent = won(income - expense);
+  $("total-balance").textContent = "전체 잔액 " + won(sum(items, "income") - sum(items, "expense"));
+}
+
+function renderCalendar() {
+  $("month-title").textContent = `${viewYear}년 ${viewMonth + 1}월`;
+  const days = $("days");
+  days.innerHTML = "";
+
+  // 1일이 시작하는 요일만큼 빈 칸 넣기
+  const firstWeekday = new Date(viewYear, viewMonth, 1).getDay();
+  for (let i = 0; i < firstWeekday; i++) days.append(document.createElement("div"));
+
+  const lastDay = new Date(viewYear, viewMonth + 1, 0).getDate();
+  for (let d = 1; d <= lastDay; d++) {
+    const key = toKey(new Date(viewYear, viewMonth, d));
+    const dayItems = items.filter((x) => x.date === key);
+    const income = sum(dayItems, "income");
+    const expense = sum(dayItems, "expense");
+
+    const cell = document.createElement("button");
+    cell.type = "button";
+    cell.className = "day";
+    if (key === today) cell.classList.add("today");
+    if (key === selected) cell.classList.add("selected");
+
+    const num = document.createElement("span");
+    num.className = "num";
+    num.textContent = d;
+    cell.append(num);
+
+    if (income) {
+      const el = document.createElement("small");
+      el.className = "plus";
+      el.textContent = "+" + short(income);
+      cell.append(el);
+    }
+    if (expense) {
+      const el = document.createElement("small");
+      el.className = "minus";
+      el.textContent = "-" + short(expense);
+      cell.append(el);
+    }
+
+    cell.addEventListener("click", () => {
+      stopEdit();
+      selected = key;
+      render();
+      $("day-panel").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    days.append(cell);
+  }
+}
+
+// 선택한 날짜의 내역 목록
+function renderDay() {
+  $("day-title").textContent = label(selected) + " 내역";
+  const listEl = $("list");
+  const dayItems = items.filter((x) => x.date === selected).sort((a, b) => b.id - a.id);
 
   listEl.innerHTML = "";
-  for (const it of sorted) {
+  for (const it of dayItems) {
     const li = document.createElement("li");
     li.className = "item";
 
-    const info = document.createElement("div");
-    info.className = "info";
     const name = document.createElement("span");
+    name.className = "info";
     name.textContent = it.memo; // textContent: 입력값이 HTML로 해석되지 않아 안전
-    const small = document.createElement("small");
-    small.textContent = it.date;
-    info.append(name, small);
 
     const amt = document.createElement("span");
     amt.className = "amt " + it.type;
     amt.textContent = (it.type === "income" ? "+" : "-") + won(it.amount);
 
+    const edit = document.createElement("button");
+    edit.type = "button";
+    edit.textContent = "수정";
+    edit.addEventListener("click", () => startEdit(it));
+
     const del = document.createElement("button");
     del.textContent = "삭제";
     del.addEventListener("click", () => {
       items = items.filter((x) => x.id !== it.id);
+      if (editingId === it.id) stopEdit();
       save();
       render();
     });
 
-    li.append(info, amt, del);
+    li.append(name, amt, edit, del);
     listEl.append(li);
   }
-  emptyEl.style.display = items.length ? "none" : "block";
-
-  // 합계 계산
-  const income = items.filter((x) => x.type === "income").reduce((s, x) => s + x.amount, 0);
-  const expense = items.filter((x) => x.type === "expense").reduce((s, x) => s + x.amount, 0);
-  document.getElementById("sum-income").textContent = won(income);
-  document.getElementById("sum-expense").textContent = won(expense);
-  document.getElementById("sum-balance").textContent = won(income - expense);
+  $("empty").style.display = dayItems.length ? "none" : "block";
 }
+
+// 수정 시작: 입력 칸에 기존 내용을 채우기
+function startEdit(it) {
+  editingId = it.id;
+  form.querySelector(`input[name=type][value=${it.type}]`).checked = true;
+  memoInput.value = it.memo;
+  amountInput.value = it.amount;
+  $("edit-date").value = it.date;
+  $("edit-date").hidden = false;
+  $("edit-date").required = true;
+  $("submit-btn").textContent = "수정 완료";
+  $("cancel-btn").hidden = false;
+  form.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+// 수정 끝: 입력 칸을 "추가" 상태로 되돌리기
+function stopEdit() {
+  if (editingId === null) return;
+  editingId = null;
+  form.reset();
+  $("edit-date").hidden = true;
+  $("edit-date").required = false;
+  $("submit-btn").textContent = "추가하기";
+  $("cancel-btn").hidden = true;
+}
+
+function render() {
+  $("today-label").textContent = `오늘은 ${new Date().getFullYear()}년 ${label(today)}`;
+  renderSummary();
+  renderCalendar();
+  renderDay();
+}
+
+// 달 이동: 이번 달이면 오늘을, 다른 달이면 1일을 선택
+function showMonth(year, month) {
+  stopEdit();
+  const d = new Date(year, month, 1);
+  viewYear = d.getFullYear();
+  viewMonth = d.getMonth();
+  selected = toKey(d).slice(0, 7) === today.slice(0, 7) ? today : toKey(d);
+  render();
+}
+
+$("prev").addEventListener("click", () => showMonth(viewYear, viewMonth - 1));
+$("next").addEventListener("click", () => showMonth(viewYear, viewMonth + 1));
+$("go-today").addEventListener("click", () => {
+  const d = new Date();
+  today = toKey(d);
+  showMonth(d.getFullYear(), d.getMonth());
+});
+
+// 앱을 켜 둔 채 날짜가 바뀌면 "오늘" 표시를 새로 고침
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && toKey(new Date()) !== today) {
+    today = toKey(new Date());
+    render();
+  }
+});
 
 form.addEventListener("submit", (e) => {
   e.preventDefault(); // 페이지 새로고침 막기
-  const type = form.querySelector("input[name=type]:checked").value;
-  items.push({
-    id: Date.now(),
-    type,
+  const data = {
+    type: form.querySelector("input[name=type]:checked").value,
     memo: memoInput.value.trim(),
     amount: Number(amountInput.value),
-    date: dateInput.value,
-  });
+  };
+
+  if (editingId === null) {
+    items.push({ id: Date.now(), ...data, date: selected });
+    memoInput.value = "";
+    amountInput.value = "";
+  } else {
+    const date = $("edit-date").value;
+    items = items.map((x) => (x.id === editingId ? { ...x, ...data, date } : x));
+    // 날짜를 옮겼으면 그 날짜의 달력으로 이동
+    selected = date;
+    viewYear = Number(date.slice(0, 4));
+    viewMonth = Number(date.slice(5, 7)) - 1;
+    stopEdit();
+  }
   save();
   render();
-  memoInput.value = "";
-  amountInput.value = "";
-  memoInput.focus();
+  memoInput.blur(); // 폰 키보드를 내려서 달력이 보이게
 });
 
+$("cancel-btn").addEventListener("click", stopEdit);
+
+// ----- 제목 글씨와 크기 바꾸기 -----
+let title = JSON.parse(localStorage.getItem(TITLE_KEY) || "null") || { text: "내 가계부", size: 32 };
+
+function showTitle(text, size) {
+  $("app-title").textContent = text;
+  $("app-title").style.fontSize = size + "px";
+  document.title = text;
+}
+
+function closeTitleForm() {
+  $("title-form").hidden = true;
+  showTitle(title.text, title.size);
+}
+
+$("title-edit").addEventListener("click", () => {
+  if (!$("title-form").hidden) return closeTitleForm(); // 다시 누르면 취소
+  $("title-input").value = title.text;
+  $("title-size").value = title.size;
+  $("title-form").hidden = false;
+});
+
+// 크기 막대를 움직이면 바로 미리 보기
+$("title-size").addEventListener("input", () => {
+  $("app-title").style.fontSize = $("title-size").value + "px";
+});
+
+$("title-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  title = { text: $("title-input").value.trim() || "내 가계부", size: Number($("title-size").value) };
+  localStorage.setItem(TITLE_KEY, JSON.stringify(title));
+  closeTitleForm();
+});
+
+showTitle(title.text, title.size);
 render();
 
 // 서비스 워커 등록 (설치형 앱 + 오프라인 사용을 위해)

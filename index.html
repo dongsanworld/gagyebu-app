@@ -14,32 +14,59 @@
 </head>
 <body>
   <main class="app">
-    <h1>내 가계부</h1>
+    <div class="title-row">
+      <h1 id="app-title">내 가계부</h1>
+      <button type="button" id="title-edit">제목 수정</button>
+    </div>
+    <form id="title-form" class="form" hidden>
+      <input type="text" id="title-input" maxlength="20" placeholder="제목" required>
+      <label class="size-row">글씨 크기
+        <input type="range" id="title-size" min="18" max="48">
+      </label>
+      <button type="submit">저장</button>
+    </form>
+    <p id="today-label" class="today-label"></p>
 
-    <!-- 합계 -->
+    <!-- 달 이동 -->
+    <div class="month-nav">
+      <button type="button" id="prev" aria-label="이전 달">‹</button>
+      <h2 id="month-title"></h2>
+      <button type="button" id="next" aria-label="다음 달">›</button>
+      <button type="button" id="go-today">오늘</button>
+    </div>
+
+    <!-- 이번 달 합계 -->
     <section class="summary">
-      <div class="box income"><span>수입</span><strong id="sum-income">0원</strong></div>
-      <div class="box expense"><span>지출</span><strong id="sum-expense">0원</strong></div>
-      <div class="box balance"><span>잔액</span><strong id="sum-balance">0원</strong></div>
+      <div class="box income"><span>월 수입</span><strong id="sum-income">0원</strong></div>
+      <div class="box expense"><span>월 지출</span><strong id="sum-expense">0원</strong></div>
+      <div class="box balance"><span>월 잔액</span><strong id="sum-balance">0원</strong></div>
+    </section>
+    <p id="total-balance" class="total"></p>
+
+    <!-- 달력 -->
+    <section class="calendar">
+      <div class="weekdays">
+        <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
+      </div>
+      <div id="days" class="days"></div>
     </section>
 
-    <!-- 입력 폼 -->
-    <form id="form" class="form">
-      <div class="type-toggle">
-        <label><input type="radio" name="type" value="expense" checked><span>지출</span></label>
-        <label><input type="radio" name="type" value="income"><span>수입</span></label>
-      </div>
-      <input type="text" id="memo" placeholder="내용 (예: 점심, 월급)" maxlength="30" required>
-      <input type="number" id="amount" placeholder="금액" min="1" inputmode="numeric" required>
-      <input type="date" id="date" required>
-      <button type="submit">추가하기</button>
-    </form>
-
-    <!-- 목록 -->
-    <section>
-      <h2>내역</h2>
+    <!-- 선택한 날짜: 입력 폼과 내역 -->
+    <section id="day-panel">
+      <h2 id="day-title"></h2>
+      <form id="form" class="form">
+        <div class="type-toggle">
+          <label><input type="radio" name="type" value="expense" checked><span>지출</span></label>
+          <label><input type="radio" name="type" value="income"><span>수입</span></label>
+        </div>
+        <input type="text" id="memo" placeholder="내용 (예: 점심, 월급)" maxlength="30" required>
+        <input type="number" id="amount" placeholder="금액" min="1" inputmode="numeric" required>
+        <input type="date" id="edit-date" hidden>
+        <button type="submit" id="submit-btn">추가하기</button>
+        <button type="button" id="cancel-btn" class="sub" hidden>수정 취소</button>
+      </form>
       <ul id="list" class="list"></ul>
-      <p id="empty" class="empty">아직 내역이 없어요. 위에서 추가해 보세요!</p>
+      <p id="empty" class="empty">이 날은 아직 내역이 없어요.</p>
     </section>
   </main>
   <script src="app.js"></script>

@@ -6,7 +6,29 @@ body {
   color: #222;
 }
 .app { max-width: 480px; margin: 0 auto; padding: 16px; }
-h1 { text-align: center; margin: 8px 0 16px; }
+h1 { margin: 0; text-align: center; font-size: 32px; overflow-wrap: anywhere; min-width: 0; }
+.title-row { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 8px 0 4px; }
+#title-edit { flex-shrink: 0; border: 0; background: #eceff5; border-radius: 6px; padding: 6px 10px; font-size: 12px; cursor: pointer; }
+.size-row { display: flex; align-items: center; gap: 10px; font-size: 14px; white-space: nowrap; }
+.size-row input { flex: 1; }
+[hidden] { display: none !important; }
+.today-label { text-align: center; margin: 0 0 12px; color: #555; }
+.month-nav { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.month-nav h2 { flex: 1; margin: 0; text-align: center; }
+.month-nav button { border: 0; background: #fff; border-radius: 8px; min-width: 44px; height: 40px; font-size: 16px; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+.total { text-align: right; margin: 6px 2px; font-size: 13px; color: #666; }
+.calendar { background: #fff; border-radius: 12px; padding: 6px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+.weekdays, .days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
+.weekdays span { text-align: center; font-size: 12px; color: #666; padding: 4px 0; }
+.weekdays span:first-child, .day:nth-child(7n+1) .num { color: #e11d48; }
+.weekdays span:last-child, .day:nth-child(7n) .num { color: #2563eb; }
+.day { display: flex; flex-direction: column; align-items: center; min-height: 56px; padding: 3px 0; border: 2px solid transparent; border-radius: 8px; background: none; color: inherit; font-family: inherit; cursor: pointer; }
+.day .num { font-size: 14px; line-height: 20px; min-width: 22px; border-radius: 11px; }
+.day small { font-size: 10px; line-height: 13px; white-space: nowrap; letter-spacing: -0.3px; }
+.day .plus { color: #2563eb; }
+.day .minus { color: #e11d48; }
+.day.today .num { background: #111827; color: #fff; font-weight: bold; }
+.day.selected { border-color: #2563eb; background: #eff6ff; }
 h2 { font-size: 18px; margin: 24px 0 8px; }
 
 .summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -16,7 +38,7 @@ h2 { font-size: 18px; margin: 24px 0 8px; }
 .income strong { color: #2563eb; }
 .expense strong { color: #e11d48; }
 
-.form { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; background: #fff; padding: 12px; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+.form { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px;background: #fff; padding: 12px; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
 .form input[type=text], .form input[type=number], .form input[type=date] {
   padding: 12px; font-size: 16px; border: 1px solid #d5d9e3; border-radius: 8px;
 }
@@ -29,9 +51,12 @@ button[type=submit] { padding: 12px; font-size: 16px; border: 0; border-radius: 
 
 .list { list-style: none; margin: 0; padding: 0; }
 .item { display: flex; align-items: center; justify-content: space-between; background: #fff; padding: 12px; margin-bottom: 8px; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
-.item .info small { display: block; color: #888; font-size: 12px; }
+.item .info { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .item .amt { font-weight: bold; margin: 0 10px; white-space: nowrap; }
 .item .amt.income { color: #2563eb; }
 .item .amt.expense { color: #e11d48; }
 .item button { border: 0; background: #eceff5; border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+.item button + button { margin-left: 4px; }
+.item button { white-space: nowrap; }
+.form button.sub { border: 0; border-radius: 8px; padding: 10px; background: #eceff5; cursor: pointer; }
 .empty { text-align: center; color: #888; }
