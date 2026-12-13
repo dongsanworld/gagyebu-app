@@ -137,6 +137,7 @@ button[type=submit] { padding: 12px; font-size: 16px; border: 0; border-radius: 
 .cost-row select { padding: 9px 2px; font: inherit; font-size: 15px; border: 1px solid #d5d9e3; border-radius: 8px; background: #fff; }
 .form .cost-row input { min-width: 0; width: 100%; padding: 9px; }
 .trip-place { font-size: 18px; }
+.trip-slot { margin-bottom: 4px; padding: 8px 12px; border: 1px dashed #cbd5e1; border-radius: 8px; color: #888; font-size: 14px; }
 .cost-line { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; font-size: 14px; }
 .trip-memo { margin-top: 6px; padding: 8px; border-radius: 8px; background: #f1f5f9; font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .trip-actions { display: flex; justify-content: flex-end; gap: 4px; margin-top: 8px; }

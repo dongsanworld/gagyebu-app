@@ -5,6 +5,7 @@ const $ = (id) => document.getElementById(id);
 let trips = JSON.parse(localStorage.getItem(TRIP_KEY) || "[]");
 let fx = JSON.parse(localStorage.getItem("gagyebu-fx") || "null"); // 가계부와 같은 환율
 let editingId = null;
+const MAX_TRIPS = 20;
 
 const won = (n) => Math.round(n).toLocaleString("ko-KR") + "원";
 
@@ -76,7 +77,7 @@ function renderList() {
       li.append(el);
       return el;
     };
-    add("strong", t.place, "trip-place");
+    add("strong", `${sorted.indexOf(t) + 1}. ${t.place}`, "trip-place");
     add("div", `${t.start} ~ ${t.end} · ${daysText(t.start, t.end)}`, "money-hint");
     for (const name of COSTS) {
       const c = t.costs?.[name];
@@ -108,12 +109,14 @@ function renderList() {
     }
     return li;
   }));
-  if (!trips.length) {
+  // 남은 자리는 번호만 있는 빈 칸으로 보여줌 (모두 20칸)
+  for (let n = trips.length + 1; n <= MAX_TRIPS; n++) {
     const li = document.createElement("li");
-    li.className = "empty";
-    li.textContent = "아직 저장한 여행이 없어요.";
+    li.className = "trip-slot";
+    li.textContent = `${n}. 비어 있음`;
     $("trip-list").append(li);
   }
+  $("trip-count").textContent = `${trips.length} / ${MAX_TRIPS}곳`;
 }
 
 function store() {
@@ -170,6 +173,10 @@ $("trip-form").addEventListener("submit", (e) => {
     costs: readCosts(),
     memo: $("trip-memo").value.trim(),
   };
+  if (editingId === null && trips.length >= MAX_TRIPS) {
+    $("trip-msg").textContent = `여행은 ${MAX_TRIPS}곳까지 저장할 수 있어요. 지난 여행을 삭제해 주세요.`;
+    return;
+  }
   if (editingId === null) trips.push({ id: Math.max(Date.now(), ...trips.map((x) => x.id + 1)), ...data });
   else trips = trips.map((x) => (x.id === editingId ? { ...x, ...data } : x));
   if (!store()) return;
