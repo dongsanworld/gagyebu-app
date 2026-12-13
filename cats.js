@@ -80,5 +80,6 @@ $("cat-form").addEventListener("submit", (e) => {
 
 $("cat-add").addEventListener("click", () => addCategoryRow("", "").focus());
 $("cat-cancel").addEventListener("click", closeCategoryEditor);
-$("fixed-cat-edit").addEventListener("click", () => openCategoryEditor("fixed"));
-$("variable-cat-edit").addEventListener("click", () => openCategoryEditor("variable"));
+// 달력 옆 카드의 버튼과 아래 입력 칸의 버튼 모두 같은 편집창을 엶
+for (const id of ["fixed-cat-edit", "fixed-cat-edit-2"]) $(id).addEventListener("click", () => openCategoryEditor("fixed"));
+for (const id of ["variable-cat-edit", "variable-cat-edit-2"]) $(id).addEventListener("click", () => openCategoryEditor("variable"));

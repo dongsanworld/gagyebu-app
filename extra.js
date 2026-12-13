@@ -73,6 +73,8 @@ function renderFixedMonth(month) {
   cells.forEach((c) => c.querySelector(".pin")?.remove());
 
   $("variable-total").textContent = won(variable);
+  // 아래 변동지출 입력 칸에도 같은 월 합계를 표시
+  $("form-date").textContent = `${label(selected)}에 적어요 · ${viewMonth + 1}월 변동지출 합계 ${won(variable)}`;
 
   // 분류별 금액: 이미 기록했으면 기록한 금액, 아직이면 예정 금액
   const amountOf = (f) => {
@@ -109,7 +111,7 @@ function renderFixedMonth(month) {
 function renderFixed() {
   const month = fixedDate(1).slice(0, 7);
   renderFixedMonth(month);
-  $("fixed-total").textContent = won(fixed.reduce((s, f) => s + f.amount, 0));
+  $("fixed-total").textContent = won(monthFixedTotal(month)); // 달력 옆 카드와 같은 합계
 
   const list = $("fixed-list");
   list.innerHTML = "";
