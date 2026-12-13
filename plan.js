@@ -52,11 +52,16 @@ for (let m = 0; m < 12; m++) {
   const tax = document.createElement("div");
   tax.className = "tax-ref";
   const title = document.createElement("strong");
-  title.textContent = "💡 참고: 이 달에 내는 세금";
+  title.textContent = "💡 이 달에 내는 세금";
   const list = document.createElement("ul");
   for (const text of TAXES[m]) {
+    // 왼쪽에는 세금 이름, 오른쪽에는 날짜를 줄 맞춰 표시
     const li = document.createElement("li");
-    li.textContent = text;
+    for (const part of text.split(" · ")) {
+      const span = document.createElement("span");
+      span.textContent = part;
+      li.append(span);
+    }
     list.append(li);
   }
   tax.append(title, list);
