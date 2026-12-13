@@ -86,6 +86,7 @@ button[type=submit] { padding: 12px; font-size: 16px; border: 0; border-radius: 
 .list .planned { margin-bottom: 8px; padding: 10px 12px; border: 1px dashed #cbd5e1; border-radius: 10px; color: #666; font-size: 13px; }
 .card-total { display: flex; justify-content: space-between; margin: 8px 0 0; padding-top: 6px; border-top: 1px solid #e5e7eb; font-weight: bold; }
 .card-total strong, #fixed-total { color: #2563eb; }
+#income-total { color: #e11d48; }
 .month-summary { grid-template-columns: 1fr 1fr; }
 .with-desc small { font-size: 12px; font-weight: normal; color: #666; margin-left: 4px; }
 .form select, .size-row select { flex: 1; padding: 10px; font: inherit; font-size: 16px; border: 1px solid #d5d9e3; border-radius: 8px; background: #fff; }
