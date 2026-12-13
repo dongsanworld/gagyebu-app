@@ -222,7 +222,8 @@ $("fixed-cancel").addEventListener("click", resetFixedForm);
 
 // ----- 백업: 파일로 저장 / 불러오기 -----
 $("backup-save").addEventListener("click", () => {
-  const data = { app: "gagyebu", version: 1, items, fixed, title, categories: { variable: CATEGORIES, fixed: FIXED_CATEGORIES } };
+  const data = { app: "gagyebu", version: 1, items, fixed, title, categories: { variable: CATEGORIES, fixed: FIXED_CATEGORIES },
+    plan: JSON.parse(localStorage.getItem("gagyebu-plan") || "{}") }; // 연간계획 메모 (plan.js)
   const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: "application/json" }));
   const a = document.createElement("a");
   a.href = url;
@@ -265,6 +266,8 @@ $("backup-file").addEventListener("change", async () => {
         saveCategories();
         refreshSelects();
       }
+      // 메모가 없는 예전 백업 파일이면 지금 메모를 그대로 둠
+      if (data.plan && typeof data.plan === "object") localStorage.setItem("gagyebu-plan", JSON.stringify(data.plan));
       if (data.title && typeof data.title.text === "string") {
         title = { text: data.title.text, size: Number(data.title.size) || 32 };
         localStorage.setItem(TITLE_KEY, JSON.stringify(title));

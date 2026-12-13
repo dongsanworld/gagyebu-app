@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon-192.png">
+  <title>연간계획 메모</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <a class="page-link" href="index.html">‹ 가계부로 돌아가기</a>
+    <h1>📝 연간계획 메모</h1>
+    <p class="today-label">적는 대로 자동으로 저장돼요.</p>
+
+    <div class="month-nav">
+      <button type="button" id="prev-year" aria-label="이전 해">‹</button>
+      <div class="month-pick"><select id="plan-year" aria-label="연도"></select></div>
+      <button type="button" id="next-year" aria-label="다음 해">›</button>
+    </div>
+
+    <section class="plan-card">
+      <label for="plan-goal" id="goal-label">올해 목표</label>
+      <textarea id="plan-goal" rows="5" placeholder="예: 1년에 600만 원 모으기, 보험 점검하기"></textarea>
+    </section>
+    <div id="plan-months"></div>
+    <p id="plan-msg" class="note"></p>
+  </main>
+  <script src="plan.js"></script>
+</body>
+</html>

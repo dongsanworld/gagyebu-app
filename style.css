@@ -128,6 +128,10 @@ button[type=submit] { padding: 12px; font-size: 16px; border: 0; border-radius: 
 .income-group strong { color: #e11d48; }
 .empty { text-align: center; color: #888; }
 .print-only { display: none; }
+.page-link { display: block; margin: 0 0 8px; padding: 11px; border-radius: 10px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.1); text-align: center; color: #222; text-decoration: none; font-weight: bold; }
+.plan-card { margin: 0 0 8px; padding: 12px; border-radius: 12px; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+.plan-card label { display: block; margin-bottom: 6px; font-weight: bold; }
+.plan-card textarea { display: block; width: 100%; padding: 10px; font: inherit; font-size: 16px; border: 1px solid #d5d9e3; border-radius: 8px; resize: vertical; }
 .money-row { display: flex; gap: 6px; }
 .form .money-row select { flex: 0 0 104px; padding: 10px 6px; }
 .form .money-row input { flex: 1; min-width: 0; }
