@@ -76,6 +76,24 @@
 
     <p id="forecast-note" class="note" hidden>2028년 이후 공휴일은 현재 법 기준 예상이에요. (선거일·임시공휴일 제외)</p>
 
+    <!-- 고정지출 -->
+    <section class="no-print">
+      <h2>📌 고정지출</h2>
+      <p class="total">한 달 합계 <strong id="fixed-total">0원</strong></p>
+      <ul id="fixed-list" class="list"></ul>
+      <p id="fixed-empty" class="empty">월세, 통신비, 구독료처럼 매달 나가는 돈을 적어 두세요.</p>
+      <form id="fixed-form" class="form">
+        <input type="text" id="fixed-name" maxlength="30" placeholder="이름 (예: 월세, 통신비)" required>
+        <input type="number" id="fixed-amount" min="1" inputmode="numeric" placeholder="금액" required>
+        <label class="size-row">분류
+          <select id="fixed-category"></select>
+        </label>
+        <input type="number" id="fixed-day" min="1" max="31" inputmode="numeric" placeholder="매월 며칠 (1~31)" required>
+        <button type="submit" id="fixed-submit">고정지출 저장</button>
+        <button type="button" id="fixed-cancel" class="sub" hidden>수정 취소</button>
+      </form>
+    </section>
+
     <!-- 선택한 날짜: 총액, 내역, 입력 폼 -->
     <section id="day-panel">
       <h2 id="day-title"></h2>
@@ -112,23 +130,6 @@
       </table>
     </section>
 
-    <!-- 고정지출 -->
-    <section class="no-print">
-      <h2>📌 고정지출</h2>
-      <p class="total">한 달 합계 <strong id="fixed-total">0원</strong></p>
-      <ul id="fixed-list" class="list"></ul>
-      <p id="fixed-empty" class="empty">월세, 통신비, 구독료처럼 매달 나가는 돈을 적어 두세요.</p>
-      <form id="fixed-form" class="form">
-        <input type="text" id="fixed-name" maxlength="30" placeholder="이름 (예: 월세, 통신비)" required>
-        <input type="number" id="fixed-amount" min="1" inputmode="numeric" placeholder="금액" required>
-        <label class="size-row">분류
-          <select id="fixed-category"></select>
-        </label>
-        <input type="number" id="fixed-day" min="1" max="31" inputmode="numeric" placeholder="매월 며칠 (1~31)" required>
-        <button type="submit" id="fixed-submit">고정지출 저장</button>
-        <button type="button" id="fixed-cancel" class="sub" hidden>수정 취소</button>
-      </form>
-    </section>
 
     <!-- 백업 -->
     <section class="no-print">
