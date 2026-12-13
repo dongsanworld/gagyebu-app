@@ -78,16 +78,14 @@
 
     <!-- 고정지출 -->
     <section class="no-print">
-      <h2>📌 고정지출</h2>
+      <h2 class="with-desc">📌 고정지출 <small>매달 나가는 돈이에요. 낸 달에 '○월에 기록'을 누르면 지출에 들어가요.</small></h2>
       <p class="total">한 달 합계 <strong id="fixed-total">0원</strong></p>
       <ul id="fixed-list" class="list"></ul>
       <p id="fixed-empty" class="empty">월세, 통신비, 구독료처럼 매달 나가는 돈을 적어 두세요.</p>
       <form id="fixed-form" class="form">
+        <select id="fixed-category" aria-label="고정지출 분류"></select>
         <input type="text" id="fixed-name" maxlength="30" placeholder="이름 (예: 월세, 통신비)" required>
         <input type="number" id="fixed-amount" min="1" inputmode="numeric" placeholder="금액" required>
-        <label class="size-row">분류
-          <select id="fixed-category"></select>
-        </label>
         <input type="number" id="fixed-day" min="1" max="31" inputmode="numeric" placeholder="매월 며칠 (1~31)" required>
         <button type="submit" id="fixed-submit">고정지출 저장</button>
         <button type="button" id="fixed-cancel" class="sub" hidden>수정 취소</button>
@@ -110,11 +108,9 @@
           <label><input type="radio" name="type" value="expense" checked><span>지출</span></label>
           <label><input type="radio" name="type" value="income"><span>수입</span></label>
         </div>
+        <div id="category-row" class="size-row"><select id="category" aria-label="지출 분류"></select></div>
         <input type="text" id="memo" placeholder="내용 (예: 점심, 월급)" maxlength="30" required>
         <input type="number" id="amount" placeholder="금액" min="1" inputmode="numeric" required>
-        <label id="category-row" class="size-row">분류
-          <select id="category"></select>
-        </label>
         <input type="date" id="edit-date" max="2037-12-31" hidden>
         <button type="submit" id="submit-btn">추가하기</button>
         <button type="button" id="cancel-btn" class="sub" hidden>수정 취소</button>
