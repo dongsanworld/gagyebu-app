@@ -87,9 +87,34 @@
         <button type="button" id="cancel-btn" class="sub" hidden>수정 취소</button>
       </form>
     </section>
+
+    <!-- 고정지출 -->
+    <section>
+      <h2>📌 고정지출</h2>
+      <p class="total">한 달 합계 <strong id="fixed-total">0원</strong></p>
+      <ul id="fixed-list" class="list"></ul>
+      <p id="fixed-empty" class="empty">월세, 통신비, 구독료처럼 매달 나가는 돈을 적어 두세요.</p>
+      <form id="fixed-form" class="form">
+        <input type="text" id="fixed-name" maxlength="30" placeholder="이름 (예: 월세, 통신비)" required>
+        <input type="number" id="fixed-amount" min="1" inputmode="numeric" placeholder="금액" required>
+        <input type="number" id="fixed-day" min="1" max="31" inputmode="numeric" placeholder="매월 며칠 (1~31)" required>
+        <button type="submit" id="fixed-submit">고정지출 저장</button>
+        <button type="button" id="fixed-cancel" class="sub" hidden>수정 취소</button>
+      </form>
+    </section>
+
+    <!-- 백업 -->
+    <section>
+      <h2>💾 저장 (백업)</h2>
+      <button type="button" id="backup-save" class="wide">파일로 저장하기</button>
+      <button type="button" id="backup-load" class="wide">저장한 파일 불러오기</button>
+      <input type="file" id="backup-file" accept=".json,application/json" hidden>
+      <p id="backup-msg" class="note" role="status">입력한 내용은 자동으로 저장돼요. 폰을 바꾸거나 잃어버릴 때를 대비해 가끔 파일로 저장해 두세요.</p>
+    </section>
   </main>
   <script src="holidays.js"></script>
   <script src="sms.js"></script>
   <script src="app.js"></script>
+  <script src="extra.js"></script>
 </body>
 </html>

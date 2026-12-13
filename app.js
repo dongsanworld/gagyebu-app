@@ -204,6 +204,7 @@ function render() {
   renderSummary();
   renderCalendar();
   renderDay();
+  if (typeof renderFixed === "function") renderFixed();
 }
 
 // 달 이동: 이번 달이면 오늘을, 다른 달이면 1일을 선택

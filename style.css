@@ -65,4 +65,10 @@ button[type=submit] { padding: 12px; font-size: 16px; border: 0; border-radius: 
 .wide { width: 100%; margin-bottom: 8px; padding: 12px; font-size: 15px; border: 0; border-radius: 10px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.1); cursor: pointer; }
 #sms-text { padding: 10px; font: inherit; font-size: 16px; border: 1px solid #d5d9e3; border-radius: 8px; resize: vertical; }
 .sms-msg { margin: 0 0 8px; padding: 10px; border-radius: 8px; background: #fef9c3; font-size: 14px; }
+.form input[type=number] { min-width: 0; }
+.fixed-item { flex-wrap: wrap; }
+.fixed-item small { display: block; color: #888; font-size: 12px; }
+.fixed-item .actions { width: 100%; display: flex; justify-content: flex-end; gap: 4px; margin-top: 8px; }
+.fixed-item .actions button + button { margin-left: 0; }
+.item button:disabled { color: #16a34a; cursor: default; }
 .empty { text-align: center; color: #888; }
