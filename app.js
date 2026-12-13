@@ -82,6 +82,11 @@ function renderSummary() {
   $("sum-fixed").textContent = won(fixedTotal);
   $("sum-variable").textContent = won(variable);
   $("sum-balance").textContent = won(income - fixedTotal - variable);
+  // 달력 아래: 이 달의 수입과 지출(고정 + 변동)을 하나씩
+  $("cal-income-label").textContent = `${viewMonth + 1}월 수입 합계`;
+  $("cal-expense-label").textContent = `${viewMonth + 1}월 지출 합계`;
+  $("cal-income").textContent = won(income);
+  $("cal-expense").textContent = won(fixedTotal + variable);
   $("total-balance").textContent = "기록한 내역 전체 잔액 " + won(sum(items, "income") - sum(items, "expense"));
 }
 

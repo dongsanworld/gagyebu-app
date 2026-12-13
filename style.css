@@ -118,6 +118,12 @@ button[type=submit] { padding: 12px; font-size: 16px; border: 0; border-radius: 
 .chart-col .dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 3px; vertical-align: 1px; }
 .dot.in { background: #e11d48; }
 .dot.out { background: #2563eb; }
+.cal-total { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; padding-top: 6px; border-top: 1px solid #e5e7eb; }
+.cal-total p { margin: 0; text-align: center; }
+.cal-total span { display: block; font-size: 12px; color: #666; }
+.cal-total strong { font-size: 15px; }
+.cal-total .in strong { color: #e11d48; }
+.cal-total .out strong { color: #2563eb; }
 .empty { text-align: center; color: #888; }
 .print-only { display: none; }
 @media print {
