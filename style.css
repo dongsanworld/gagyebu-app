@@ -255,10 +255,11 @@ div.tax-ref li span + span { flex-shrink: 0; color: #555; }
   .box span { font-size: 11px; }
   .box strong { margin-top: 2px; font-size: 14px; }
   .total { margin: 3px 2px; font-size: 11px; }
-  .weekdays span { padding: 2px 0; }
-  .day { min-height: 44px; padding: 1px 0; }
-  .day .num { font-size: 12px; line-height: 16px; }
-  .day small { font-size: 9px; line-height: 11px; }
+  /* 달력은 크게: 6주짜리 달도 한 장에 들어가는 높이 */
+  .weekdays span { padding: 4px 0; font-size: 14px; }
+  .day { min-height: 70px; padding: 2px 0; }
+  .day .num { font-size: 16px; line-height: 21px; }
+  .day small { font-size: 11px; line-height: 14px; }
   .cal-total { margin-top: 3px; padding-top: 3px; }
   .cal-total span { font-size: 11px; }
   .cal-total strong { font-size: 14px; }
