@@ -158,9 +158,6 @@ div.tax-ref li span + span { flex-shrink: 0; color: #555; }
 .plan-card { margin: 0 0 8px; padding: 12px; border-radius: 12px; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
 .plan-card label { display: block; margin-bottom: 6px; font-weight: bold; }
 .plan-card textarea { display: block; width: 100%; padding: 10px; font: inherit; font-size: 16px; border: 1px solid #d5d9e3; border-radius: 8px; resize: vertical; }
-.money-row { display: flex; gap: 6px; }
-.form .money-row select { flex: 0 0 104px; padding: 10px 6px; }
-.form .money-row input { flex: 1; min-width: 0; }
 .money-hint { font-size: 13px; color: #555; }
 .money-hint:empty { display: none; }
 /* 폰 화면 비율 맞추기 */

@@ -130,7 +130,7 @@ function renderFixed() {
     info.className = "info";
     info.textContent = f.name;
     const small = document.createElement("small");
-    small.textContent = `${label(fixedDate(f.day))} · 매월 · ${fixedCategoryOf(f)}${origText(f.orig)}`;
+    small.textContent = `${label(fixedDate(f.day))} · 매월 · ${fixedCategoryOf(f)}`;
     info.append(small);
 
     const amt = document.createElement("span");
@@ -143,7 +143,7 @@ function renderFixed() {
         if (!confirm(`${viewMonth + 1}월에 기록한 "${f.name}"을(를) 취소할까요?`)) return;
         items = items.filter((x) => !(x.fixedId === f.id && x.date.startsWith(month)));
       } else {
-        items.push({ id: Date.now(), type: "expense", memo: f.name, amount: f.amount, orig: f.orig, date: fixedDate(f.day), fixedId: f.id });
+        items.push({ id: Date.now(), type: "expense", memo: f.name, amount: f.amount, date: fixedDate(f.day), fixedId: f.id });
       }
       save();
       render();
@@ -152,7 +152,7 @@ function renderFixed() {
     const edit = makeButton("수정", () => {
       editingFixedId = f.id;
       $("fixed-name").value = f.name;
-      setMoney($("fixed-amount"), f);
+      $("fixed-amount").value = f.amount;
       // 시작한 달의 결제일 (그 달에 31일이 없으면 마지막 날)
       const [y, m] = fixedStart(f).split("-").map(Number);
       $("fixed-date").value = toKey(new Date(y, m - 1, Math.min(f.day, new Date(y, m, 0).getDate())));
@@ -209,7 +209,7 @@ $("fixed-form").addEventListener("submit", (e) => {
   e.preventDefault();
   const data = {
     name: $("fixed-name").value.trim(),
-    ...readMoney($("fixed-amount")),
+    amount: Number($("fixed-amount").value),
     day: Number($("fixed-date").value.slice(8)),
     category: $("fixed-category").value,
   };
@@ -226,7 +226,7 @@ $("fixed-form").addEventListener("submit", (e) => {
     // 보고 있는 달에 이미 기록했다면 그 내역도 같이 고침
     const month = fixedDate(1).slice(0, 7);
     items = items.map((x) => (x.fixedId === editingFixedId && x.date.startsWith(month)
-      ? { ...x, memo: data.name, amount: data.amount, orig: data.orig, date: fixedDate(data.day) } : x));
+      ? { ...x, memo: data.name, amount: data.amount, date: fixedDate(data.day) } : x));
     save();
   }
   saveFixed();

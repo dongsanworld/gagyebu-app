@@ -27,10 +27,6 @@ let viewMonth = new Date().getMonth(); // 달력에 보이는 월 (0 = 1월)
 
 let editingId = null; // 지금 수정 중인 내역 (없으면 null)
 
-// 마지막으로 받은 환율: 달러·엔으로 입력한 금액을 원화로 바꿀 때 사용 (fx.js)
-const FX_KEY = "gagyebu-fx";
-let fx = JSON.parse(localStorage.getItem(FX_KEY) || "null");
-
 const won = (n) => n.toLocaleString("ko-KR") + "원";
 
 // 분류 선택 상자 (지출일 때만 보임)
@@ -42,9 +38,6 @@ function setCategory(value, picked) {
   categoryPicked = picked;
   $("submit-btn").textContent = editingId !== null ? "수정 완료" : "변동지출 저장";
 }
-
-// 외화로 적은 내역에는 원래 금액도 함께 표시
-const origText = (orig) => (orig ? ` · ${orig.currency === "USD" ? "$" : "¥"}${orig.amount.toLocaleString("ko-KR")}` : "");
 
 // 색이 있는 금액 (수입은 빨간색, 지출은 파란색)
 function amountTag(type, n) {
@@ -206,7 +199,7 @@ function renderDay() {
     name.textContent = it.memo; // textContent: 입력값이 HTML로 해석되지 않아 안전
     const tag = document.createElement("small");
     tag.className = "tag";
-    tag.textContent = (it.category || "기타") + origText(it.orig);
+    tag.textContent = it.category || "기타";
     name.append(tag);
 
     const amt = document.createElement("span");
@@ -237,7 +230,7 @@ function startEdit(it) {
   if (it.type === "income") return startIncomeEdit(it); // 수입은 수입 칸에서 수정
   editingId = it.id;
   memoInput.value = it.memo;
-  setMoney(amountInput, it);
+  amountInput.value = it.amount;
   setCategory(it.category, true);
   $("edit-date").value = it.date;
   $("edit-date").hidden = false;
@@ -265,7 +258,6 @@ function render() {
   if (typeof renderFixed === "function") renderFixed();
   if (typeof renderIncome === "function") renderIncome();
   if (typeof renderChart === "function") renderChart();
-  if (typeof updateFxOptions === "function") updateFxOptions();
 }
 
 // 달 이동: 이번 달이면 오늘을, 다른 달이면 1일을 선택
@@ -307,14 +299,14 @@ form.addEventListener("submit", (e) => {
   const data = {
     type: "expense", // 이 칸은 지출만. 수입은 달력 밑 '수입' 칸에서
     memo: memoInput.value.trim(),
-    ...readMoney(amountInput),
+    amount: Number(amountInput.value),
     category: $("category").value,
   };
 
   if (editingId === null) {
     items.push({ id: Date.now(), ...data, date: selected });
     memoInput.value = "";
-    clearMoney(amountInput);
+    amountInput.value = "";
     setCategory("기타", false);
   } else {
     const date = $("edit-date").value;
@@ -392,7 +384,7 @@ function goToDate(date) {
 function fillForm(r) {
   goToDate(r.date);
   memoInput.value = r.memo;
-  setMoney(amountInput, { amount: r.amount });
+  amountInput.value = r.amount;
   setCategory(guessCategory(r.memo), false);
   smsMessage("내용을 확인하고 '변동지출 저장'을 눌러 주세요.");
   form.scrollIntoView({ behavior: "smooth", block: "center" });
