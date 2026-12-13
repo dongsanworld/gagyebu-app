@@ -3,6 +3,25 @@ const FIXED_KEY = "gagyebu-fixed";
 let fixed = JSON.parse(localStorage.getItem(FIXED_KEY) || "[]");
 let editingFixedId = null;
 
+const FIXED_CATEGORIES = ["관리비", "연금", "보험", "통신", "렌탈", "경조사", "교육", "세금", "기타"];
+for (const c of FIXED_CATEGORIES) $("fixed-category").append(new Option(c, c));
+let fixedCategoryPicked = false;
+
+// 분류가 없는 예전 항목은 이름으로 짐작
+function guessFixedCategory(name) {
+  const rules = [
+    ["관리비", /관리비/], ["연금", /연금/], ["보험", /보험/], ["통신", /통신|휴대폰|핸드폰|인터넷|요금제/],
+    ["렌탈", /렌탈|렌트|정수기/], ["경조사", /경조|축의|부의|조의/], ["교육", /교육|학원|학비|등록금|학습지/], ["세금", /세금|주민세|재산세|자동차세|소득세/],
+  ];
+  return rules.find(([, re]) => re.test(name))?.[0] || "기타";
+}
+const fixedCategoryOf = (f) => (FIXED_CATEGORIES.includes(f.category) ? f.category : guessFixedCategory(f.name));
+
+$("fixed-name").addEventListener("input", () => {
+  if (!fixedCategoryPicked) $("fixed-category").value = guessFixedCategory($("fixed-name").value);
+});
+$("fixed-category").addEventListener("change", () => (fixedCategoryPicked = true));
+
 function saveFixed() {
   localStorage.setItem(FIXED_KEY, JSON.stringify(fixed));
 }
@@ -43,43 +62,37 @@ function renderFixedMonth(month) {
     li.append(name, amt);
     return li;
   }));
-  // 고정 쪽은 이미 기록했으면 기록한 금액, 아직이면 예정 금액
-  const fixedSum = sorted.reduce((s, f) => {
-    const done = monthExpense.filter((x) => x.fixedId === f.id);
-    return s + (done.length ? sum(done, "expense") : f.amount);
-  }, 0);
-  $("variable-total").textContent = won(variable);
-  $("fixed-sum").textContent = won(fixedSum);
 
   const cells = document.querySelectorAll("#days .day");
   cells.forEach((c) => c.querySelector(".pin")?.remove());
 
-  const list = $("fixed-month-list");
-  list.innerHTML = "";
-  for (const f of sorted) {
-    const day = Number(fixedDate(f.day).slice(8));
-    const recorded = items.some((x) => x.fixedId === f.id && x.date.startsWith(month));
-
+  // 분류별 금액: 이미 기록했으면 기록한 금액, 아직이면 예정 금액
+  const amountOf = (f) => {
+    const done = monthExpense.filter((x) => x.fixedId === f.id);
+    return done.length ? sum(done, "expense") : f.amount;
+  };
+  $("fixed-month-list").replaceChildren(...FIXED_CATEGORIES.map((c) => {
+    const total = sorted.filter((f) => fixedCategoryOf(f) === c).reduce((s, f) => s + amountOf(f), 0);
+    if (c === "기타" && !total) return "";
     const li = document.createElement("li");
     const name = document.createElement("span");
-    name.textContent = `${day}일 ${f.name}`;
+    name.textContent = c;
     const amt = document.createElement("span");
-    amt.textContent = won(f.amount) + (recorded ? " ✓" : "");
+    amt.textContent = won(total);
     li.append(name, amt);
-    list.append(li);
+    return li;
+  }));
+  $("fixed-sum").textContent = won(sorted.reduce((s, f) => s + amountOf(f), 0));
 
-    const cell = cells[day - 1];
+  // 달력 날짜 칸의 📌 표시
+  for (const f of sorted) {
+    const cell = cells[Number(fixedDate(f.day).slice(8)) - 1];
     if (cell && !cell.querySelector(".pin")) {
       const pin = document.createElement("small");
       pin.className = "pin";
       pin.textContent = "📌" + f.name;
       cell.append(pin);
     }
-  }
-  if (!sorted.length) {
-    const li = document.createElement("li");
-    li.textContent = "아래 '고정지출'에서 추가하면 여기에 보여요.";
-    list.append(li);
   }
 }
 
@@ -99,7 +112,7 @@ function renderFixed() {
     info.className = "info";
     info.textContent = f.name;
     const small = document.createElement("small");
-    small.textContent = `매월 ${f.day}일`;
+    small.textContent = `매월 ${f.day}일 · ${fixedCategoryOf(f)}`;
     info.append(small);
 
     const amt = document.createElement("span");
@@ -119,6 +132,8 @@ function renderFixed() {
       $("fixed-name").value = f.name;
       $("fixed-amount").value = f.amount;
       $("fixed-day").value = f.day;
+      $("fixed-category").value = fixedCategoryOf(f);
+      fixedCategoryPicked = true;
       $("fixed-submit").textContent = "수정 완료";
       $("fixed-cancel").hidden = false;
       $("fixed-form").scrollIntoView({ behavior: "smooth", block: "center" });
@@ -143,6 +158,8 @@ function renderFixed() {
 function resetFixedForm() {
   editingFixedId = null;
   $("fixed-form").reset();
+  $("fixed-category").value = "관리비";
+  fixedCategoryPicked = false;
   $("fixed-submit").textContent = "고정지출 저장";
   $("fixed-cancel").hidden = true;
 }
@@ -153,8 +170,10 @@ $("fixed-form").addEventListener("submit", (e) => {
     name: $("fixed-name").value.trim(),
     amount: Number($("fixed-amount").value),
     day: Number($("fixed-day").value),
+    category: $("fixed-category").value,
   };
-  if (editingFixedId === null) fixed.push({ id: Date.now(), ...data });
+  // 번호는 항상 이전 것보다 크게 (겹치면 기록 여부가 섞임)
+  if (editingFixedId === null) fixed.push({ id: Math.max(Date.now(), ...fixed.map((x) => x.id + 1)), ...data });
   else fixed = fixed.map((x) => (x.id === editingFixedId ? { ...x, ...data } : x));
   saveFixed();
   resetFixedForm();
