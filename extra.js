@@ -114,6 +114,7 @@ function renderFixedMonth(month) {
 }
 
 function renderFixed() {
+  fillFixedDate();
   const month = fixedDate(1).slice(0, 7);
   renderFixedMonth(month);
   $("fixed-total").textContent = won(monthFixedTotal(month)); // 달력 옆 카드와 같은 합계
@@ -129,7 +130,7 @@ function renderFixed() {
     info.className = "info";
     info.textContent = f.name;
     const small = document.createElement("small");
-    small.textContent = `매월 ${f.day}일 · ${fixedCategoryOf(f)}${origText(f.orig)}`;
+    small.textContent = `${label(fixedDate(f.day))} · 매월 · ${fixedCategoryOf(f)}${origText(f.orig)}`;
     info.append(small);
 
     const amt = document.createElement("span");
@@ -152,7 +153,10 @@ function renderFixed() {
       editingFixedId = f.id;
       $("fixed-name").value = f.name;
       setMoney($("fixed-amount"), f);
-      $("fixed-day").value = f.day;
+      // 시작한 달의 결제일 (그 달에 31일이 없으면 마지막 날)
+      const [y, m] = fixedStart(f).split("-").map(Number);
+      $("fixed-date").value = toKey(new Date(y, m - 1, Math.min(f.day, new Date(y, m, 0).getDate())));
+      $("fixed-date").dataset.kept = $("fixed-date").value;
       $("fixed-category").value = fixedCategoryOf(f);
       fixedCategoryPicked = true;
       $("fixed-submit").textContent = "수정 완료";
@@ -188,6 +192,17 @@ function resetFixedForm() {
   fixedCategoryPicked = false;
   $("fixed-submit").textContent = "고정지출 저장";
   $("fixed-cancel").hidden = true;
+  delete $("fixed-date").dataset.kept;
+  fixedDefaultDate = ""; // 날짜 칸을 선택한 날짜로 다시 채움
+  fillFixedDate();
+}
+
+// 수입 칸처럼 달력에서 고른 날짜를 날짜 칸에 채워 줌
+let fixedDefaultDate = "";
+function fillFixedDate() {
+  if (editingFixedId !== null || fixedDefaultDate === selected) return;
+  fixedDefaultDate = selected;
+  $("fixed-date").value = selected;
 }
 
 $("fixed-form").addEventListener("submit", (e) => {
@@ -195,17 +210,19 @@ $("fixed-form").addEventListener("submit", (e) => {
   const data = {
     name: $("fixed-name").value.trim(),
     ...readMoney($("fixed-amount")),
-    day: Number($("fixed-day").value),
+    day: Number($("fixed-date").value.slice(8)),
     category: $("fixed-category").value,
   };
+  const start = $("fixed-date").value.slice(0, 7); // 고른 날짜의 달부터 계산
   // 번호는 항상 이전 것보다 크게 (겹치면 기록 여부가 섞임)
   if (editingFixedId === null) {
-    // 지난 달 화면에서 등록하면 그 달부터, 아니면 이번 달부터
-    const start = [fixedDate(1).slice(0, 7), today.slice(0, 7)].sort()[0];
     fixed.push({ id: Math.max(Date.now(), ...fixed.map((x) => x.id + 1)), ...data, start });
   }
   else {
-    fixed = fixed.map((x) => (x.id === editingFixedId ? { ...x, ...data } : x));
+    // 날짜를 바꾸지 않았으면 결제일과 시작 달은 그대로 둠 (31일이 줄어들지 않게)
+    const unchanged = $("fixed-date").value === $("fixed-date").dataset.kept;
+    if (unchanged) data.day = fixed.find((x) => x.id === editingFixedId).day;
+    fixed = fixed.map((x) => (x.id === editingFixedId ? { ...x, ...data, ...(unchanged ? {} : { start }) } : x));
     // 보고 있는 달에 이미 기록했다면 그 내역도 같이 고침
     const month = fixedDate(1).slice(0, 7);
     items = items.map((x) => (x.fixedId === editingFixedId && x.date.startsWith(month)
