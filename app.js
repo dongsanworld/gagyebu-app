@@ -150,54 +150,32 @@ function renderCalendar() {
   }
 }
 
-// 선택한 날짜의 내역 목록
+// 선택한 날짜에 적은 변동지출: 고치거나 지울 수 있게 입력 칸 아래에 보여줌
 function renderDay() {
-  const holiday = HOLIDAYS[selected] ? " · " + HOLIDAYS[selected][1] : "";
-  $("day-title").textContent = label(selected) + holiday + " 내역";
-  const listEl = $("list");
   const order = (x) => {
     const i = CATEGORIES.indexOf(x.category);
     return i < 0 ? CATEGORIES.length - 1 : i;
   };
-  const dayItems = items.filter((x) => x.date === selected && x.type === "expense").sort((a, b) => order(a) - order(b) || b.id - a.id);
+  const dayItems = items.filter((x) => x.date === selected && isVariableItem(x))
+    .sort((a, b) => order(a) - order(b) || b.id - a.id);
 
-  // 하루 총액: 지출은 고정지출과 변동지출로 나눔
-  const fixedList = typeof fixed !== "undefined" ? fixed : []; // extra.js가 아직이면 빈 목록
-  const groups = [
-    ["📌 고정지출", dayItems.filter(isFixedItem)],
-    ["🛒 변동지출", dayItems.filter(isVariableItem)],
-  ];
-  $("day-variable").textContent = won(sum(groups[1][1], "expense"));
-  $("day-count").textContent = `총 ${dayItems.length}건`;
-
+  const listEl = $("list");
   listEl.innerHTML = "";
-  const addLine = (className, text) => {
-    const el = document.createElement("li");
-    el.className = className;
-    el.textContent = text;
-    listEl.append(el);
-  };
-  // 이 날이 결제일인데 아직 기록하지 않은 고정지출
-  const planned = fixedList.filter((f) => fixedDate(f.day) === selected &&
-    !items.some((x) => x.fixedId === f.id && x.date.startsWith(selected.slice(0, 7))));
-
-  const makeItem = (it) => {
+  for (const it of dayItems) {
     const li = document.createElement("li");
     li.className = "item";
 
     const name = document.createElement("span");
     name.className = "info";
     name.textContent = it.memo; // textContent: 입력값이 HTML로 해석되지 않아 안전
-    if (it.type === "expense") {
-      const tag = document.createElement("small");
-      tag.className = "tag";
-      tag.textContent = it.fixedId ? "고정지출" : it.category || "기타";
-      name.append(tag);
-    }
+    const tag = document.createElement("small");
+    tag.className = "tag";
+    tag.textContent = it.category || "기타";
+    name.append(tag);
 
     const amt = document.createElement("span");
     amt.className = "amt " + it.type;
-    amt.textContent = (it.type === "income" ? "+" : "-") + won(it.amount);
+    amt.textContent = "-" + won(it.amount);
 
     const edit = document.createElement("button");
     edit.type = "button";
@@ -215,18 +193,6 @@ function renderDay() {
 
     li.append(name, amt, edit, del);
     listEl.append(li);
-  };
-
-  // 고정지출 → 변동지출 → 수입 순서. 변동지출은 비어 있어도 구분해서 보여줌
-  const [fixedGroup, variableGroup] = groups;
-  if (fixedGroup[1].length || planned.length) {
-    addLine("group", fixedGroup[0]);
-    fixedGroup[1].forEach(makeItem);
-    for (const f of planned) addLine("planned", `${f.name} ${won(f.amount)} · 예정 (아직 기록 전)`);
-  }
-  if (variableGroup[1].length) {
-    addLine("group", variableGroup[0] + " 내역");
-    variableGroup[1].forEach(makeItem);
   }
 }
 

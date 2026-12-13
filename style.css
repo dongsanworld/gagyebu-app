@@ -70,7 +70,6 @@ button[type=submit] { padding: 12px; font-size: 16px; border: 0; border-radius: 
 .fixed-item small { display: block; color: #888; font-size: 12px; }
 .fixed-item .actions { width: 100%; display: flex; justify-content: flex-end; gap: 4px; margin-top: 8px; }
 .fixed-item .actions button + button { margin-left: 0; }
-.item button:disabled { color: #16a34a; cursor: default; }
 .fixed-month { margin-top: 8px; background: #fff; border-radius: 12px; padding: 10px 12px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
 .fixed-month h3 { margin: 0 0 6px; font-size: 14px; }
 .fixed-month ul { list-style: none; margin: 0; padding: 0; font-size: 13px; }
@@ -109,15 +108,16 @@ button[type=submit] { padding: 12px; font-size: 16px; border: 0; border-radius: 
 .legend .key.out { margin-left: 12px; }
 .key.in, .fill.in { background: #e11d48; }
 .key.out, .fill.out { background: #2563eb; }
-.chart { background: #fff; border-radius: 12px; padding: 6px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
-.chart-row { display: flex; align-items: center; gap: 8px; width: 100%; padding: 5px 4px; border: 0; border-radius: 8px; background: none; color: inherit; font-family: inherit; cursor: pointer; }
-.chart-row.current { background: #f1f5f9; font-weight: bold; }
-.chart-row .month { width: 34px; flex-shrink: 0; text-align: right; font-size: 13px; }
-.chart-row .bars { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.bar-line { display: flex; align-items: center; gap: 6px; }
-.bar-line .track { flex: 1; min-width: 0; height: 9px; border-left: 1px solid #cbd5e1; }
-.bar-line .fill { display: block; height: 100%; border-radius: 0 4px 4px 0; }
-.bar-line .value { width: 92px; flex-shrink: 0; text-align: right; font-size: 11px; line-height: 14px; color: #333; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.chart { position: relative; display: flex; gap: 2px; overflow-x: auto; background: #fff; border-radius: 12px; padding: 10px 6px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+.chart-col { flex: 1 0 68px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0; border: 0; border-radius: 8px; background: none; color: inherit; font-family: inherit; cursor: pointer; }
+.chart-col.current { background: #f1f5f9; font-weight: bold; }
+.chart-col .bars { display: flex; align-items: flex-end; justify-content: center; gap: 2px; width: 100%; height: 130px; border-bottom: 1px solid #cbd5e1; }
+.chart-col .fill { display: block; width: 18px; border-radius: 4px 4px 0 0; }
+.chart-col .month { font-size: 13px; margin-top: 2px; }
+.chart-col .value { font-size: 10px; line-height: 14px; color: #333; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.chart-col .dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 3px; vertical-align: 1px; }
+.dot.in { background: #e11d48; }
+.dot.out { background: #2563eb; }
 .empty { text-align: center; color: #888; }
 .print-only { display: none; }
 @media print {

@@ -17,40 +17,46 @@ function renderChart() {
   $("chart-total").textContent =
     `연 수입 ${won(months.reduce((s, m) => s + m.income, 0))} · 연 지출 ${won(months.reduce((s, m) => s + m.expense, 0))}`;
 
-  const bar = (name, kind, value) => {
-    const line = document.createElement("span");
-    line.className = "bar-line";
-    const track = document.createElement("span");
-    track.className = "track";
+  // 1월~12월을 가로로 놓고, 달마다 수입·지출 세로 막대 두 개
+  const bar = (kind, value) => {
     const fill = document.createElement("span");
     fill.className = "fill " + kind;
-    fill.style.width = (value / max) * 100 + "%";
-    if (value) fill.style.minWidth = "3px"; // 작은 금액도 보이게
-    track.append(fill);
-    const amount = document.createElement("span");
-    amount.className = "value";
-    amount.textContent = won(value);
-    line.append(track, amount);
-    line.title = `${name} ${won(value)}`;
+    fill.style.height = (value / max) * 100 + "%";
+    if (value) fill.style.minHeight = "3px"; // 작은 금액도 보이게
+    return fill;
+  };
+  const amount = (kind, value) => {
+    const line = document.createElement("span");
+    line.className = "value";
+    const dot = document.createElement("span");
+    dot.className = "dot " + kind;
+    line.append(dot, value.toLocaleString("ko-KR"));
     return line;
   };
 
-  $("chart").replaceChildren(...months.map((m) => {
+  const chart = $("chart");
+  chart.replaceChildren(...months.map((m) => {
     // 달을 누르면 달력이 그 달로 이동
-    const row = document.createElement("button");
-    row.type = "button";
-    row.className = "chart-row" + (m.month === viewMonth ? " current" : "");
-    row.setAttribute("aria-label", `${m.month + 1}월 수입 ${won(m.income)}, 지출 ${won(m.expense)}`);
+    const col = document.createElement("button");
+    col.type = "button";
+    col.className = "chart-col" + (m.month === viewMonth ? " current" : "");
+    const text = `${m.month + 1}월 수입 ${won(m.income)}, 지출 ${won(m.expense)}`;
+    col.setAttribute("aria-label", text);
+    col.title = text;
+    const bars = document.createElement("span");
+    bars.className = "bars";
+    bars.append(bar("in", m.income), bar("out", m.expense));
     const label = document.createElement("span");
     label.className = "month";
     label.textContent = m.month + 1 + "월";
-    const bars = document.createElement("span");
-    bars.className = "bars";
-    bars.append(bar("수입", "in", m.income), bar("지출", "out", m.expense));
-    row.append(label, bars);
-    row.addEventListener("click", () => showMonth(viewYear, m.month));
-    return row;
+    col.append(bars, label, amount("in", m.income), amount("out", m.expense));
+    col.addEventListener("click", () => showMonth(viewYear, m.month));
+    return col;
   }));
+
+  // 폰에서는 옆으로 밀어서 보므로, 보고 있는 달이 가운데 오게
+  const current = chart.children[viewMonth];
+  chart.scrollLeft = current.offsetLeft - (chart.clientWidth - current.offsetWidth) / 2;
 }
 
 renderChart();

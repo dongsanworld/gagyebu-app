@@ -130,11 +130,6 @@
         <button type="submit" id="submit-btn">변동지출 저장</button>
         <button type="button" id="cancel-btn" class="sub" hidden>수정 취소</button>
       </form>
-      <h2 id="day-title"></h2>
-      <div class="summary day-summary one">
-        <div class="box expense"><span>이 날 변동지출</span><strong id="day-variable">0원</strong></div>
-      </div>
-      <p id="day-count" class="total"></p>
       <ul id="list" class="list"></ul>
     </section>
 
@@ -151,7 +146,7 @@
     <!-- 12달 그래프 -->
     <section class="no-print">
       <h2 id="chart-title">📊 12달 그래프</h2>
-      <p class="legend"><span class="key in"></span>수입 <span class="key out"></span>지출 (고정 + 변동)</p>
+      <p class="legend"><span class="key in"></span>수입 <span class="key out"></span>지출 (고정 + 변동) · 단위: 원 · 옆으로 밀어 보세요</p>
       <p id="chart-total" class="total"></p>
       <div id="chart" class="chart"></div>
     </section>

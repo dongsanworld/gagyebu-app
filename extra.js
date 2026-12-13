@@ -74,7 +74,8 @@ function renderFixedMonth(month) {
 
   $("variable-total").textContent = won(variable);
   // 아래 변동지출 입력 칸에는 선택한 날의 하루 합계를 표시
-  $("form-date").textContent = `${label(selected)} 합계 ${won(sum(variableItems.filter((x) => x.date === selected), "expense"))}`;
+  const holiday = HOLIDAYS[selected] ? ` · ${HOLIDAYS[selected][1]}` : "";
+  $("form-date").textContent = `${label(selected)}${holiday} 합계 ${won(sum(variableItems.filter((x) => x.date === selected), "expense"))}`;
 
   // 분류별 금액: 이미 기록했으면 기록한 금액, 아직이면 예정 금액
   const amountOf = (f) => {
@@ -132,12 +133,16 @@ function renderFixed() {
     amt.textContent = won(f.amount);
 
     const recorded = items.some((x) => x.fixedId === f.id && x.date.startsWith(month));
-    const record = makeButton(recorded ? "기록됨 ✓" : `${viewMonth + 1}월에 기록`, () => {
-      items.push({ id: Date.now(), type: "expense", memo: f.name, amount: f.amount, date: fixedDate(f.day), fixedId: f.id });
+    const record = makeButton(recorded ? "기록됨 ✓ (취소)" : `${viewMonth + 1}월에 기록`, () => {
+      if (recorded) {
+        if (!confirm(`${viewMonth + 1}월에 기록한 "${f.name}"을(를) 취소할까요?`)) return;
+        items = items.filter((x) => !(x.fixedId === f.id && x.date.startsWith(month)));
+      } else {
+        items.push({ id: Date.now(), type: "expense", memo: f.name, amount: f.amount, date: fixedDate(f.day), fixedId: f.id });
+      }
       save();
       render();
     });
-    record.disabled = recorded;
 
     const edit = makeButton("수정", () => {
       editingFixedId = f.id;
