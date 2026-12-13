@@ -49,12 +49,7 @@
 
     <button type="button" id="print-btn" class="wide">🖨️ 이번 달 인쇄하기</button>
 
-    <!-- 카드 문자로 입력 -->
-    <button type="button" id="sms-open" class="wide">💳 카드 문자 붙여넣기</button>
-    <form id="sms-form" class="form" hidden>
-      <textarea id="sms-text" rows="5" placeholder="카드 승인 문자를 여기에 붙여넣으세요 (여러 통도 가능)" required></textarea>
-      <button type="submit">달력에 기록하기</button>
-    </form>
+    <!-- 문자 앱에서 "공유"로 받은 카드 문자의 처리 결과 -->
     <p id="sms-msg" class="sms-msg" role="status" hidden></p>
 
     <!-- 달력 -->
@@ -142,6 +137,7 @@
       <button type="button" id="backup-load" class="wide">저장한 파일 불러오기</button>
       <input type="file" id="backup-file" accept=".json,application/json" hidden>
       <p id="backup-msg" class="note" role="status">입력한 내용은 자동으로 저장돼요. 폰을 바꾸거나 잃어버릴 때를 대비해 가끔 파일로 저장해 두세요.</p>
+      <button type="button" id="print-btn-bottom" class="wide">🖨️ 이번 달 인쇄하기</button>
     </section>
   </main>
   <script src="holidays.js"></script>

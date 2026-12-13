@@ -250,9 +250,11 @@ function fillPrintReport() {
   }));
 }
 window.addEventListener("beforeprint", fillPrintReport); // Ctrl+P로 인쇄해도 채워지게
-$("print-btn").addEventListener("click", () => {
-  fillPrintReport();
-  window.print(); // 인쇄 창에서 컴퓨터에 연결된 프린터를 고릅니다.
-});
+for (const id of ["print-btn", "print-btn-bottom"]) {
+  $(id).addEventListener("click", () => {
+    fillPrintReport();
+    window.print(); // 인쇄 창에서 컴퓨터에 연결된 프린터를 고릅니다.
+  });
+}
 
 renderFixed();

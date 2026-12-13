@@ -364,8 +364,6 @@ function applySms(text) {
   const good = results.filter((r) => !r.error);
   if (!good.length) return smsMessage(results[0]?.error || "문자 내용이 비어 있어요.");
 
-  $("sms-form").hidden = true;
-  $("sms-text").value = "";
   if (results.length === 1 && !good[0].approved) return fillForm(good[0]);
 
   const added = [];
@@ -402,14 +400,6 @@ function applySms(text) {
   $("sms-msg").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-$("sms-open").addEventListener("click", () => {
-  $("sms-form").hidden = !$("sms-form").hidden;
-  smsMessage("");
-});
-$("sms-form").addEventListener("submit", (e) => {
-  e.preventDefault();
-  applySms($("sms-text").value);
-});
 form.addEventListener("submit", () => smsMessage(""));
 
 // 문자 앱에서 "공유"로 들어온 내용 (주소의 # 뒤는 인터넷으로 전송되지 않음)
