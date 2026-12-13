@@ -60,6 +60,14 @@ function sum(list, type) {
 const isFixedItem = (x) => x.type === "expense" && Boolean(x.fixedId);
 const isVariableItem = (x) => x.type === "expense" && !x.fixedId;
 
+// 고정지출의 한 달 합계: 등록한 항목마다 기록한 금액(아직 기록 전이면 예정 금액)을 더함
+function monthFixedTotal(month) {
+  const recorded = items.filter((x) => isFixedItem(x) && x.date.startsWith(month));
+  const list = typeof fixed !== "undefined" ? fixed : []; // extra.js가 아직이면 빈 목록
+  const planned = list.filter((f) => !recorded.some((x) => x.fixedId === f.id)).reduce((s, f) => s + f.amount, 0);
+  return sum(recorded, "expense") + planned;
+}
+
 function save() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
 }
@@ -68,12 +76,13 @@ function renderSummary() {
   const prefix = `${viewYear}-${String(viewMonth + 1).padStart(2, "0")}`;
   const monthItems = items.filter((x) => x.date.startsWith(prefix));
   const income = sum(monthItems, "income");
-  const expense = sum(monthItems, "expense");
+  const fixedTotal = monthFixedTotal(prefix);
+  const variable = sum(monthItems.filter(isVariableItem), "expense");
   $("sum-income").textContent = won(income);
-  $("sum-fixed").textContent = won(sum(monthItems.filter(isFixedItem), "expense"));
-  $("sum-variable").textContent = won(sum(monthItems.filter(isVariableItem), "expense"));
-  $("sum-balance").textContent = won(income - expense);
-  $("total-balance").textContent = "전체 잔액 " + won(sum(items, "income") - sum(items, "expense"));
+  $("sum-fixed").textContent = won(fixedTotal);
+  $("sum-variable").textContent = won(variable);
+  $("sum-balance").textContent = won(income - fixedTotal - variable);
+  $("total-balance").textContent = "기록한 내역 전체 잔액 " + won(sum(items, "income") - sum(items, "expense"));
 }
 
 function renderCalendar() {
@@ -123,13 +132,12 @@ function renderCalendar() {
       el.textContent = "+" + short(income);
       cell.append(el);
     }
-    // 고정지출과 변동지출은 따로 계산해서 따로 표시
-    for (const [list, className, mark] of [[dayItems.filter(isFixedItem), "fix", "📌"], [dayItems.filter(isVariableItem), "minus", "-"]]) {
-      const total = sum(list, "expense");
-      if (!total) continue;
+    // 날짜별 지출 금액은 변동지출만 계산 (고정지출은 📌 이름으로 표시하고 월 합계로 계산)
+    const variable = sum(dayItems.filter(isVariableItem), "expense");
+    if (variable) {
       const el = document.createElement("small");
-      el.className = className;
-      el.textContent = mark + short(total);
+      el.className = "minus";
+      el.textContent = "-" + short(variable);
       cell.append(el);
     }
     cell.addEventListener("click", () => {
@@ -160,7 +168,6 @@ function renderDay() {
     ["📌 고정지출", dayItems.filter(isFixedItem)],
     ["🛒 변동지출", dayItems.filter(isVariableItem)],
   ];
-  $("day-fixed").textContent = won(sum(groups[0][1], "expense"));
   $("day-variable").textContent = won(sum(groups[1][1], "expense"));
   $("day-count").textContent = `총 ${dayItems.length}건`;
 

@@ -69,7 +69,8 @@
       <section class="fixed-month">
         <h3 id="variable-month-title"></h3>
         <ul id="variable-list"></ul>
-        <p class="card-total"><span>합계</span><strong id="variable-total">0원</strong></p>
+        <p class="card-total"><span id="variable-day-label">하루 합계</span><strong id="variable-day">0원</strong></p>
+        <p class="card-total month"><span>월 합계</span><strong id="variable-total">0원</strong></p>
         <button type="button" id="variable-cat-edit" class="cat-edit">✏️ 분류 수정</button>
       </section>
     </aside>
@@ -128,9 +129,8 @@
         <button type="button" id="cancel-btn" class="sub" hidden>수정 취소</button>
       </form>
       <h2 id="day-title"></h2>
-      <div class="summary day-summary two">
-        <div class="box expense"><span>고정지출</span><strong id="day-fixed">0원</strong></div>
-        <div class="box expense"><span>변동지출</span><strong id="day-variable">0원</strong></div>
+      <div class="summary day-summary one">
+        <div class="box expense"><span>이 날 변동지출</span><strong id="day-variable">0원</strong></div>
       </div>
       <p id="day-count" class="total"></p>
       <ul id="list" class="list"></ul>

@@ -102,7 +102,8 @@ button[type=submit] { padding: 12px; font-size: 16px; border: 0; border-radius: 
 .cat-row input { flex: 1; min-width: 0; }
 .cat-row button { border: 0; border-radius: 8px; padding: 0 14px; background: #eceff5; cursor: pointer; }
 #cat-form { margin-top: 8px; }
-.day-summary.two { grid-template-columns: 1fr 1fr; }
+.day-summary.one { grid-template-columns: 1fr; }
+.side .card-total.month { margin-top: 0; border-top: 0; }
 .empty { text-align: center; color: #888; }
 .print-only { display: none; }
 @media print {

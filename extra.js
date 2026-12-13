@@ -89,13 +89,15 @@ function renderFixedMonth(month) {
     li.append(name, amt);
     return li;
   }));
-  $("fixed-sum").textContent = won(sorted.reduce((s, f) => s + amountOf(f), 0));
+  $("fixed-sum").textContent = won(monthFixedTotal(month));
+  // 변동지출은 선택한 날 하루 합계도 표시
+  $("variable-day-label").textContent = `${Number(selected.slice(8))}일 합계`;
+  $("variable-day").textContent = won(sum(variableItems.filter((x) => x.date === selected), "expense"));
 
   // 달력 날짜 칸의 📌 표시
   for (const f of sorted) {
     const cell = cells[Number(fixedDate(f.day).slice(8)) - 1];
-    const recorded = monthExpense.some((x) => x.fixedId === f.id);
-    if (cell && !recorded && !cell.querySelector(".pin")) {
+    if (cell && !cell.querySelector(".pin")) {
       const pin = document.createElement("small");
       pin.className = "pin";
       pin.textContent = "📌" + f.name;
