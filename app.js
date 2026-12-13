@@ -143,16 +143,35 @@ function renderDay() {
   const listEl = $("list");
   const dayItems = items.filter((x) => x.date === selected).sort((a, b) => b.id - a.id);
 
-  // 하루 총액
+  // 하루 총액: 지출은 고정지출과 변동지출로 나눔
+  const fixedList = typeof fixed !== "undefined" ? fixed : []; // extra.js가 아직이면 빈 목록
+  const isFixed = (x) => x.type === "expense" && fixedList.some((f) => f.id === x.fixedId);
+  const groups = [
+    ["📌 고정지출", dayItems.filter(isFixed)],
+    ["🛒 변동지출", dayItems.filter((x) => x.type === "expense" && !isFixed(x))],
+    ["💰 수입", dayItems.filter((x) => x.type === "income")],
+  ];
   const income = sum(dayItems, "income");
   const expense = sum(dayItems, "expense");
+  $("day-fixed").textContent = won(sum(groups[0][1], "expense"));
+  $("day-variable").textContent = won(sum(groups[1][1], "expense"));
   $("day-income").textContent = won(income);
-  $("day-expense").textContent = won(expense);
-  $("day-net").textContent = won(income - expense);
-  $("day-count").textContent = `총 ${dayItems.length}건`;
+  $("day-count").textContent = `총 ${dayItems.length}건 · 지출 합계 ${won(expense)} · 수입 - 지출 ${won(income - expense)}`;
 
   listEl.innerHTML = "";
-  for (const it of dayItems) {
+  const addLine = (className, text) => {
+    const el = document.createElement("li");
+    el.className = className;
+    el.textContent = text;
+    listEl.append(el);
+  };
+  // 이 날이 결제일인데 아직 기록하지 않은 고정지출
+  const planned = fixedList.filter((f) => fixedDate(f.day) === selected &&
+    !items.some((x) => x.fixedId === f.id && x.date.startsWith(selected.slice(0, 7))));
+
+  for (const it of groups.flatMap(([, list]) => list)) {
+    const group = groups.find(([, list]) => list.includes(it));
+    if (group[1][0] === it) addLine("group", group[0]);
     const li = document.createElement("li");
     li.className = "item";
 
@@ -187,6 +206,7 @@ function renderDay() {
     li.append(name, amt, edit, del);
     listEl.append(li);
   }
+  for (const f of planned) addLine("planned", `📌 ${f.name} ${won(f.amount)} · 예정 (아직 기록 전)`);
   $("empty").style.display = dayItems.length ? "none" : "block";
 }
 

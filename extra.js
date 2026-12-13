@@ -66,6 +66,8 @@ function renderFixedMonth(month) {
   const cells = document.querySelectorAll("#days .day");
   cells.forEach((c) => c.querySelector(".pin")?.remove());
 
+  $("variable-total").textContent = won(variable);
+
   // 분류별 금액: 이미 기록했으면 기록한 금액, 아직이면 예정 금액
   const amountOf = (f) => {
     const done = monthExpense.filter((x) => x.fixedId === f.id);
@@ -144,7 +146,7 @@ function renderFixed() {
       fixed = fixed.filter((x) => x.id !== f.id);
       if (editingFixedId === f.id) resetFixedForm();
       saveFixed();
-      renderFixed();
+      render();
     });
 
     const actions = document.createElement("div");
@@ -177,7 +179,7 @@ $("fixed-form").addEventListener("submit", (e) => {
   else fixed = fixed.map((x) => (x.id === editingFixedId ? { ...x, ...data } : x));
   saveFixed();
   resetFixedForm();
-  renderFixed();
+  render();
 });
 $("fixed-cancel").addEventListener("click", resetFixedForm);
 
@@ -257,4 +259,4 @@ for (const id of ["print-btn", "print-btn-bottom"]) {
   });
 }
 
-renderFixed();
+render();
