@@ -31,7 +31,7 @@ function renderChart() {
     line.className = "value";
     const dot = document.createElement("span");
     dot.className = "dot " + kind;
-    line.append(dot, amountText(value));
+    line.append(dot, value.toLocaleString("ko-KR"));
     return line;
   };
 

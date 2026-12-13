@@ -42,14 +42,6 @@
     <a class="page-link no-print" href="plan.html">📝 연간계획 메모 쓰러 가기 ›</a>
     <a class="page-link no-print" href="travel.html">✈️ 여행계획 메모 쓰러 가기 ›</a>
 
-    <!-- 보는 통화 고르기 (켤 때는 원화) -->
-    <div id="currency" class="currency no-print">
-      <button type="button" data-currency="KRW" class="on">원화 ₩</button>
-      <button type="button" data-currency="USD">달러 $</button>
-      <button type="button" data-currency="JPY">엔화 ¥</button>
-    </div>
-    <p id="fx-note" class="note no-print"></p>
-
     <!-- 이번 달 합계 -->
     <section class="summary month-summary">
       <div class="box income"><span>월 수입</span><strong id="sum-income">0원</strong></div>
@@ -165,7 +157,7 @@
     <!-- 12달 그래프 -->
     <section class="no-print">
       <h2 id="chart-title">📊 12달 그래프</h2>
-      <p class="legend"><span class="key in"></span>수입 <span class="key out"></span>지출 (고정 + 변동) · 단위: <span id="chart-unit">원</span> · 옆으로 밀어 보세요</p>
+      <p class="legend"><span class="key in"></span>수입 <span class="key out"></span>지출 (고정 + 변동) · 단위: 원 · 옆으로 밀어 보세요</p>
       <p id="chart-total" class="total"></p>
       <div id="chart" class="chart"></div>
     </section>

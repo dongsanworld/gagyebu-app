@@ -27,22 +27,11 @@ let viewMonth = new Date().getMonth(); // 달력에 보이는 월 (0 = 1월)
 
 let editingId = null; // 지금 수정 중인 내역 (없으면 null)
 
-// 보는 통화: 켤 때는 항상 원화. 달러·엔화는 마지막으로 받은 환율로 바꿔서 보여줌 (fx.js)
+// 마지막으로 받은 환율: 달러·엔으로 입력한 금액을 원화로 바꿀 때 사용 (fx.js)
 const FX_KEY = "gagyebu-fx";
 let fx = JSON.parse(localStorage.getItem(FX_KEY) || "null");
-let currency = "KRW";
-const toCurrency = (n) => (currency === "KRW" ? n : currency === "USD" ? n / fx.krw : (n / fx.krw) * fx.jpy);
 
-// 단위 없이 숫자만 (원·엔은 소수점 없이, 달러는 센트까지)
-function amountText(n) {
-  const digits = currency === "USD" ? 2 : 0;
-  return toCurrency(n).toLocaleString("ko-KR", { minimumFractionDigits: digits, maximumFractionDigits: digits });
-}
-
-function won(n) {
-  if (currency === "KRW") return amountText(n) + "원";
-  return (n < 0 ? "-" : "") + (currency === "USD" ? "$" : "¥") + amountText(Math.abs(n));
-}
+const won = (n) => n.toLocaleString("ko-KR") + "원";
 
 // 분류 선택 상자 (지출일 때만 보임)
 for (const c of CATEGORIES) $("category").append(new Option(c, c));
@@ -54,7 +43,6 @@ function setCategory(value, picked) {
   $("submit-btn").textContent = editingId !== null ? "수정 완료" : "변동지출 저장";
 }
 
-// 달력 칸은 좁아서 큰 금액은 "200만"처럼 줄여서 표시
 // 외화로 적은 내역에는 원래 금액도 함께 표시
 const origText = (orig) => (orig ? ` · ${orig.currency === "USD" ? "$" : "¥"}${orig.amount.toLocaleString("ko-KR")}` : "");
 
@@ -66,9 +54,9 @@ function amountTag(type, n) {
   return el;
 }
 
-function short(value) {
-  const n = toCurrency(value);
-  if (n < 100000) return n.toLocaleString("ko-KR", { maximumFractionDigits: n < 100 ? 1 : 0 });
+// 달력 칸은 좁아서 큰 금액은 "200만"처럼 줄여서 표시
+function short(n) {
+  if (n < 100000) return n.toLocaleString("ko-KR");
   // 천만 원부터는 소수점을 빼야 폰의 달력 칸에 들어감
   return new Intl.NumberFormat("ko-KR", { notation: "compact", maximumFractionDigits: n < 10000000 ? 1 : 0 }).format(n);
 }
@@ -277,7 +265,7 @@ function render() {
   if (typeof renderFixed === "function") renderFixed();
   if (typeof renderIncome === "function") renderIncome();
   if (typeof renderChart === "function") renderChart();
-  if (typeof renderFxNote === "function") renderFxNote();
+  if (typeof updateFxOptions === "function") updateFxOptions();
 }
 
 // 달 이동: 이번 달이면 오늘을, 다른 달이면 1일을 선택
