@@ -9,10 +9,11 @@ function addCategoryRow(name, old) {
   const input = document.createElement("input");
   input.type = "text";
   input.maxLength = 8;
-  input.value = name;
-  input.placeholder = "새 분류 이름";
+  input.value = tr(name);
+  input.dataset.shown = input.value; // 번역해서 보여준 이름을 그대로 두면 원래 이름 유지
+  input.placeholder = tr("새 분류 이름");
   input.dataset.old = old; // 원래 이름 (새로 만든 줄은 빈 값)
-  const del = makeButton("삭제", () => row.remove());
+  const del = makeButton(tr("삭제"), () => row.remove());
   row.append(input, del);
   $("cat-rows").append(row);
   return input;
@@ -20,10 +21,10 @@ function addCategoryRow(name, old) {
 
 function openCategoryEditor(kind) {
   editingKind = kind;
-  $("cat-title").textContent = (kind === "fixed" ? "고정지출" : "변동지출") + " 분류 수정";
+  $("cat-title").textContent = tr(kind === "fixed" ? "고정지출 분류 수정" : "변동지출 분류 수정");
   $("cat-rows").replaceChildren();
   for (const c of listOf(kind)) if (c !== "기타") addCategoryRow(c, c);
-  $("cat-msg").textContent = "'기타'는 항상 남아요. 삭제한 분류의 내역은 '기타'로 옮겨져요.";
+  $("cat-msg").textContent = tr("'기타'는 항상 남아요. 삭제한 분류의 내역은 '기타'로 옮겨져요.");
   $("cat-form").hidden = false;
   $("cat-form").scrollIntoView({ behavior: "smooth", block: "start" });
 }
@@ -35,8 +36,8 @@ function closeCategoryEditor() {
 
 // 선택 상자를 새 분류 목록으로 다시 채우기
 function refreshSelects() {
-  $("category").replaceChildren(...CATEGORIES.map((c) => new Option(c, c)));
-  $("fixed-category").replaceChildren(...FIXED_CATEGORIES.map((c) => new Option(c, c)));
+  $("category").replaceChildren(...CATEGORIES.map((c) => new Option(tr(c), c)));
+  $("fixed-category").replaceChildren(...FIXED_CATEGORIES.map((c) => new Option(tr(c), c)));
   stopEdit();
   setCategory("기타", false);
   resetFixedForm();
@@ -49,11 +50,11 @@ function saveCategories() {
 $("cat-form").addEventListener("submit", (e) => {
   e.preventDefault();
   const rows = [...$("cat-rows").querySelectorAll("input")]
-    .map((i) => ({ name: i.value.trim(), old: i.dataset.old }))
+    .map((i) => ({ name: i.dataset.old && i.value === i.dataset.shown ? i.dataset.old : i.value.trim(), old: i.dataset.old }))
     .filter((r) => r.name);
   const names = rows.map((r) => r.name);
-  if (names.includes("기타") || new Set(names).size !== names.length) {
-    $("cat-msg").textContent = "같은 이름이 두 번 있거나 '기타'가 들어 있어요. 이름을 바꿔 주세요.";
+  if (names.includes("기타") || names.includes(tr("기타")) || new Set(names).size !== names.length) {
+    $("cat-msg").textContent = tr("같은 이름이 두 번 있거나 '기타'가 들어 있어요. 이름을 바꿔 주세요.");
     return;
   }
 

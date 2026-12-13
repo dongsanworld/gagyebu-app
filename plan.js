@@ -4,7 +4,7 @@ const $ = (id) => document.getElementById(id);
 let plans = JSON.parse(localStorage.getItem(PLAN_KEY) || "{}");
 let year = Math.min(2037, Math.max(2025, new Date().getFullYear()));
 
-for (let y = 2025; y <= 2037; y++) $("plan-year").append(new Option(y + "년 계획", y));
+for (let y = 2025; y <= 2037; y++) $("plan-year").append(new Option(tr("{y} 계획", { y: yearName(y) }), y));
 
 // 참고 자료: 달마다 내는 세금 (일반적인 납부 기한). '사업자' 표시는 장사·사업을 하는 경우만
 const TAXES = [
@@ -44,22 +44,22 @@ for (let m = 0; m < 12; m++) {
   section.className = "plan-card";
   const label = document.createElement("label");
   label.htmlFor = "plan-" + m;
-  label.textContent = m + 1 + "월";
+  label.textContent = monthName(m);
   const area = document.createElement("textarea");
   area.id = "plan-" + m;
   area.rows = 3;
-  area.placeholder = `이 달의 계획 (${HOME[m]})`;
+  area.placeholder = tr("이 달의 계획 ({home})", { home: tr(HOME[m]) });
   const tax = document.createElement("div");
   tax.className = "tax-ref";
   const title = document.createElement("strong");
-  title.textContent = "💡 이 달에 내는 세금";
+  title.textContent = tr("💡 이 달에 내는 세금");
   const list = document.createElement("ul");
   for (const text of TAXES[m]) {
     // 왼쪽에는 세금 이름, 오른쪽에는 날짜를 줄 맞춰 표시
     const li = document.createElement("li");
     for (const part of text.split(" · ")) {
       const span = document.createElement("span");
-      span.textContent = part;
+      span.textContent = tr(part);
       li.append(span);
     }
     list.append(li);
@@ -73,7 +73,7 @@ for (let m = 0; m < 12; m++) {
 function show() {
   const plan = plans[year] || {};
   $("plan-year").value = year;
-  $("goal-label").textContent = `${year}년 목표`;
+  $("goal-label").textContent = tr("{y} 목표", { y: yearName(year) });
   $("plan-goal").value = plan.goal || "";
   boxes.forEach((box, m) => (box.value = plan.months?.[m] || ""));
 }
@@ -82,9 +82,9 @@ function save() {
   plans[year] = { goal: $("plan-goal").value, months: boxes.map((b) => b.value) };
   try {
     localStorage.setItem(PLAN_KEY, JSON.stringify(plans));
-    $("plan-msg").textContent = "저장했어요.";
+    $("plan-msg").textContent = tr("저장했어요.");
   } catch {
-    $("plan-msg").textContent = "저장하지 못했어요. 폰의 저장 공간을 확인해 주세요.";
+    $("plan-msg").textContent = tr("저장하지 못했어요. 폰의 저장 공간을 확인해 주세요.");
   }
 }
 

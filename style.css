@@ -128,6 +128,14 @@ button[type=submit] { padding: 12px; font-size: 16px; border: 0; border-radius: 
 .income-group strong { color: #e11d48; }
 .empty { text-align: center; color: #888; }
 .print-only { display: none; }
+.lang { display: flex; gap: 4px; margin-bottom: 8px; }
+.lang button { flex: 1; min-width: 0; padding: 9px 2px; font: inherit; font-size: 13px; border: 0; border-radius: 8px; background: #eceff5; color: #222; cursor: pointer; }
+.lang button.on { background: #111827; color: #fff; font-weight: bold; }
+.lang + .note:empty { display: none; }
+.lang + .note { margin: 0 2px 8px; }
+.maker { margin-top: 24px; padding-top: 12px; border-top: 1px solid #d8dce6; text-align: center; font-size: 13px; color: #666; }
+.maker p { margin: 6px 0; }
+.maker a { color: #2563eb; font-weight: bold; }
 .field { display: flex; flex-direction: column; gap: 4px; font-weight: bold; font-size: 14px; min-width: 0; }
 .field input, .field textarea { width: 100%; min-width: 0; font-weight: normal; }
 .form .field textarea { padding: 10px; font: inherit; font-size: 16px; font-weight: normal; border: 1px solid #d5d9e3; border-radius: 8px; resize: vertical; }

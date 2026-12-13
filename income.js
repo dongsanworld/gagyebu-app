@@ -15,11 +15,11 @@ function renderIncome() {
     groups.set(it.memo.trim(), { count: g.count + 1, amount: g.amount + it.amount });
   }
   $("income-group").hidden = !list.length;
-  $("income-group-title").textContent = `${viewMonth + 1}월 내역별 합계`;
+  $("income-group-title").textContent = tr("{m} 내역별 합계", { m: monthName(viewMonth) });
   $("income-group-list").replaceChildren(...[...groups].sort((a, b) => a[0].localeCompare(b[0], "ko")).map(([memo, g]) => {
     const li = document.createElement("li");
     const name = document.createElement("span");
-    name.textContent = g.count > 1 ? `${memo} (${g.count}건)` : memo;
+    name.textContent = g.count > 1 ? tr("{memo} ({n}건)", { memo, n: g.count }) : memo;
     const amt = document.createElement("span");
     amt.textContent = won(g.amount);
     li.append(name, amt);
@@ -39,15 +39,15 @@ function renderIncome() {
     name.append(day);
     const amt = document.createElement("span");
     amt.className = "amt income";
-    amt.textContent = "+" + won(it.amount);
-    const del = makeButton("삭제", () => {
-      if (!confirm(`수입 "${it.memo}"을(를) 삭제할까요?`)) return;
+    amt.textContent = "+" + itemMoney(it);
+    const del = makeButton(tr("삭제"), () => {
+      if (!confirm(tr('수입 "{name}"을(를) 삭제할까요?', { name: it.memo }))) return;
       items = items.filter((x) => x.id !== it.id);
       if (editingIncomeId === it.id) resetIncomeForm();
       save();
       render();
     });
-    li.append(name, amt, makeButton("수정", () => startIncomeEdit(it)), del);
+    li.append(name, amt, makeButton(tr("수정"), () => startIncomeEdit(it)), del);
     return li;
   }));
 
@@ -62,8 +62,8 @@ function startIncomeEdit(it) {
   editingIncomeId = it.id;
   $("income-date").value = it.date;
   $("income-memo").value = it.memo;
-  $("income-amount").value = it.amount;
-  $("income-submit").textContent = "수정 완료";
+  fillAmount($("income-amount"), it);
+  $("income-submit").textContent = tr("수정 완료");
   $("income-cancel").hidden = false;
   $("income-form").scrollIntoView({ behavior: "smooth", block: "center" });
 }
@@ -72,13 +72,13 @@ function resetIncomeForm() {
   editingIncomeId = null;
   $("income-form").reset();
   $("income-date").value = selected;
-  $("income-submit").textContent = "수입 저장";
+  $("income-submit").textContent = tr("수입 저장");
   $("income-cancel").hidden = true;
 }
 
 $("income-form").addEventListener("submit", (e) => {
   e.preventDefault();
-  const data = { type: "income", memo: $("income-memo").value.trim(), amount: Number($("income-amount").value), date: $("income-date").value };
+  const data = { type: "income", memo: $("income-memo").value.trim(), ...readAmount($("income-amount")), date: $("income-date").value };
   if (editingIncomeId === null) items.push({ id: Math.max(Date.now(), ...items.map((x) => x.id + 1)), ...data });
   else items = items.map((x) => (x.id === editingIncomeId ? { ...x, ...data } : x));
   save();

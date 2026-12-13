@@ -13,10 +13,10 @@ function renderChart() {
   // 수입과 지출이 같은 눈금을 써야 길이를 비교할 수 있음
   const max = Math.max(1, ...months.flatMap((m) => [m.income, m.expense]));
 
-  $("chart-title").textContent = `📊 ${viewYear}년 12달 그래프`;
+  $("chart-title").textContent = tr("📊 {y} 12달 그래프", { y: yearName(viewYear) });
   $("chart-total").replaceChildren(
-    "연 수입 ", amountTag("income", months.reduce((s, m) => s + m.income, 0)),
-    " · 연 지출 ", amountTag("expense", months.reduce((s, m) => s + m.expense, 0)));
+    tr("연 수입 "), amountTag("income", months.reduce((s, m) => s + m.income, 0)),
+    tr(" · 연 지출 "), amountTag("expense", months.reduce((s, m) => s + m.expense, 0)));
 
   // 1월~12월을 가로로 놓고, 달마다 수입·지출 세로 막대 두 개
   const bar = (kind, value) => {
@@ -31,7 +31,7 @@ function renderChart() {
     line.className = "value";
     const dot = document.createElement("span");
     dot.className = "dot " + kind;
-    line.append(dot, value.toLocaleString("ko-KR"));
+    line.append(dot, amountNumber(fromWon(value)));
     return line;
   };
 
@@ -41,7 +41,7 @@ function renderChart() {
     const col = document.createElement("button");
     col.type = "button";
     col.className = "chart-col" + (m.month === viewMonth ? " current" : "");
-    const text = `${m.month + 1}월 수입 ${won(m.income)}, 지출 ${won(m.expense)}`;
+    const text = tr("{m} 수입 {a}, 지출 {b}", { m: monthName(m.month), a: won(m.income), b: won(m.expense) });
     col.setAttribute("aria-label", text);
     col.title = text;
     const bars = document.createElement("span");
@@ -49,7 +49,7 @@ function renderChart() {
     bars.append(bar("in", m.income), bar("out", m.expense));
     const label = document.createElement("span");
     label.className = "month";
-    label.textContent = m.month + 1 + "월";
+    label.textContent = monthName(m.month);
     col.append(bars, label, amount("in", m.income), amount("out", m.expense));
     col.addEventListener("click", () => showMonth(viewYear, m.month));
     return col;

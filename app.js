@@ -2,7 +2,7 @@
 const STORAGE_KEY = "gagyebu-items";
 const TITLE_KEY = "gagyebu-title";
 const LAST_YEAR = 2037;
-const WEEK = ["일", "월", "화", "수", "목", "금", "토"];
+const WEEK = ["일", "월", "화", "수", "목", "금", "토"].map((d) => tr(d));
 
 
 // 저장된 내역 불러오기 (없으면 빈 목록)
@@ -27,16 +27,14 @@ let viewMonth = new Date().getMonth(); // 달력에 보이는 월 (0 = 1월)
 
 let editingId = null; // 지금 수정 중인 내역 (없으면 null)
 
-const won = (n) => n.toLocaleString("ko-KR") + "원";
-
 // 분류 선택 상자 (지출일 때만 보임)
-for (const c of CATEGORIES) $("category").append(new Option(c, c));
+for (const c of CATEGORIES) $("category").append(new Option(tr(c), c));
 let categoryPicked = false; // 직접 골랐으면 자동 짐작을 멈춤
 
 function setCategory(value, picked) {
   $("category").value = CATEGORIES.includes(value) ? value : "기타";
   categoryPicked = picked;
-  $("submit-btn").textContent = editingId !== null ? "수정 완료" : "변동지출 저장";
+  $("submit-btn").textContent = tr(editingId !== null ? "수정 완료" : "변동지출 저장");
 }
 
 // 색이 있는 금액 (수입은 빨간색, 지출은 파란색)
@@ -48,7 +46,10 @@ function amountTag(type, n) {
 }
 
 // 달력 칸은 좁아서 큰 금액은 "200만"처럼 줄여서 표시
-function short(n) {
+function short(value) {
+  const n = fromWon(value);
+  if (LANG === "en" && CUR !== "KRW") return new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: n < 100 ? 1 : 0 }).format(n);
+  if (LANG !== "ko") return new Intl.NumberFormat(LANG === "ja" ? "ja-JP" : "en-US", n < 100000 ? { maximumFractionDigits: 0 } : { notation: "compact", maximumFractionDigits: 1 }).format(n);
   if (n < 100000) return n.toLocaleString("ko-KR");
   // 천만 원부터는 소수점을 빼야 폰의 달력 칸에 들어감
   return new Intl.NumberFormat("ko-KR", { notation: "compact", maximumFractionDigits: n < 10000000 ? 1 : 0 }).format(n);
@@ -56,7 +57,10 @@ function short(n) {
 
 function label(key) {
   const [y, m, d] = key.split("-").map(Number);
-  return `${m}월 ${d}일 (${WEEK[new Date(y, m - 1, d).getDay()]})`;
+  const week = WEEK[new Date(y, m - 1, d).getDay()];
+  if (LANG === "en") return `${week}, ${monthName(m - 1)} ${d}`;
+  if (LANG === "ja") return `${m}月${d}日(${week})`;
+  return `${m}월 ${d}일 (${week})`;
 }
 
 function sum(list, type) {
@@ -107,18 +111,18 @@ function renderSummary() {
   $("sum-variable").textContent = won(variable);
   $("sum-balance").textContent = won(income - fixedTotal - variable);
   // 달력 아래: 이 달의 수입과 지출(고정 + 변동)을 하나씩
-  $("cal-income-label").textContent = `${viewMonth + 1}월 수입 합계`;
-  $("cal-expense-label").textContent = `${viewMonth + 1}월 지출 합계`;
+  $("cal-income-label").textContent = tr("{m} 수입 합계", { m: monthName(viewMonth) });
+  $("cal-expense-label").textContent = tr("{m} 지출 합계", { m: monthName(viewMonth) });
   $("cal-income").textContent = won(income);
   $("cal-expense").textContent = won(fixedTotal + variable);
-  $("total-balance").textContent = `${viewMonth + 1}월까지 모은 잔액 ${won(balanceUntil(prefix))}`;
+  $("total-balance").textContent = tr("{m}까지 모은 잔액 {a}", { m: monthName(viewMonth), a: won(balanceUntil(prefix)) });
 }
 
 function renderCalendar() {
   // 연도 목록에 없는 해(옛 내역)라면 추가
   const yearSelect = $("year-select");
   if (![...yearSelect.options].some((o) => Number(o.value) === viewYear)) {
-    yearSelect.prepend(new Option(viewYear + "년", viewYear));
+    yearSelect.prepend(new Option(yearName(viewYear), viewYear));
   }
   yearSelect.value = viewYear;
   $("month-select").value = viewMonth;
@@ -151,7 +155,7 @@ function renderCalendar() {
       cell.classList.add("holiday");
       const el = document.createElement("small");
       el.className = "hname";
-      el.textContent = HOLIDAYS[key][0];
+      el.textContent = tr(HOLIDAYS[key][0]);
       cell.append(el);
     }
 
@@ -199,20 +203,20 @@ function renderDay() {
     name.textContent = it.memo; // textContent: 입력값이 HTML로 해석되지 않아 안전
     const tag = document.createElement("small");
     tag.className = "tag";
-    tag.textContent = it.category || "기타";
+    tag.textContent = tr(it.category || "기타");
     name.append(tag);
 
     const amt = document.createElement("span");
     amt.className = "amt " + it.type;
-    amt.textContent = "-" + won(it.amount);
+    amt.textContent = "-" + itemMoney(it);
 
     const edit = document.createElement("button");
     edit.type = "button";
-    edit.textContent = "수정";
+    edit.textContent = tr("수정");
     edit.addEventListener("click", () => startEdit(it));
 
     const del = document.createElement("button");
-    del.textContent = "삭제";
+    del.textContent = tr("삭제");
     del.addEventListener("click", () => {
       items = items.filter((x) => x.id !== it.id);
       if (editingId === it.id) stopEdit();
@@ -230,7 +234,7 @@ function startEdit(it) {
   if (it.type === "income") return startIncomeEdit(it); // 수입은 수입 칸에서 수정
   editingId = it.id;
   memoInput.value = it.memo;
-  amountInput.value = it.amount;
+  fillAmount(amountInput, it);
   setCategory(it.category, true);
   $("edit-date").value = it.date;
   $("edit-date").hidden = false;
@@ -251,7 +255,7 @@ function stopEdit() {
 }
 
 function render() {
-  $("today-label").textContent = `오늘은 ${new Date().getFullYear()}년 ${label(today)}`;
+  $("today-label").textContent = tr("오늘은 {y} {d}", { y: yearName(new Date().getFullYear()), d: label(today) });
   renderSummary();
   renderCalendar();
   renderDay();
@@ -272,8 +276,8 @@ function showMonth(year, month) {
 }
 
 // 연도·월 선택 상자 채우기
-for (let y = 2025; y <= LAST_YEAR; y++) $("year-select").append(new Option(y + "년", y));
-for (let m = 0; m < 12; m++) $("month-select").append(new Option(m + 1 + "월", m));
+for (let y = 2025; y <= LAST_YEAR; y++) $("year-select").append(new Option(yearName(y), y));
+for (let m = 0; m < 12; m++) $("month-select").append(new Option(monthName(m), m));
 for (const id of ["year-select", "month-select"]) {
   $(id).addEventListener("change", () => showMonth(Number($("year-select").value), Number($("month-select").value)));
 }
@@ -299,7 +303,7 @@ form.addEventListener("submit", (e) => {
   const data = {
     type: "expense", // 이 칸은 지출만. 수입은 달력 밑 '수입' 칸에서
     memo: memoInput.value.trim(),
-    amount: Number(amountInput.value),
+    ...readAmount(amountInput),
     category: $("category").value,
   };
 
@@ -334,6 +338,7 @@ setCategory("기타", false);
 let title = JSON.parse(localStorage.getItem(TITLE_KEY) || "null") || { text: "내 가계부", size: 32 };
 
 function showTitle(text, size) {
+  if (text === "내 가계부") text = tr(text); // 직접 정한 제목은 번역하지 않음
   $("app-title").textContent = text;
   $("app-title").style.fontSize = size + "px";
   document.title = text;
@@ -346,7 +351,7 @@ function closeTitleForm() {
 
 $("title-edit").addEventListener("click", () => {
   if (!$("title-form").hidden) return closeTitleForm(); // 다시 누르면 취소
-  $("title-input").value = title.text;
+  $("title-input").value = title.text === "내 가계부" ? tr(title.text) : title.text;
   $("title-size").value = title.size;
   $("title-form").hidden = false;
 });
@@ -358,7 +363,8 @@ $("title-size").addEventListener("input", () => {
 
 $("title-form").addEventListener("submit", (e) => {
   e.preventDefault();
-  title = { text: $("title-input").value.trim() || "내 가계부", size: Number($("title-size").value) };
+  const text = $("title-input").value.trim();
+  title = { text: !text || text === tr("내 가계부") ? "내 가계부" : text, size: Number($("title-size").value) };
   localStorage.setItem(TITLE_KEY, JSON.stringify(title));
   closeTitleForm();
 });
@@ -384,9 +390,9 @@ function goToDate(date) {
 function fillForm(r) {
   goToDate(r.date);
   memoInput.value = r.memo;
-  amountInput.value = r.amount;
+  fillAmount(amountInput, { amount: r.amount });
   setCategory(guessCategory(r.memo), false);
-  smsMessage("내용을 확인하고 '변동지출 저장'을 눌러 주세요.");
+  smsMessage(tr("내용을 확인하고 '변동지출 저장'을 눌러 주세요."));
   form.scrollIntoView({ behavior: "smooth", block: "center" });
 }
 
@@ -394,7 +400,7 @@ function fillForm(r) {
 function applySms(text) {
   const results = text.split(/(?=[\[(]Web발신[\])])/).filter((t) => t.trim()).map((t) => parseCardSms(t));
   const good = results.filter((r) => !r.error);
-  if (!good.length) return smsMessage(results[0]?.error || "문자 내용이 비어 있어요.");
+  if (!good.length) return smsMessage(tr(results[0]?.error || "문자 내용이 비어 있어요."));
 
   if (results.length === 1 && !good[0].approved) return fillForm(good[0]);
 
@@ -412,20 +418,21 @@ function applySms(text) {
   goToDate(good[good.length - 1].date);
 
   const skipped = results.length - added.length - duplicated;
-  let message = added.length === 1 ? `${label(added[0].date)} ${added[0].memo} ${won(added[0].amount)}을 기록했어요.` : added.length ? `${added.length}건을 기록했어요.` : "새로 기록한 내역이 없어요.";
-  if (duplicated) message += ` 이미 있는 ${duplicated}건은 건너뛰었어요.`;
-  if (skipped) message += ` ${skipped}건은 자동으로 기록하지 않았어요. (취소·승인 아닌 문자 등)`;
+  let message = added.length === 1 ? tr("{d} {memo} {a}을 기록했어요.", { d: label(added[0].date), memo: added[0].memo, a: won(added[0].amount) })
+    : added.length ? tr("{n}건을 기록했어요.", { n: added.length }) : tr("새로 기록한 내역이 없어요.");
+  if (duplicated) message += tr(" 이미 있는 {n}건은 건너뛰었어요.", { n: duplicated });
+  if (skipped) message += tr(" {n}건은 자동으로 기록하지 않았어요. (취소·승인 아닌 문자 등)", { n: skipped });
   smsMessage(message);
 
   if (added.length) {
     const undo = document.createElement("button");
     undo.type = "button";
-    undo.textContent = "되돌리기";
+    undo.textContent = tr("되돌리기");
     undo.addEventListener("click", () => {
       items = items.filter((x) => !added.some((a) => a.id === x.id));
       save();
       render();
-      smsMessage("방금 기록한 내용을 지웠어요.");
+      smsMessage(tr("방금 기록한 내용을 지웠어요."));
     });
     $("sms-msg").append(" ", undo);
   }

@@ -5,7 +5,7 @@ let editingFixedId = null;
 
 const FIXED_CATEGORIES = ["경조사", "관리비", "교육", "렌탈", "보험", "세금", "연금", "통신", "기타"]; // ㄱㄴㄷ 순
 loadCategories(FIXED_CATEGORIES, "fixed");
-for (const c of FIXED_CATEGORIES) $("fixed-category").append(new Option(c, c));
+for (const c of FIXED_CATEGORIES) $("fixed-category").append(new Option(tr(c), c));
 $("fixed-category").value = defaultFixedCategory();
 let fixedCategoryPicked = false;
 
@@ -51,8 +51,8 @@ function makeButton(text, onClick) {
 // 달력 옆(폰에서는 아래)의 이번 달 고정지출과 날짜 칸의 📌 표시
 function renderFixedMonth(month) {
   const sorted = [...fixed].sort((a, b) => a.day - b.day);
-  $("fixed-month-title").textContent = `📌 ${viewMonth + 1}월 고정지출`;
-  $("variable-month-title").textContent = `🛒 ${viewMonth + 1}월 변동지출`;
+  $("fixed-month-title").textContent = tr("📌 {m} 고정지출", { m: monthName(viewMonth) });
+  $("variable-month-title").textContent = tr("🛒 {m} 변동지출", { m: monthName(viewMonth) });
 
   // 변동지출 = 이 달 지출 중 고정지출로 기록한 것을 뺀 나머지
   const monthExpense = items.filter((x) => x.type === "expense" && x.date.startsWith(month));
@@ -62,7 +62,7 @@ function renderFixedMonth(month) {
   $("variable-list").replaceChildren(...CATEGORIES.map((c) => {
     const li = document.createElement("li");
     const name = document.createElement("span");
-    name.textContent = c;
+    name.textContent = tr(c);
     const amt = document.createElement("span");
     amt.textContent = won(sum(variableItems.filter((x) => categoryOf(x) === c), "expense"));
     li.append(name, amt);
@@ -74,8 +74,8 @@ function renderFixedMonth(month) {
 
   $("variable-total").textContent = won(variable);
   // 아래 변동지출 입력 칸에는 선택한 날의 하루 합계를 표시
-  const holiday = HOLIDAYS[selected] ? ` · ${HOLIDAYS[selected][1]}` : "";
-  $("form-date").replaceChildren(`${label(selected)}${holiday} 합계 `,
+  const holiday = HOLIDAYS[selected] ? ` · ${tr(HOLIDAYS[selected][1])}` : "";
+  $("form-date").replaceChildren(tr("{d} 합계 ", { d: label(selected) + holiday }),
     amountTag("expense", sum(variableItems.filter((x) => x.date === selected), "expense")));
 
   // 분류별 금액 = 기록한 내역 + 아직 기록 전인 예정 금액 (다 더하면 항상 합계와 같음)
@@ -92,7 +92,7 @@ function renderFixedMonth(month) {
     const total = lines.filter((l) => l.category === c).reduce((s, l) => s + l.amount, 0);
     const li = document.createElement("li");
     const name = document.createElement("span");
-    name.textContent = c;
+    name.textContent = tr(c);
     const amt = document.createElement("span");
     amt.textContent = won(total);
     li.append(name, amt);
@@ -130,43 +130,43 @@ function renderFixed() {
     info.className = "info";
     info.textContent = f.name;
     const small = document.createElement("small");
-    small.textContent = `${label(fixedDate(f.day))} · 매월 · ${fixedCategoryOf(f)}`;
+    small.textContent = `${label(fixedDate(f.day))} · ${tr("매월")} · ${tr(fixedCategoryOf(f))}`;
     info.append(small);
 
     const amt = document.createElement("span");
     amt.className = "amt expense";
-    amt.textContent = won(f.amount);
+    amt.textContent = itemMoney(f);
 
     const recorded = items.some((x) => x.fixedId === f.id && x.date.startsWith(month));
-    const record = makeButton(recorded ? "기록됨 ✓ (취소)" : `${viewMonth + 1}월에 기록`, () => {
+    const record = makeButton(recorded ? tr("기록됨 ✓ (취소)") : tr("{m}에 기록", { m: monthName(viewMonth) }), () => {
       if (recorded) {
-        if (!confirm(`${viewMonth + 1}월에 기록한 "${f.name}"을(를) 취소할까요?`)) return;
+        if (!confirm(tr('{m}에 기록한 "{name}"을(를) 취소할까요?', { m: monthName(viewMonth), name: f.name }))) return;
         items = items.filter((x) => !(x.fixedId === f.id && x.date.startsWith(month)));
       } else {
-        items.push({ id: Date.now(), type: "expense", memo: f.name, amount: f.amount, date: fixedDate(f.day), fixedId: f.id });
+        items.push({ id: Date.now(), type: "expense", memo: f.name, amount: f.amount, orig: f.orig, date: fixedDate(f.day), fixedId: f.id });
       }
       save();
       render();
     });
 
-    const edit = makeButton("수정", () => {
+    const edit = makeButton(tr("수정"), () => {
       editingFixedId = f.id;
       $("fixed-name").value = f.name;
-      $("fixed-amount").value = f.amount;
+      fillAmount($("fixed-amount"), f);
       // 시작한 달의 결제일 (그 달에 31일이 없으면 마지막 날)
       const [y, m] = fixedStart(f).split("-").map(Number);
       $("fixed-date").value = toKey(new Date(y, m - 1, Math.min(f.day, new Date(y, m, 0).getDate())));
       $("fixed-date").dataset.kept = $("fixed-date").value;
       $("fixed-category").value = fixedCategoryOf(f);
       fixedCategoryPicked = true;
-      $("fixed-submit").textContent = "수정 완료";
+      $("fixed-submit").textContent = tr("수정 완료");
       $("fixed-cancel").hidden = false;
       $("fixed-form").scrollIntoView({ behavior: "smooth", block: "center" });
     });
 
-    const del = makeButton("삭제", () => {
-      const also = recorded ? `\n${viewMonth + 1}월에 기록한 금액도 함께 지워져요. (지난 달 기록은 남아요)` : "";
-      if (!confirm(`고정지출 "${f.name}"을(를) 삭제할까요?${also}`)) return;
+    const del = makeButton(tr("삭제"), () => {
+      const also = recorded ? tr("\n{m}에 기록한 금액도 함께 지워져요. (지난 달 기록은 남아요)", { m: monthName(viewMonth) }) : "";
+      if (!confirm(tr('고정지출 "{name}"을(를) 삭제할까요?', { name: f.name }) + also)) return;
       // 보고 있는 달의 기록은 지우고, 다른 달 기록에는 분류를 남겨 둠
       items = items.filter((x) => !(x.fixedId === f.id && x.date.startsWith(month)))
         .map((x) => (x.fixedId === f.id ? { ...x, category: fixedCategoryOf(f) } : x));
@@ -190,7 +190,7 @@ function resetFixedForm() {
   $("fixed-form").reset();
   $("fixed-category").value = defaultFixedCategory();
   fixedCategoryPicked = false;
-  $("fixed-submit").textContent = "고정지출 저장";
+  $("fixed-submit").textContent = tr("고정지출 저장");
   $("fixed-cancel").hidden = true;
   delete $("fixed-date").dataset.kept;
   fixedDefaultDate = ""; // 날짜 칸을 선택한 날짜로 다시 채움
@@ -209,7 +209,7 @@ $("fixed-form").addEventListener("submit", (e) => {
   e.preventDefault();
   const data = {
     name: $("fixed-name").value.trim(),
-    amount: Number($("fixed-amount").value),
+    ...readAmount($("fixed-amount")),
     day: Number($("fixed-date").value.slice(8)),
     category: $("fixed-category").value,
   };
@@ -226,7 +226,7 @@ $("fixed-form").addEventListener("submit", (e) => {
     // 보고 있는 달에 이미 기록했다면 그 내역도 같이 고침
     const month = fixedDate(1).slice(0, 7);
     items = items.map((x) => (x.fixedId === editingFixedId && x.date.startsWith(month)
-      ? { ...x, memo: data.name, amount: data.amount, date: fixedDate(data.day) } : x));
+      ? { ...x, memo: data.name, amount: data.amount, orig: data.orig, date: fixedDate(data.day) } : x));
     save();
   }
   saveFixed();
@@ -243,10 +243,10 @@ $("backup-save").addEventListener("click", () => {
   const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: "application/json" }));
   const a = document.createElement("a");
   a.href = url;
-  a.download = `가계부-백업-${toKey(new Date())}.json`;
+  a.download = tr("가계부-백업-{d}.json", { d: toKey(new Date()) });
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-  $("backup-msg").textContent = `내역 ${items.length}건, 고정지출 ${fixed.length}건을 파일로 저장했어요. '다운로드' 폴더를 확인하세요.`;
+  $("backup-msg").textContent = tr("내역 {a}건, 고정지출 {b}건을 파일로 저장했어요. '다운로드' 폴더를 확인하세요.", { a: items.length, b: fixed.length });
 });
 
 const isMoney = (n) => Number.isFinite(n) && n > 0;
@@ -267,7 +267,7 @@ $("backup-file").addEventListener("change", async () => {
   if (!file) return;
   try {
     const data = readBackup(await file.text());
-    const question = `백업 파일에는 내역 ${data.items.length}건, 고정지출 ${data.fixed.length}건이 있어요.\n지금 내용(내역 ${items.length}건)은 지워지고 파일 내용으로 바뀝니다. 불러올까요?`;
+    const question = tr("백업 파일에는 내역 {a}건, 고정지출 {b}건이 있어요.\n지금 내용(내역 {c}건)은 지워지고 파일 내용으로 바뀝니다. 불러올까요?", { a: data.items.length, b: data.fixed.length, c: items.length });
     if (confirm(question)) {
       stopEdit();
       resetFixedForm();
@@ -292,10 +292,10 @@ $("backup-file").addEventListener("change", async () => {
         showTitle(title.text, title.size);
       }
       render();
-      $("backup-msg").textContent = "불러왔어요.";
+      $("backup-msg").textContent = tr("불러왔어요.");
     }
   } catch {
-    $("backup-msg").textContent = "가계부 백업 파일이 아니거나 내용이 손상됐어요.";
+    $("backup-msg").textContent = tr("가계부 백업 파일이 아니거나 내용이 손상됐어요.");
   }
   $("backup-file").value = ""; // 같은 파일을 다시 고를 수 있게
 });
@@ -303,12 +303,12 @@ $("backup-file").addEventListener("change", async () => {
 // ----- 인쇄 -----
 function fillPrintReport() {
   const month = fixedDate(1).slice(0, 7);
-  $("print-month").textContent = `${viewYear}년 ${viewMonth + 1}월`;
+  $("print-month").textContent = LANG === "en" ? `${monthName(viewMonth)} ${viewYear}` : `${yearName(viewYear)} ${monthName(viewMonth)}`;
   // 항목별 목록 대신 총 수입·총 지출만 (지출 = 고정지출 + 변동지출, 화면의 월 합계와 같음)
   const monthItems = items.filter((x) => x.date.startsWith(month));
   const totals = [
-    ["총 수입", sum(monthItems, "income"), "in"],
-    ["총 지출", monthFixedTotal(month) + sum(monthItems.filter(isVariableItem), "expense"), "out"],
+    [tr("총 수입"), sum(monthItems, "income"), "in"],
+    [tr("총 지출"), monthFixedTotal(month) + sum(monthItems.filter(isVariableItem), "expense"), "out"],
   ];
   $("print-table").tBodies[0].replaceChildren(...totals.map(([name, amount, kind]) => {
     const tr = document.createElement("tr");
