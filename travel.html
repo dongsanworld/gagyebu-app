@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon-192.png">
+  <title>여행계획 메모</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <a class="page-link" href="index.html">‹ 가계부로 돌아가기</a>
+    <h1>✈️ 여행계획 메모</h1>
+    <p class="today-label">여행지와 예상 경비를 적어 두세요.</p>
+
+    <form id="trip-form" class="form">
+      <label class="field">여행지
+        <input type="text" id="trip-place" maxlength="40" placeholder="예: 제주도, 오사카" required>
+      </label>
+      <div class="period">
+        <label class="field">가는 날<input type="date" id="trip-start" min="2025-01-01" max="2037-12-31" required></label>
+        <label class="field">오는 날<input type="date" id="trip-end" min="2025-01-01" max="2037-12-31" required></label>
+      </div>
+      <p id="trip-days" class="money-hint"></p>
+
+      <strong>예상 여행 경비</strong>
+      <div id="trip-costs"></div>
+      <p class="card-total"><span>예상 경비 합계</span><strong id="trip-total" class="amount-expense">0원</strong></p>
+      <p id="trip-rate" class="money-hint"></p>
+
+      <label class="field">여행 메모
+        <textarea id="trip-memo" rows="4" placeholder="예: 항공편 시간, 숙소 주소, 준비물, 가고 싶은 곳"></textarea>
+      </label>
+      <button type="submit" id="trip-submit">여행계획 저장</button>
+      <button type="button" id="trip-cancel" class="sub" hidden>수정 취소</button>
+      <p id="trip-msg" class="note"></p>
+    </form>
+
+    <h2>🧳 저장한 여행</h2>
+    <ul id="trip-list" class="list"></ul>
+  </main>
+  <script src="travel.js"></script>
+</body>
+</html>
