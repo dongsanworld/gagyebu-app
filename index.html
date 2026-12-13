@@ -30,7 +30,10 @@
     <!-- 달 이동 -->
     <div class="month-nav">
       <button type="button" id="prev" aria-label="이전 달">‹</button>
-      <h2 id="month-title"></h2>
+      <div class="month-pick">
+        <select id="year-select" aria-label="연도"></select>
+        <select id="month-select" aria-label="월"></select>
+      </div>
       <button type="button" id="next" aria-label="다음 달">›</button>
       <button type="button" id="go-today">오늘</button>
     </div>
@@ -59,9 +62,19 @@
       <div id="days" class="days"></div>
     </section>
 
-    <!-- 선택한 날짜: 입력 폼과 내역 -->
+    <p id="forecast-note" class="note" hidden>2028년 이후 공휴일은 현재 법 기준 예상이에요. (선거일·임시공휴일 제외)</p>
+
+    <!-- 선택한 날짜: 총액, 내역, 입력 폼 -->
     <section id="day-panel">
       <h2 id="day-title"></h2>
+      <div class="summary day-summary">
+        <div class="box expense"><span>지출 합계</span><strong id="day-expense">0원</strong></div>
+        <div class="box income"><span>수입 합계</span><strong id="day-income">0원</strong></div>
+        <div class="box balance"><span>수입 - 지출</span><strong id="day-net">0원</strong></div>
+      </div>
+      <p id="day-count" class="total"></p>
+      <ul id="list" class="list"></ul>
+      <p id="empty" class="empty">이 날은 아직 내역이 없어요.</p>
       <form id="form" class="form">
         <div class="type-toggle">
           <label><input type="radio" name="type" value="expense" checked><span>지출</span></label>
@@ -69,14 +82,13 @@
         </div>
         <input type="text" id="memo" placeholder="내용 (예: 점심, 월급)" maxlength="30" required>
         <input type="number" id="amount" placeholder="금액" min="1" inputmode="numeric" required>
-        <input type="date" id="edit-date" hidden>
+        <input type="date" id="edit-date" max="2037-12-31" hidden>
         <button type="submit" id="submit-btn">추가하기</button>
         <button type="button" id="cancel-btn" class="sub" hidden>수정 취소</button>
       </form>
-      <ul id="list" class="list"></ul>
-      <p id="empty" class="empty">이 날은 아직 내역이 없어요.</p>
     </section>
   </main>
+  <script src="holidays.js"></script>
   <script src="sms.js"></script>
   <script src="app.js"></script>
 </body>

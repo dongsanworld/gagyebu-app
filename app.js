@@ -1,36 +1,9 @@
 // 가계부 앱 - 데이터는 브라우저의 localStorage에 저장됩니다.
 const STORAGE_KEY = "gagyebu-items";
 const TITLE_KEY = "gagyebu-title";
+const LAST_YEAR = 2037;
 const WEEK = ["일", "월", "화", "수", "목", "금", "토"];
 
-// 2027년 공휴일 (우주항공청 2027년 월력요항 기준): [달력 칸에 쓸 짧은 이름, 전체 이름]
-// 임시공휴일이 새로 지정되면 여기에 한 줄 추가하면 됩니다.
-const HOLIDAYS = {
-  "2027-01-01": ["신정", "신정"],
-  "2027-02-06": ["설 연휴", "설 연휴"],
-  "2027-02-07": ["설날", "설날"],
-  "2027-02-08": ["설 연휴", "설 연휴"],
-  "2027-02-09": ["대체휴일", "설날 대체공휴일"],
-  "2027-03-01": ["3·1절", "3·1절"],
-  "2027-05-01": ["노동절", "노동절"],
-  "2027-05-03": ["대체휴일", "노동절 대체공휴일"],
-  "2027-05-05": ["어린이날", "어린이날"],
-  "2027-05-13": ["부처님", "부처님 오신 날"],
-  "2027-06-06": ["현충일", "현충일"],
-  "2027-07-17": ["제헌절", "제헌절"],
-  "2027-07-19": ["대체휴일", "제헌절 대체공휴일"],
-  "2027-08-15": ["광복절", "광복절"],
-  "2027-08-16": ["대체휴일", "광복절 대체공휴일"],
-  "2027-09-14": ["추석연휴", "추석 연휴"],
-  "2027-09-15": ["추석", "추석"],
-  "2027-09-16": ["추석연휴", "추석 연휴"],
-  "2027-10-03": ["개천절", "개천절"],
-  "2027-10-04": ["대체휴일", "개천절 대체공휴일"],
-  "2027-10-09": ["한글날", "한글날"],
-  "2027-10-11": ["대체휴일", "한글날 대체공휴일"],
-  "2027-12-25": ["성탄절", "성탄절"],
-  "2027-12-27": ["대체휴일", "성탄절 대체공휴일"],
-};
 
 // 저장된 내역 불러오기 (없으면 빈 목록)
 let items = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
@@ -89,7 +62,14 @@ function renderSummary() {
 }
 
 function renderCalendar() {
-  $("month-title").textContent = `${viewYear}년 ${viewMonth + 1}월`;
+  // 연도 목록에 없는 해(옛 내역)라면 추가
+  const yearSelect = $("year-select");
+  if (![...yearSelect.options].some((o) => Number(o.value) === viewYear)) {
+    yearSelect.prepend(new Option(viewYear + "년", viewYear));
+  }
+  yearSelect.value = viewYear;
+  $("month-select").value = viewMonth;
+  $("forecast-note").hidden = viewYear < 2028;
   const days = $("days");
   days.innerHTML = "";
 
@@ -152,6 +132,14 @@ function renderDay() {
   $("day-title").textContent = label(selected) + holiday + " 내역";
   const listEl = $("list");
   const dayItems = items.filter((x) => x.date === selected).sort((a, b) => b.id - a.id);
+
+  // 하루 총액
+  const income = sum(dayItems, "income");
+  const expense = sum(dayItems, "expense");
+  $("day-income").textContent = won(income);
+  $("day-expense").textContent = won(expense);
+  $("day-net").textContent = won(income - expense);
+  $("day-count").textContent = `총 ${dayItems.length}건`;
 
   listEl.innerHTML = "";
   for (const it of dayItems) {
@@ -222,10 +210,18 @@ function render() {
 function showMonth(year, month) {
   stopEdit();
   const d = new Date(year, month, 1);
+  if (d.getFullYear() > LAST_YEAR) return; // 달력은 2037년 12월까지
   viewYear = d.getFullYear();
   viewMonth = d.getMonth();
   selected = toKey(d).slice(0, 7) === today.slice(0, 7) ? today : toKey(d);
   render();
+}
+
+// 연도·월 선택 상자 채우기
+for (let y = 2025; y <= LAST_YEAR; y++) $("year-select").append(new Option(y + "년", y));
+for (let m = 0; m < 12; m++) $("month-select").append(new Option(m + 1 + "월", m));
+for (const id of ["year-select", "month-select"]) {
+  $(id).addEventListener("change", () => showMonth(Number($("year-select").value), Number($("month-select").value)));
 }
 
 $("prev").addEventListener("click", () => showMonth(viewYear, viewMonth - 1));

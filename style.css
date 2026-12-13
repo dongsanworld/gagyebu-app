@@ -14,7 +14,9 @@ h1 { margin: 0; text-align: center; font-size: 32px; overflow-wrap: anywhere; mi
 [hidden] { display: none !important; }
 .today-label { text-align: center; margin: 0 0 12px; color: #555; }
 .month-nav { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
-.month-nav h2 { flex: 1; margin: 0; text-align: center; }
+.month-pick { flex: 1; display: flex; justify-content: center; gap: 4px; }
+.month-pick select { font: inherit; font-weight: bold; font-size: 17px; padding: 6px 2px; border: 0; border-radius: 8px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+.note { margin: 8px 2px 0; font-size: 12px; color: #666; }
 .month-nav button { border: 0; background: #fff; border-radius: 8px; min-width: 44px; height: 40px; font-size: 16px; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
 .total { text-align: right; margin: 6px 2px; font-size: 13px; color: #666; }
 .calendar { background: #fff; border-radius: 12px; padding: 6px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
