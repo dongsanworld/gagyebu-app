@@ -300,7 +300,7 @@ function fillAmount(input, it) {
   // 버전 고르기
   const bar = document.createElement("div");
   bar.className = "lang no-print";
-  for (const [code, name] of [["ko", "원화 ₩ 한국어"], ["ja", "円 ¥ 日本語"], ["en", "Dollar $ English"]]) {
+  for (const [code, name] of [["ko", "한국어"], ["ja", "일본어"], ["en", "영어"]]) {
     const button = document.createElement("button");
     button.type = "button";
     button.textContent = name;
