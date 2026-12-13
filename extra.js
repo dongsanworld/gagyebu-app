@@ -286,22 +286,20 @@ $("backup-file").addEventListener("change", async () => {
 function fillPrintReport() {
   const month = fixedDate(1).slice(0, 7);
   $("print-month").textContent = `${viewYear}년 ${viewMonth + 1}월`;
-  const rows = items.filter((x) => x.date.startsWith(month)).sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
-  // 아직 '기록'하지 않은 고정지출도 합계에 들어가므로 예정으로 함께 인쇄
-  for (const f of fixed) {
-    if (isActiveFixed(f, month) && !rows.some((x) => x.fixedId === f.id)) {
-      rows.push({ type: "expense", memo: f.name + " (예정)", amount: f.amount, orig: f.orig, date: fixedDate(f.day), fixedId: f.id });
-    }
-  }
-  rows.sort((a, b) => a.date.localeCompare(b.date));
-  $("print-table").tBodies[0].replaceChildren(...rows.map((x) => {
+  // 항목별 목록 대신 총 수입·총 지출만 (지출 = 고정지출 + 변동지출, 화면의 월 합계와 같음)
+  const monthItems = items.filter((x) => x.date.startsWith(month));
+  const totals = [
+    ["총 수입", sum(monthItems, "income"), "in"],
+    ["총 지출", monthFixedTotal(month) + sum(monthItems.filter(isVariableItem), "expense"), "out"],
+  ];
+  $("print-table").tBodies[0].replaceChildren(...totals.map(([name, amount, kind]) => {
     const tr = document.createElement("tr");
-    const category = x.type === "income" ? "수입" : x.fixedId ? "고정지출" : x.category || "기타";
-    for (const text of [label(x.date), x.memo, category, (x.type === "income" ? "+" : "-") + won(x.amount)]) {
-      const td = document.createElement("td");
-      td.textContent = text;
-      tr.append(td);
-    }
+    const th = document.createElement("th");
+    th.textContent = name;
+    const td = document.createElement("td");
+    td.className = kind;
+    td.textContent = won(amount);
+    tr.append(th, td);
     return tr;
   }));
 }
