@@ -17,8 +17,7 @@ const DICT = {
   "만든이": ["Made by", "制作"],
   "문의": ["Contact", "お問い合わせ"],
   "동산월드": ["Dongsanworld", "Dongsanworld"],
-  "인스타그램": ["Instagram", "Instagram"],
-  "카카오톡 플러스친구": ["KakaoTalk Channel", "カカオトークチャンネル"],
+  "카카오톡 플러스 친구": ["KakaoTalk Channel", "カカオトークチャンネル"],
 
   // 가계부 화면
   "내 가계부": ["My Budget", "わたしの家計簿"],
@@ -324,10 +323,10 @@ function fillAmount(input, it) {
   // 맨 아래: 만든이와 문의
   const footer = document.createElement("footer");
   footer.className = "maker no-print";
-  for (const [title, service, url] of [["만든이", "인스타그램", INSTAGRAM_URL], ["문의", "카카오톡 플러스친구", KAKAO_URL]]) {
+  for (const [title, service, url] of [["만든이", "동산월드", INSTAGRAM_URL], ["문의", "카카오톡 플러스 친구", KAKAO_URL]]) {
     const line = document.createElement("p");
     const link = document.createElement(url ? "a" : "span");
-    link.textContent = `${tr(service)} ${tr("동산월드")}`;
+    link.textContent = tr(service);
     if (url) Object.assign(link, { href: url, target: "_blank", rel: "noopener" });
     line.append(`${tr(title)} · `, link);
     footer.append(line);
