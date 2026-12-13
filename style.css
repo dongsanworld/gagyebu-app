@@ -99,7 +99,6 @@ button[type=submit] { padding: 12px; font-size: 16px; border: 0; border-radius: 
 .cat-row button { border: 0; border-radius: 8px; padding: 0 14px; background: #eceff5; cursor: pointer; }
 #cat-form { margin-top: 8px; }
 .day-summary.one { grid-template-columns: 1fr; }
-.side .card-total.month { margin-top: 0; border-top: 0; }
 .legend { margin: 0 2px; font-size: 13px; color: #555; }
 .legend .key { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin: 0 4px 0 0; }
 .legend .key.out { margin-left: 12px; }
@@ -254,5 +253,4 @@ div.tax-ref li span + span { flex-shrink: 0; color: #555; }
   .fixed-month ul { font-size: 11px; }
   .fixed-month li { padding: 1px 0; }
   .card-total { margin-top: 3px; padding-top: 3px; font-size: 12px; }
-  #variable-day-label, #variable-day { display: none; }
 }

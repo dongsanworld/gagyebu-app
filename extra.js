@@ -99,9 +99,6 @@ function renderFixedMonth(month) {
     return li;
   }));
   $("fixed-sum").textContent = won(monthFixedTotal(month));
-  // 변동지출은 선택한 날 하루 합계도 표시
-  $("variable-day-label").textContent = `${Number(selected.slice(8))}일 합계`;
-  $("variable-day").textContent = won(sum(variableItems.filter((x) => x.date === selected), "expense"));
 
   // 달력 날짜 칸의 📌 표시
   for (const f of sorted.filter((x) => isActiveFixed(x, month))) {
