@@ -77,11 +77,6 @@ button[type=submit] { padding: 12px; font-size: 16px; border: 0; border-radius: 
 .fixed-month li span + span { white-space: nowrap; }
 .day { min-width: 0; overflow: hidden; }
 .day .pin { max-width: 100%; overflow: hidden; text-overflow: ellipsis; color: #555; }
-@media (min-width: 820px) {
-  .app { max-width: 760px; }
-  .cal-row { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 8px; align-items: start; }
-  .side { margin-top: 0; grid-template-columns: minmax(0, 1fr); }
-}
 .sms-msg button { border: 0; border-radius: 6px; padding: 4px 10px; background: #111827; color: #fff; cursor: pointer; }
 /* 두 카드를 같은 크기로 */
 .side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-rows: 1fr; gap: 8px; margin-top: 8px; }
@@ -132,6 +127,9 @@ button[type=submit] { padding: 12px; font-size: 16px; border: 0; border-radius: 
 .income-group strong { color: #e11d48; }
 .empty { text-align: center; color: #888; }
 .print-only { display: none; }
+.fx { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 8px; margin-top: 2px; font-size: 13px; color: #555; font-variant-numeric: tabular-nums; }
+.box .fx span { display: inline; font-size: 13px; }
+.cal-total .fx span { display: inline; font-size: 13px; color: #555; }
 /* 폰 화면 비율 맞추기 */
 @media screen and (max-width: 560px) {
   .app { padding: 12px 10px; }
@@ -177,9 +175,17 @@ button[type=submit] { padding: 12px; font-size: 16px; border: 0; border-radius: 
 @media screen and (min-width: 700px) {
   .app { zoom: 1.25; }
 }
-/* 달력 옆 두 카드는 위아래로 놓아야 큰 글씨가 안 잘림 */
-@media screen and (min-width: 820px) {
-  .side { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; }
+/* 넓은 화면: 달력 옆에 두 카드를 나란히 놓고 높이를 달력과 똑같이 */
+@media screen and (min-width: 1000px) {
+  .app { max-width: 900px; }
+  .cal-row { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 8px; align-items: stretch; }
+  .side { margin-top: 0; }
+  .calendar { display: flex; flex-direction: column; }
+  .days { flex: 1; grid-auto-rows: 1fr; }
+  .fixed-month ul { font-size: 14px; }
+  .fixed-month h3 { font-size: 15px; }
+  .fixed-month li { flex-wrap: wrap; gap: 0 4px; }
+  .fixed-month li span + span { margin-left: auto; }
 }
 @media print {
   @page { margin: 12mm; }
