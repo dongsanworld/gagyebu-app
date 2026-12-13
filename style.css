@@ -84,8 +84,7 @@ button[type=submit] { padding: 12px; font-size: 16px; border: 0; border-radius: 
   .fixed-month { margin-top: 0; }
 }
 .sms-msg button { border: 0; border-radius: 6px; padding: 4px 10px; background: #111827; color: #fff; cursor: pointer; }
-.month-totals { margin: 8px 0 0; padding-top: 6px; border-top: 1px solid #e5e7eb; font-size: 14px; }
-.month-totals div { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; }
-.month-totals dd { margin: 0; font-weight: bold; color: #e11d48; white-space: nowrap; }
-.month-totals .grand { font-weight: bold; }
+.split-totals { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.split-totals .box { border: 1px solid #e5e7eb; box-shadow: none; }
+@media (min-width: 820px) { .split-totals { grid-template-columns: 1fr; } }
 .empty { text-align: center; color: #888; }

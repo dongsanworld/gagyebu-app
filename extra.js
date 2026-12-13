@@ -25,8 +25,7 @@ function makeButton(text, onClick) {
 // 달력 옆(폰에서는 아래)의 이번 달 고정지출과 날짜 칸의 📌 표시
 function renderFixedMonth(month) {
   const sorted = [...fixed].sort((a, b) => a.day - b.day);
-  const total = sorted.reduce((s, f) => s + f.amount, 0);
-  $("fixed-month-title").textContent = `📌 ${viewMonth + 1}월 고정지출 ${won(total)}`;
+  $("fixed-month-title").textContent = `📌 ${viewMonth + 1}월 고정지출`;
 
   // 변동지출 = 이 달 지출 중 고정지출로 기록한 것을 뺀 나머지
   const monthExpense = items.filter((x) => x.type === "expense" && x.date.startsWith(month));
@@ -38,7 +37,7 @@ function renderFixedMonth(month) {
     return s + (done.length ? sum(done, "expense") : f.amount);
   }, 0);
   $("variable-total").textContent = won(variable);
-  $("grand-total").textContent = won(fixedSum + variable);
+  $("fixed-sum").textContent = won(fixedSum);
 
   const cells = document.querySelectorAll("#days .day");
   cells.forEach((c) => c.querySelector(".pin")?.remove());
