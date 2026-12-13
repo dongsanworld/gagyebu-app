@@ -50,8 +50,7 @@ function renderFixedMonth(month) {
 
   // 변동지출 = 이 달 지출 중 고정지출로 기록한 것을 뺀 나머지
   const monthExpense = items.filter((x) => x.type === "expense" && x.date.startsWith(month));
-  const isFixed = (x) => sorted.some((f) => f.id === x.fixedId);
-  const variableItems = monthExpense.filter((x) => !isFixed(x));
+  const variableItems = monthExpense.filter(isVariableItem);
   const variable = sum(variableItems, "expense");
   const categoryOf = (x) => (CATEGORIES.includes(x.category) ? x.category : "기타");
   $("variable-list").replaceChildren(...CATEGORIES.map((c) => {
@@ -76,7 +75,6 @@ function renderFixedMonth(month) {
   };
   $("fixed-month-list").replaceChildren(...FIXED_CATEGORIES.map((c) => {
     const total = sorted.filter((f) => fixedCategoryOf(f) === c).reduce((s, f) => s + amountOf(f), 0);
-    if (c === "기타" && !total) return "";
     const li = document.createElement("li");
     const name = document.createElement("span");
     name.textContent = c;
@@ -90,7 +88,8 @@ function renderFixedMonth(month) {
   // 달력 날짜 칸의 📌 표시
   for (const f of sorted) {
     const cell = cells[Number(fixedDate(f.day).slice(8)) - 1];
-    if (cell && !cell.querySelector(".pin")) {
+    const recorded = monthExpense.some((x) => x.fixedId === f.id);
+    if (cell && !recorded && !cell.querySelector(".pin")) {
       const pin = document.createElement("small");
       pin.className = "pin";
       pin.textContent = "📌" + f.name;
@@ -252,11 +251,9 @@ function fillPrintReport() {
   }));
 }
 window.addEventListener("beforeprint", fillPrintReport); // Ctrl+P로 인쇄해도 채워지게
-for (const id of ["print-btn", "print-btn-bottom"]) {
-  $(id).addEventListener("click", () => {
-    fillPrintReport();
-    window.print(); // 인쇄 창에서 컴퓨터에 연결된 프린터를 고릅니다.
-  });
-}
+$("print-btn").addEventListener("click", () => {
+  fillPrintReport();
+  window.print(); // 인쇄 창에서 컴퓨터에 연결된 프린터를 고릅니다.
+});
 
 render();

@@ -40,14 +40,13 @@
     </div>
 
     <!-- 이번 달 합계 -->
-    <section class="summary">
+    <section class="summary month-summary">
       <div class="box income"><span>월 수입</span><strong id="sum-income">0원</strong></div>
-      <div class="box expense"><span>월 지출</span><strong id="sum-expense">0원</strong></div>
       <div class="box balance"><span>월 잔액</span><strong id="sum-balance">0원</strong></div>
+      <div class="box expense"><span>월 고정지출</span><strong id="sum-fixed">0원</strong></div>
+      <div class="box expense"><span>월 변동지출</span><strong id="sum-variable">0원</strong></div>
     </section>
     <p id="total-balance" class="total"></p>
-
-    <button type="button" id="print-btn" class="wide">🖨️ 이번 달 인쇄하기</button>
 
     <!-- 문자 앱에서 "공유"로 받은 카드 문자의 처리 결과 -->
     <p id="sms-msg" class="sms-msg" role="status" hidden></p>
@@ -64,7 +63,7 @@
       <section class="fixed-month">
         <h3 id="fixed-month-title"></h3>
         <ul id="fixed-month-list"></ul>
-        <p class="card-total"><span>합계</span><strong id="fixed-sum">0원</strong></p>
+        <p class="card-total"><span>매달 합계</span><strong id="fixed-sum">0원</strong></p>
       </section>
       <section class="fixed-month">
         <h3 id="variable-month-title"></h3>
@@ -93,14 +92,8 @@
 
     <!-- 선택한 날짜: 총액, 내역, 입력 폼 -->
     <section id="day-panel">
-      <h2 id="day-title"></h2>
-      <div class="summary day-summary">
-        <div class="box expense"><span>고정지출</span><strong id="day-fixed">0원</strong></div>
-        <div class="box expense"><span>변동지출</span><strong id="day-variable">0원</strong></div>
-        <div class="box income"><span>수입</span><strong id="day-income">0원</strong></div>
-      </div>
-      <p id="day-count" class="total"></p>
-      <ul id="list" class="list"></ul>
+      <h2 class="with-desc">🛒 변동지출 <small>식비, 외식, 교통처럼 그때그때 쓰는 돈을 적어 두세요.</small></h2>
+      <p id="form-date" class="total"></p>
       <form id="form" class="form">
         <div class="type-toggle">
           <label><input type="radio" name="type" value="expense" checked><span>지출</span></label>
@@ -110,9 +103,17 @@
         <input type="text" id="memo" placeholder="내용 (예: 점심, 월급)" maxlength="30" required>
         <input type="number" id="amount" placeholder="금액" min="1" inputmode="numeric" required>
         <input type="date" id="edit-date" max="2037-12-31" hidden>
-        <button type="submit" id="submit-btn">추가하기</button>
+        <button type="submit" id="submit-btn">변동지출 저장</button>
         <button type="button" id="cancel-btn" class="sub" hidden>수정 취소</button>
       </form>
+      <h2 id="day-title"></h2>
+      <div class="summary day-summary">
+        <div class="box expense"><span>고정지출</span><strong id="day-fixed">0원</strong></div>
+        <div class="box expense"><span>변동지출</span><strong id="day-variable">0원</strong></div>
+        <div class="box income"><span>수입</span><strong id="day-income">0원</strong></div>
+      </div>
+      <p id="day-count" class="total"></p>
+      <ul id="list" class="list"></ul>
     </section>
 
     <!-- 인쇄할 때만 보이는 이번 달 전체 내역 -->
@@ -130,9 +131,9 @@
       <h2>💾 저장 (백업)</h2>
       <button type="button" id="backup-save" class="wide">파일로 저장하기</button>
       <button type="button" id="backup-load" class="wide">저장한 파일 불러오기</button>
+      <button type="button" id="print-btn" class="wide">🖨️ 이번 달 인쇄하기</button>
       <input type="file" id="backup-file" accept=".json,application/json" hidden>
       <p id="backup-msg" class="note" role="status">입력한 내용은 자동으로 저장돼요. 폰을 바꾸거나 잃어버릴 때를 대비해 가끔 파일로 저장해 두세요.</p>
-      <button type="button" id="print-btn-bottom" class="wide">🖨️ 이번 달 인쇄하기</button>
     </section>
   </main>
   <script src="holidays.js"></script>

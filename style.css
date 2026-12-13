@@ -27,8 +27,8 @@ h1 { margin: 0; text-align: center; font-size: 32px; overflow-wrap: anywhere; mi
 .day { display: flex; flex-direction: column; align-items: center; min-height: 56px; padding: 3px 0; border: 2px solid transparent; border-radius: 8px; background: none; color: inherit; font-family: inherit; cursor: pointer; }
 .day .num { font-size: 14px; line-height: 20px; min-width: 22px; border-radius: 11px; }
 .day small { font-size: 10px; line-height: 13px; white-space: nowrap; letter-spacing: -0.3px; }
-.day .plus { color: #2563eb; }
-.day .minus { color: #e11d48; }
+.day .plus { color: #e11d48; }
+.day .minus, .day .fix { color: #2563eb; }
 .day.holiday .num, .day .hname { color: #e11d48; }
 .day.today .num { background: #111827; color: #fff; font-weight: bold; }
 .day.selected { border-color: #2563eb; background: #eff6ff; }
@@ -38,8 +38,9 @@ h2 { font-size: 18px; margin: 24px 0 8px; }
 .box { background: #fff; border-radius: 12px; padding: 12px 8px; text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
 .box span { display: block; font-size: 13px; color: #666; }
 .box strong { display: block; margin-top: 4px; font-size: 16px; }
-.income strong { color: #2563eb; }
-.expense strong { color: #e11d48; }
+/* 색: 수입은 빨간색, 지출은 파란색 */
+.income strong { color: #e11d48; }
+.expense strong { color: #2563eb; }
 
 .form { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px;background: #fff; padding: 12px; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
 .form input[type=text], .form input[type=number], .form input[type=date] {
@@ -48,16 +49,16 @@ h2 { font-size: 18px; margin: 24px 0 8px; }
 .type-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .type-toggle input { display: none; }
 .type-toggle span { display: block; text-align: center; padding: 10px; border-radius: 8px; background: #eceff5; cursor: pointer; }
-.type-toggle input:checked + span { background: #e11d48; color: #fff; font-weight: bold; }
-.type-toggle label:nth-child(2) input:checked + span { background: #2563eb; }
+.type-toggle input:checked + span { background: #2563eb; color: #fff; font-weight: bold; }
+.type-toggle label:nth-child(2) input:checked + span { background: #e11d48; }
 button[type=submit] { padding: 12px; font-size: 16px; border: 0; border-radius: 8px; background: #111827; color: #fff; cursor: pointer; }
 
 .list { list-style: none; margin: 0; padding: 0; }
 .item { display: flex; align-items: center; justify-content: space-between; background: #fff; padding: 12px; margin-bottom: 8px; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
 .item .info { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .item .amt { font-weight: bold; margin: 0 10px; white-space: nowrap; }
-.item .amt.income { color: #2563eb; }
-.item .amt.expense { color: #e11d48; }
+.item .amt.income { color: #e11d48; }
+.item .amt.expense { color: #2563eb; }
 .item button { border: 0; background: #eceff5; border-radius: 6px; padding: 6px 10px; cursor: pointer; }
 .item button + button { margin-left: 4px; }
 .item button { white-space: nowrap; }
@@ -90,7 +91,8 @@ button[type=submit] { padding: 12px; font-size: 16px; border: 0; border-radius: 
 .list .group { margin: 4px 2px 6px; font-weight: bold; font-size: 14px; }
 .list .planned { margin-bottom: 8px; padding: 10px 12px; border: 1px dashed #cbd5e1; border-radius: 10px; color: #666; font-size: 13px; }
 .card-total { display: flex; justify-content: space-between; margin: 8px 0 0; padding-top: 6px; border-top: 1px solid #e5e7eb; font-weight: bold; }
-.card-total strong { color: #e11d48; }
+.card-total strong, #fixed-total { color: #2563eb; }
+.month-summary { grid-template-columns: 1fr 1fr; }
 .with-desc small { font-size: 12px; font-weight: normal; color: #666; margin-left: 4px; }
 .form select, .size-row select { flex: 1; padding: 10px; font: inherit; font-size: 16px; border: 1px solid #d5d9e3; border-radius: 8px; background: #fff; }
 .item .tag { display: block; color: #888; font-size: 12px; }

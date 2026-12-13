@@ -38,7 +38,9 @@ let categoryPicked = false; // 직접 골랐으면 자동 짐작을 멈춤
 function setCategory(value, picked) {
   $("category").value = CATEGORIES.includes(value) ? value : "기타";
   categoryPicked = picked;
-  $("category-row").hidden = form.querySelector("input[name=type]:checked").value !== "expense";
+  const isExpense = form.querySelector("input[name=type]:checked").value === "expense";
+  $("category-row").hidden = !isExpense;
+  $("submit-btn").textContent = editingId !== null ? "수정 완료" : isExpense ? "변동지출 저장" : "수입 저장";
 }
 
 // 달력 칸은 좁아서 큰 금액은 "200만"처럼 줄여서 표시
@@ -56,6 +58,10 @@ function sum(list, type) {
   return list.filter((x) => x.type === type).reduce((s, x) => s + x.amount, 0);
 }
 
+// 고정지출 내역 = 고정지출의 '기록'으로 만든 지출. 나머지 지출은 모두 변동지출.
+const isFixedItem = (x) => x.type === "expense" && Boolean(x.fixedId);
+const isVariableItem = (x) => x.type === "expense" && !x.fixedId;
+
 function save() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
 }
@@ -66,7 +72,8 @@ function renderSummary() {
   const income = sum(monthItems, "income");
   const expense = sum(monthItems, "expense");
   $("sum-income").textContent = won(income);
-  $("sum-expense").textContent = won(expense);
+  $("sum-fixed").textContent = won(sum(monthItems.filter(isFixedItem), "expense"));
+  $("sum-variable").textContent = won(sum(monthItems.filter(isVariableItem), "expense"));
   $("sum-balance").textContent = won(income - expense);
   $("total-balance").textContent = "전체 잔액 " + won(sum(items, "income") - sum(items, "expense"));
 }
@@ -92,7 +99,6 @@ function renderCalendar() {
     const key = toKey(new Date(viewYear, viewMonth, d));
     const dayItems = items.filter((x) => x.date === key);
     const income = sum(dayItems, "income");
-    const expense = sum(dayItems, "expense");
 
     const cell = document.createElement("button");
     cell.type = "button";
@@ -119,13 +125,15 @@ function renderCalendar() {
       el.textContent = "+" + short(income);
       cell.append(el);
     }
-    if (expense) {
+    // 고정지출과 변동지출은 따로 계산해서 따로 표시
+    for (const [list, className, mark] of [[dayItems.filter(isFixedItem), "fix", "📌"], [dayItems.filter(isVariableItem), "minus", "-"]]) {
+      const total = sum(list, "expense");
+      if (!total) continue;
       const el = document.createElement("small");
-      el.className = "minus";
-      el.textContent = "-" + short(expense);
+      el.className = className;
+      el.textContent = mark + short(total);
       cell.append(el);
     }
-
     cell.addEventListener("click", () => {
       stopEdit();
       selected = key;
@@ -140,15 +148,15 @@ function renderCalendar() {
 function renderDay() {
   const holiday = HOLIDAYS[selected] ? " · " + HOLIDAYS[selected][1] : "";
   $("day-title").textContent = label(selected) + holiday + " 내역";
+  $("form-date").textContent = label(selected) + "에 적어요";
   const listEl = $("list");
   const dayItems = items.filter((x) => x.date === selected).sort((a, b) => b.id - a.id);
 
   // 하루 총액: 지출은 고정지출과 변동지출로 나눔
   const fixedList = typeof fixed !== "undefined" ? fixed : []; // extra.js가 아직이면 빈 목록
-  const isFixed = (x) => x.type === "expense" && fixedList.some((f) => f.id === x.fixedId);
   const groups = [
-    ["📌 고정지출", dayItems.filter(isFixed)],
-    ["🛒 변동지출", dayItems.filter((x) => x.type === "expense" && !isFixed(x))],
+    ["📌 고정지출", dayItems.filter(isFixedItem)],
+    ["🛒 변동지출", dayItems.filter(isVariableItem)],
     ["💰 수입", dayItems.filter((x) => x.type === "income")],
   ];
   const income = sum(dayItems, "income");
@@ -156,7 +164,7 @@ function renderDay() {
   $("day-fixed").textContent = won(sum(groups[0][1], "expense"));
   $("day-variable").textContent = won(sum(groups[1][1], "expense"));
   $("day-income").textContent = won(income);
-  $("day-count").textContent = `총 ${dayItems.length}건 · 지출 합계 ${won(expense)} · 수입 - 지출 ${won(income - expense)}`;
+  $("day-count").textContent = `총 ${dayItems.length}건 · 수입 - 지출 ${won(income - expense)}`;
 
   listEl.innerHTML = "";
   const addLine = (className, text) => {
@@ -231,7 +239,6 @@ function startEdit(it) {
   $("edit-date").value = it.date;
   $("edit-date").hidden = false;
   $("edit-date").required = true;
-  $("submit-btn").textContent = "수정 완료";
   $("cancel-btn").hidden = false;
   form.scrollIntoView({ behavior: "smooth", block: "start" });
 }
@@ -244,7 +251,6 @@ function stopEdit() {
   setCategory("기타", false);
   $("edit-date").hidden = true;
   $("edit-date").required = false;
-  $("submit-btn").textContent = "추가하기";
   $("cancel-btn").hidden = true;
 }
 
@@ -378,14 +384,14 @@ function goToDate(date) {
   render();
 }
 
-// 승인 문자가 아닐 때: 입력 칸만 채우고, "추가하기"를 눌러야 저장
+// 승인 문자가 아닐 때: 입력 칸만 채우고, "변동지출 저장"을 눌러야 저장
 function fillForm(r) {
   goToDate(r.date);
   form.querySelector("input[name=type][value=expense]").checked = true;
   memoInput.value = r.memo;
   amountInput.value = r.amount;
   setCategory(guessCategory(r.memo), false);
-  smsMessage("내용을 확인하고 '추가하기'를 눌러 주세요.");
+  smsMessage("내용을 확인하고 '변동지출 저장'을 눌러 주세요.");
   form.scrollIntoView({ behavior: "smooth", block: "center" });
 }
 
