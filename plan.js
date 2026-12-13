@@ -22,6 +22,22 @@ const TAXES = [
   ["자동차세 2기분 (16~31일)", "종합부동산세 (1~15일, 대상자만)"],
 ];
 
+// 입력 칸 괄호 안에 보여줄, 가정에서 그 달에 주로 챙기는 일
+const HOME = [
+  "자동차세 연납, 등록면허세, 새해 예산 짜기",
+  "설 명절 비용, 연말정산 확인, 새 학기 준비",
+  "새 학기 교육비, 보험 점검",
+  "봄맞이 집 정리, 옷·생활용품",
+  "어린이날·어버이날, 종합소득세",
+  "자동차세 1기분, 상반기 결산",
+  "재산세 1차, 여름휴가 비용",
+  "주민세, 여름 전기요금",
+  "추석 명절 비용, 재산세 2차",
+  "겨울옷·난방 준비, 건강검진",
+  "김장 비용, 난방비",
+  "자동차세 2기분, 종합부동산세(대상자), 연말 결산",
+];
+
 const boxes = [];
 for (let m = 0; m < 12; m++) {
   const section = document.createElement("section");
@@ -32,7 +48,7 @@ for (let m = 0; m < 12; m++) {
   const area = document.createElement("textarea");
   area.id = "plan-" + m;
   area.rows = 3;
-  area.placeholder = "이 달의 계획 (예: 여행 적금, 자동차세)";
+  area.placeholder = `이 달의 계획 (${HOME[m]})`;
   const tax = document.createElement("div");
   tax.className = "tax-ref";
   const title = document.createElement("strong");
