@@ -386,10 +386,11 @@ $("category").addEventListener("change", () => (categoryPicked = true));
 setCategory("기타", false);
 
 // ----- 제목 글씨와 크기 바꾸기 -----
-let title = JSON.parse(localStorage.getItem(TITLE_KEY) || "null") || { text: "내 가계부", size: 32 };
+let title = JSON.parse(localStorage.getItem(TITLE_KEY) || "null") || { text: "동산월드 가계부", size: 32 };
+if (title.text === "내 가계부") title.text = "동산월드 가계부"; // 예전 기본 제목은 새 이름으로
 
 function showTitle(text, size) {
-  if (text === "내 가계부") text = tr(text); // 직접 정한 제목은 번역하지 않음
+  if (text === "동산월드 가계부") text = tr(text); // 직접 정한 제목은 번역하지 않음
   $("app-title").textContent = text;
   $("app-title").style.fontSize = size + "px";
   document.title = text;
@@ -402,7 +403,7 @@ function closeTitleForm() {
 
 $("title-edit").addEventListener("click", () => {
   if (!$("title-form").hidden) return closeTitleForm(); // 다시 누르면 취소
-  $("title-input").value = title.text === "내 가계부" ? tr(title.text) : title.text;
+  $("title-input").value = title.text === "동산월드 가계부" ? tr(title.text) : title.text;
   $("title-size").value = title.size;
   $("title-form").hidden = false;
 });
@@ -415,7 +416,7 @@ $("title-size").addEventListener("input", () => {
 $("title-form").addEventListener("submit", (e) => {
   e.preventDefault();
   const text = $("title-input").value.trim();
-  title = { text: !text || text === tr("내 가계부") ? "내 가계부" : text, size: Number($("title-size").value) };
+  title = { text: !text || text === tr("동산월드 가계부") ? "동산월드 가계부" : text, size: Number($("title-size").value) };
   localStorage.setItem(TITLE_KEY, JSON.stringify(title));
   closeTitleForm();
 });

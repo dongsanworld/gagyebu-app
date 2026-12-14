@@ -1,6 +1,6 @@
 {
-  "name": "내 가계부",
-  "short_name": "가계부",
+  "name": "동산월드 가계부",
+  "short_name": "동산월드 가계부",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
