@@ -200,11 +200,13 @@ function renderDay() {
 
     const name = document.createElement("span");
     name.className = "info";
-    name.textContent = it.memo; // textContent: 입력값이 HTML로 해석되지 않아 안전
-    const tag = document.createElement("small");
-    tag.className = "tag";
-    tag.textContent = tr(it.category || "기타");
-    name.append(tag);
+    name.textContent = it.memo || tr(it.category || "기타"); // textContent: 입력값이 HTML로 해석되지 않아 안전
+    if (it.memo) {
+      const tag = document.createElement("small");
+      tag.className = "tag";
+      tag.textContent = tr(it.category || "기타");
+      name.append(tag);
+    }
 
     const amt = document.createElement("span");
     amt.className = "amt " + it.type;
@@ -245,6 +247,7 @@ function startEdit(it) {
 
 // 수정 끝: 입력 칸을 "추가" 상태로 되돌리기
 function stopEdit() {
+  memoInput.value = ""; // 숨은 칸은 form.reset()으로 지워지지 않음
   if (editingId === null) return;
   editingId = null;
   form.reset();
@@ -323,14 +326,11 @@ form.addEventListener("submit", (e) => {
   }
   save();
   render();
-  memoInput.blur(); // 폰 키보드를 내려서 달력이 보이게
+  amountInput.blur(); // 폰 키보드를 내려서 달력이 보이게
 });
 
 $("cancel-btn").addEventListener("click", stopEdit);
 
-memoInput.addEventListener("input", () => {
-  if (!categoryPicked) setCategory(guessCategory(memoInput.value), false);
-});
 $("category").addEventListener("change", () => (categoryPicked = true));
 setCategory("기타", false);
 

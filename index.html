@@ -135,7 +135,7 @@
       <button type="button" id="variable-cat-edit-2" class="wide">✏️ 분류 수정</button>
       <form id="form" class="form">
         <div id="category-row" class="size-row"><select id="category" aria-label="지출 분류"></select></div>
-        <input type="text" id="memo" placeholder="내용 (예: 점심, 커피)" maxlength="30" required>
+        <input type="hidden" id="memo"><!-- 화면에는 없음: 카드 문자의 가게 이름을 담아 둠 -->
         <input type="number" id="amount" placeholder="금액" min="1" inputmode="numeric" required>
         <input type="date" id="edit-date" max="2037-12-31" hidden>
         <button type="submit" id="submit-btn">변동지출 저장</button>

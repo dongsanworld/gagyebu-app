@@ -66,7 +66,6 @@ const DICT = {
   "🛒 변동지출": ["🛒 Variable expenses", "🛒 変動費"],
   "식비, 외식, 교통처럼 그때그때 쓰는 돈을 적어 두세요.": ["Record day-to-day spending such as food or transport.", "食費・外食・交通費など日々の支出を記録します。"],
   "지출 분류": ["Category", "分類"],
-  "내용 (예: 점심, 커피)": ["Description (e.g. lunch, coffee)", "内容(例: ランチ、コーヒー)"],
   "변동지출 저장": ["Save expense", "支出を保存"],
   "이번 달 전체 내역": ["This month in total", "今月のまとめ"],
   "📊 연간 그래프": ["📊 Yearly chart", "📊 年間グラフ"],
