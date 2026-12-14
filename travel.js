@@ -68,6 +68,7 @@ function readCosts() {
 function daysText(start, end) {
   if (!start || !end || end < start) return "";
   const nights = Math.round((Date.parse(end) - Date.parse(start)) / 86400000);
+  if (nights === 1) return tr("1박 2일"); // 영어는 1일 때 단수형
   return nights ? tr("{n}박 {d}일", { n: nights, d: nights + 1 }) : tr("당일치기");
 }
 
@@ -223,6 +224,14 @@ if (typeof LOCAL === "object" && LOCAL[LANG]) {
   box.append(title, list, link);
   $("trip-form").before(box);
 }
+
+// 백업을 불러온 뒤 '뒤로 가기'로 돌아와도 새 내용이 보이게
+window.addEventListener("pageshow", (e) => {
+  if (!e.persisted) return;
+  trips = JSON.parse(localStorage.getItem(TRIP_KEY) || "[]");
+  resetForm();
+  renderList();
+});
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
 renderTotal();

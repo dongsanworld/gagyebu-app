@@ -3,7 +3,12 @@ const FIXED_KEY = "gagyebu-fixed";
 let fixed = JSON.parse(localStorage.getItem(FIXED_KEY) || "[]");
 let editingFixedId = null;
 // 경조사는 매달 반복하지 않고, 나갈 때마다 그 날짜로 기록 (fixedId가 ONCE인 내역)
-const ONCE_CATEGORY = "경조사";
+const ONCE_KEY = "gagyebu-once-category"; // 경조사 분류의 이름을 바꿔도 반복하지 않게 이름을 기억
+let ONCE_CATEGORY = localStorage.getItem(ONCE_KEY) || "경조사";
+function setOnceCategory(name) {
+  ONCE_CATEGORY = name;
+  localStorage.setItem(ONCE_KEY, name);
+}
 const ONCE = "once";
 let editingOnceId = null;
 
@@ -166,17 +171,6 @@ function renderFixed() {
     amt.textContent = mine.length ? won(counted) : itemMoney(f);
 
     const recorded = items.some((x) => x.fixedId === f.id && x.date.startsWith(month));
-    const record = makeButton(recorded ? tr("기록됨 ✓ (취소)") : tr("{m}에 기록", { m: monthName(viewMonth) }), () => {
-      if (recorded) {
-        if (!confirm(tr('{m}에 기록한 "{name}"을(를) 취소할까요?', { m: monthName(viewMonth), name: fixedTitle(f) }))) return;
-        items = items.filter((x) => !(x.fixedId === f.id && x.date.startsWith(month)));
-      } else {
-        items.push({ id: Date.now(), type: "expense", memo: f.name, amount: f.amount, orig: f.orig, date: fixedDate(f.day), fixedId: f.id });
-      }
-      save();
-      render();
-    });
-
     const edit = makeButton(tr("수정"), () => {
       resetFixedForm();
       editingFixedId = f.id;
@@ -210,7 +204,7 @@ function renderFixed() {
     del.className = "del";
     const actions = document.createElement("div");
     actions.className = "actions";
-    actions.append(record, edit, del);
+    actions.append(edit, del);
     li.append(info, amt, actions);
     rows.push({ category: fixedCategoryOf(f), li, counted, text: amt.textContent, amt });
   }
@@ -346,7 +340,7 @@ $("fixed-cancel").addEventListener("click", resetFixedForm);
 
 // ----- 백업: 파일로 저장 / 불러오기 -----
 $("backup-save").addEventListener("click", () => {
-  const data = { app: "gagyebu", version: 1, items, fixed, title, categories: { variable: CATEGORIES, fixed: FIXED_CATEGORIES },
+  const data = { app: "gagyebu", version: 1, items, fixed, title, categories: { variable: CATEGORIES, fixed: FIXED_CATEGORIES, once: ONCE_CATEGORY },
     plan: JSON.parse(localStorage.getItem("gagyebu-plan") || "{}"), // 연간계획 메모 (plan.js)
     trips: JSON.parse(localStorage.getItem("gagyebu-trips") || "[]") }; // 여행계획 (travel.js)
   const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: "application/json" }));
@@ -388,6 +382,7 @@ $("backup-file").addEventListener("change", async () => {
       if (okNames(data.categories?.variable) && okNames(data.categories?.fixed)) {
         CATEGORIES.splice(0, CATEGORIES.length, ...sortCategories(data.categories.variable));
         FIXED_CATEGORIES.splice(0, FIXED_CATEGORIES.length, ...sortCategories(data.categories.fixed));
+        setOnceCategory(typeof data.categories.once === "string" ? data.categories.once : "경조사");
         saveCategories();
         refreshSelects();
       }
@@ -396,7 +391,7 @@ $("backup-file").addEventListener("change", async () => {
       const okTrip = (t) => t && Number.isFinite(t.id) && typeof t.place === "string" && typeof t.start === "string" && typeof t.end === "string";
       if (Array.isArray(data.trips) && data.trips.every(okTrip)) localStorage.setItem("gagyebu-trips", JSON.stringify(data.trips));
       if (data.title && typeof data.title.text === "string") {
-        title = { text: data.title.text, size: Number(data.title.size) || 32 };
+        title = { text: data.title.text === "내 가계부" ? "동산월드 가계부" : data.title.text, size: Number(data.title.size) || 32 };
         localStorage.setItem(TITLE_KEY, JSON.stringify(title));
         showTitle(title.text, title.size);
       }

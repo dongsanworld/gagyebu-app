@@ -76,7 +76,12 @@ $("cat-form").addEventListener("submit", (e) => {
   if (editingKind === "fixed") {
     fixed = fixed.map((f) => ({ ...f, category: renamed.get(fixedCategoryOf(f)) }));
     saveFixed();
-    items = items.map((x) => (x.fixedId === ONCE && renamed.has(x.category) ? { ...x, category: renamed.get(x.category) } : x));
+    // 한 번 기록한 내역과 지운 항목의 남은 기록도 새 분류 이름을 따라감
+    items = items.map((x) => (isFixedItem(x) && x.category && renamed.has(x.category) ? { ...x, category: renamed.get(x.category) } : x));
+    if (renamed.has(ONCE_CATEGORY)) {
+      const next = renamed.get(ONCE_CATEGORY);
+      setOnceCategory(next === "기타" ? "경조사" : next);
+    }
     save();
   } else {
     items = items.map((x) => (isVariableItem(x) && renamed.has(x.category) ? { ...x, category: renamed.get(x.category) } : x));

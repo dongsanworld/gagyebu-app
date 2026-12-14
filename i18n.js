@@ -88,9 +88,6 @@ const DICT = {
   "수정 완료": ["Finish editing", "修正を完了"],
   "매월": ["Monthly", "毎月"],
   "시작 전": ["Not started", "開始前"],
-  "기록됨 ✓ (취소)": ["Recorded ✓ (undo)", "記録済み ✓ (取消)"],
-  "{m}에 기록": ["Record in {m}", "{m}に記録"],
-  "{m}에 기록한 \"{name}\"을(를) 취소할까요?": ["Undo the {m} record of \"{name}\"?", "{m}に記録した「{name}」を取り消しますか?"],
   "\n{m}에 기록한 금액도 함께 지워져요. (지난 달 기록은 남아요)": ["\nThe amount recorded in {m} is removed too. (Earlier months are kept.)", "\n{m}に記録した金額も削除されます。(過去の月は残ります)"],
   "고정지출 \"{name}\"을(를) 삭제할까요?": ["Delete the fixed expense \"{name}\"?", "固定支出「{name}」を削除しますか?"],
   "수입 \"{name}\"을(를) 삭제할까요?": ["Delete the income \"{name}\"?", "収入「{name}」を削除しますか?"],
@@ -150,7 +147,7 @@ const DICT = {
   "🌐 인터넷(크롬·Safari)에서 열기": ["🌐 Open in your browser (Chrome/Safari)", "🌐 ブラウザ(Chrome・Safari)で開く"],
   "삼성 인터넷: 아래 ≡ 메뉴에서 '현재 페이지 추가' → '홈 화면'을 눌러 주세요.": ["Samsung Internet: open the ≡ menu, tap \"Add page to\", then \"Home screen\".", "Samsung Internet: ≡メニューの「現在のページを追加」から「ホーム画面」を選んでください。"],
 
-  "경조사는 매달 반복되지 않고, 고른 날짜에 한 번만 기록돼요.": ["Events don't repeat monthly. They are recorded once on the chosen date.", "慶弔費は毎月繰り返さず、選んだ日に一度だけ記録します。"],
+  "이 분류는 매달 반복되지 않고, 고른 날짜에 한 번만 기록돼요.": ["This category doesn't repeat monthly. It is recorded once on the chosen date.", "この分類は毎月繰り返さず、選んだ日に一度だけ記録します。"],
 
   "블루투스 프린터는 폰이나 컴퓨터에 먼저 연결한 뒤 인쇄 창에서 고르세요. 안 보이면 'PDF로 저장'해서 프린터 앱으로 여세요. (아이폰 인쇄 창에는 AirPrint 프린터만 나와요.)": ["For a Bluetooth printer, connect it to your phone or computer first, then pick it in the print window. If it is not listed, choose \"Save as PDF\" and open the file in your printer's app. (The iPhone print window lists AirPrint printers only.)", "Bluetoothプリンターは、先にスマホやパソコンに接続してから印刷画面で選んでください。表示されない場合は「PDFで保存」してプリンターのアプリで開いてください。(iPhoneの印刷画面にはAirPrint対応プリンターだけが表示されます。)"],
 
@@ -161,8 +158,8 @@ const DICT = {
   "임시공휴일": ["Temporary holiday", "臨時休日"], "선거일": ["Election Day", "選挙日"], "대통령 선거일": ["Presidential Election Day", "大統領選挙日"],
   "지방선거일": ["Local Election Day", "地方選挙日"], "어린이날·부처님 오신 날": ["Children's Day & Buddha's Birthday", "こどもの日・釈迦誕生日"],
   "신정": ["New Year's Day", "元日"], "설날": ["Lunar New Year", "旧正月"], "설 연휴": ["Lunar New Year holiday", "旧正月連休"],
-  "설날 대체공휴일": ["Lunar New Year (substitute)", "旧正月の振替休日"], "3·1절": ["Independence Movement Day", "三一節(独立運動記念日)"], "3·1절 대체공휴일": ["March 1st (substitute)", "三一節の振替休日"],
-  "노동절": ["Labor Day", "メーデー"], "노동절 대체공휴일": ["Labor Day (substitute)", "労働節の振替休日"], "어린이날": ["Children's Day", "こどもの日"],
+  "설날 대체공휴일": ["Lunar New Year (substitute)", "旧正月の振替休日"], "3·1절": ["Independence Movement Day", "三一節(独立運動記念日)"], "3·1절 대체공휴일": ["Independence Movement Day (substitute)", "三一節の振替休日"],
+  "노동절": ["Labor Day", "メーデー"], "노동절 대체공휴일": ["Labor Day (substitute)", "メーデーの振替休日"], "어린이날": ["Children's Day", "こどもの日"],
   "어린이날 대체공휴일": ["Children's Day (substitute)", "こどもの日の振替休日"], "부처님": ["Buddha's Day", "仏誕節"], "부처님 오신 날": ["Buddha's Birthday", "釈迦誕生日"],
   "부처님 오신 날 대체공휴일": ["Buddha's Birthday (substitute)", "釈迦誕生日の振替休日"], "현충일": ["Memorial Day", "顕忠日"],
   "제헌절": ["Constitution Day", "制憲節"], "제헌절 대체공휴일": ["Constitution Day (substitute)", "制憲節の振替休日"],
@@ -219,6 +216,7 @@ const DICT = {
   "원": ["KRW", "ウォン"], "달러": ["USD", "ドル"], "엔": ["JPY", "円"],
   "{n}박 {d}일": ["{n} nights, {d} days", "{n}泊{d}日"],
   "당일치기": ["Day trip", "日帰り"],
+  "1박 2일": ["1 night, 2 days", "1泊2日"],
   "환율 {date} 기준으로 원화 계산 (참고용)": ["Converted at the {date} rate (for reference)", "{date}のレートで換算(参考)"],
   "환율을 아직 받지 못해 달러·엔 금액은 합계에서 빠졌어요.": ["No exchange rate yet, so USD/JPY amounts are not in the total.", "為替レート未取得のため、ドル・円は合計に含まれていません。"],
   "{n}. 비어 있음": ["{n}. Empty", "{n}. 空き"],
@@ -365,7 +363,7 @@ function fillAmount(input, it) {
       const text = node.nodeValue.trim();
       if (DICT[text]) node.nodeValue = node.nodeValue.replace(text, tr(text));
     }
-    for (const attr of ["placeholder", "aria-label"]) {
+    for (const attr of ["placeholder", "aria-label", "title"]) {
       for (const el of document.querySelectorAll(`[${attr}]`)) el.setAttribute(attr, tr(el.getAttribute(attr)));
     }
     document.title = tr(document.title);
