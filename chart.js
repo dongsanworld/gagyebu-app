@@ -23,7 +23,7 @@ function renderChart() {
   const netLine = document.createElement("span");
   netLine.className = "net-line";
   netLine.append(tr("연 합계 "), net);
-  $("chart-total").append(netLine);
+  $("chart-total").append(" · ", netLine);
 
   // 1월~12월을 가로로 놓고, 달마다 수입·지출 세로 막대 두 개
   const bar = (kind, value) => {

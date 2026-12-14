@@ -472,6 +472,22 @@ window.addEventListener("storage", (e) => {
 });
 window.addEventListener("pageshow", (e) => e.persisted && reloadSaved());
 
+// ----- 합계를 한 줄에 -----
+// 금액이 커서 한 줄에 안 들어가면 들어갈 때까지 글씨를 줄임
+function fitLine(el) {
+  el.style.fontSize = "";
+  if (!el.clientWidth) return;
+  let size = parseFloat(getComputedStyle(el).fontSize);
+  while (el.scrollWidth > el.clientWidth && size > 8) el.style.fontSize = (size -= 0.5) + "px";
+}
+const fitTotals = () => document.querySelectorAll(".card-total, #chart-total").forEach(fitLine);
+// 합계 글자가 바뀌거나 화면 너비가 바뀔 때, 인쇄하기 전과 후에 다시 맞춤
+const totalsWatcher = new MutationObserver(fitTotals);
+for (const el of document.querySelectorAll(".card-total, #chart-total")) totalsWatcher.observe(el, { childList: true, characterData: true, subtree: true });
+for (const name of ["resize", "load", "beforeprint", "afterprint"]) window.addEventListener(name, fitTotals);
+matchMedia("print").addEventListener("change", fitTotals);
+document.fonts?.ready.then(fitTotals);
+
 // ----- 저장 확인 -----
 // 저장 버튼을 눌러 실제로 저장됐을 때만 화면 아래에 잠깐 알려 줌
 let toastTimer;
