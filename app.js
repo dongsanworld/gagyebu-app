@@ -281,8 +281,6 @@ function startEdit(it) {
   fillAmount(amountInput, it);
   setCategory(it.category, true);
   $("edit-date").value = it.date;
-  $("edit-date").hidden = false;
-  $("edit-date").required = true;
   $("cancel-btn").hidden = false;
   form.scrollIntoView({ behavior: "smooth", block: "start" });
 }
@@ -294,8 +292,7 @@ function stopEdit() {
   editingId = null;
   form.reset();
   setCategory("기타", false);
-  $("edit-date").hidden = true;
-  $("edit-date").required = false;
+  $("edit-date").value = selected;
   $("cancel-btn").hidden = true;
 }
 
@@ -303,6 +300,7 @@ function render() {
   $("today-label").textContent = tr("오늘은 {y} {d}", { y: yearName(new Date().getFullYear()), d: label(today) });
   renderSummary();
   renderCalendar();
+  if (editingId === null) $("edit-date").value = selected; // 고정지출처럼 날짜 칸에 고른 날짜를 채움
   renderDay();
   if (typeof renderFixed === "function") renderFixed();
   if (typeof renderIncome === "function") renderIncome();
@@ -372,6 +370,17 @@ form.addEventListener("submit", (e) => {
 });
 
 $("cancel-btn").addEventListener("click", stopEdit);
+
+// 날짜 칸에서 날짜를 바꾸면 달력도 그 날짜로 (수정 중에는 저장할 때 옮김)
+$("edit-date").required = true;
+$("edit-date").addEventListener("change", () => {
+  const date = $("edit-date").value;
+  if (editingId !== null || date < "2025-01-01" || date > "2037-12-31") return;
+  selected = date;
+  viewYear = Number(date.slice(0, 4));
+  viewMonth = Number(date.slice(5, 7)) - 1;
+  render();
+});
 
 $("category").addEventListener("change", () => (categoryPicked = true));
 setCategory("기타", false);

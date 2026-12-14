@@ -52,6 +52,7 @@ const DICT = {
   "이번 달 수입": ["Income this month", "今月の収入"],
   "합계": ["Total", "合計"],
   "받은 날짜": ["Date received", "受け取った日"],
+  "쓴 날짜": ["Date spent", "使った日"],
   "내용 (예: 월급, 용돈)": ["Description (e.g. salary)", "内容(例: 給料、お小遣い)"],
   "금액": ["Amount", "金額"],
   "수입 저장": ["Save income", "収入を保存"],
