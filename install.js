@@ -40,7 +40,7 @@
   });
   window.addEventListener("appinstalled", () => {
     $id("install-btn").hidden = true;
-    show("설치했어요. 홈 화면의 '동산월드 가계부'를 눌러 열어 주세요.");
+    show("설치했어요. 홈 화면의 '가계부'를 눌러 열어 주세요.");
   });
 
   $id("install-btn").addEventListener("click", async () => {
@@ -60,7 +60,7 @@
 
   $id("share-btn").addEventListener("click", async () => {
     try {
-      if (navigator.share) await navigator.share({ title: tr("동산월드 가계부"), url: APP_URL });
+      if (navigator.share) await navigator.share({ title: tr("가계부"), url: APP_URL });
       else {
         await navigator.clipboard.writeText(APP_URL);
         show("주소를 복사했어요. 카카오톡이나 문자에 붙여넣어 보내세요. {url}");

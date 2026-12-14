@@ -391,7 +391,7 @@ $("backup-file").addEventListener("change", async () => {
       const okTrip = (t) => t && Number.isFinite(t.id) && typeof t.place === "string" && typeof t.start === "string" && typeof t.end === "string";
       if (Array.isArray(data.trips) && data.trips.every(okTrip)) localStorage.setItem("gagyebu-trips", JSON.stringify(data.trips));
       if (data.title && typeof data.title.text === "string") {
-        title = { text: data.title.text === "내 가계부" ? "동산월드 가계부" : data.title.text, size: Number(data.title.size) || 32 };
+        title = { text: ["내 가계부", "동산월드 가계부"].includes(data.title.text) ? "가계부" : data.title.text, size: Number(data.title.size) || 32 };
         localStorage.setItem(TITLE_KEY, JSON.stringify(title));
         showTitle(title.text, title.size);
       }

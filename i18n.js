@@ -2,7 +2,7 @@
 // 저장은 항상 원화이고, 화면의 글자와 금액만 고른 버전으로 바꿔 보여줍니다.
 // 화면에 쓰는 한국어 문장이 그대로 번역표의 열쇠입니다. 직접 적은 내용은 번역하지 않습니다.
 // 업데이트 번호(화면에는 안 보임, 새 버전 확인용). 고칠 때마다 sw.js의 CACHE 번호와 함께 올림
-const APP_VERSION = 114;
+const APP_VERSION = 115;
 const LANG_KEY = "gagyebu-lang";
 const FX_KEY = "gagyebu-fx";
 // 맨 아래 '만든이·문의' 연결 주소 (비어 있으면 글자만 보임)
@@ -22,7 +22,6 @@ const DICT = {
   "카카오톡 플러스 친구": ["KakaoTalk Channel", "カカオトークチャンネル"],
 
   // 가계부 화면
-  "동산월드 가계부": ["Dongsanworld Budget", "Dongsanworld 家計簿"],
   "가계부": ["Budget", "家計簿"],
   "제목 수정": ["Edit title", "タイトル編集"],
   "제목": ["Title", "タイトル"],
@@ -135,9 +134,10 @@ const DICT = {
   "방금 기록한 내용을 지웠어요.": ["The new entries were removed.", "記録した内容を削除しました。"],
 
   // 설치·주소 보내기
+  "앱 다운받기": ["Get the app", "アプリを入手"],
   "폰에 앱 설치하기": ["Install on your phone", "スマホにアプリを入れる"],
   "다른 사람에게 주소 보내기": ["Share the app link", "アプリのリンクを送る"],
-  "설치했어요. 홈 화면의 '동산월드 가계부'를 눌러 열어 주세요.": ["Installed. Open it from your home screen.", "インストールしました。ホーム画面から開いてください。"],
+  "설치했어요. 홈 화면의 '가계부'를 눌러 열어 주세요.": ["Installed. Open it from your home screen.", "インストールしました。ホーム画面から開いてください。"],
   "앱 안의 브라우저에서는 설치할 수 없어요. 오른쪽 위 메뉴에서 '다른 브라우저로 열기'를 누른 뒤 다시 눌러 주세요.": ["You can't install from inside another app. Use the menu to open this page in your browser, then tap the button again.", "他のアプリ内のブラウザではインストールできません。メニューから「ブラウザで開く」を選んで、もう一度押してください。"],
   "🍎 아이폰은 아래 순서로 직접 추가해요.\n1. Safari(나침반 모양)로 이 페이지를 열어요.\n2. 화면 아래 ⋯ 버튼을 누르고 '공유'를 눌러요. 공유 버튼(네모에 ↑)이 바로 보이면 그것을 눌러요.\n3. 목록을 위로 밀어 '홈 화면에 추가'를 눌러요. 안 보이면 '더 보기'를 눌러요.\n4. 오른쪽 위 '추가'를 누르면 끝!\n※ 홈 화면 앱은 Safari와 기록이 따로 저장돼요. 설치한 뒤에 적어 주세요.": ["🍎 On iPhone, add it yourself:\n1. Open this page in Safari (compass icon).\n2. Tap the ⋯ button at the bottom, then \"Share\". If you see the Share button (square with ↑), tap that.\n3. Scroll the list and tap \"Add to Home Screen\". If it is missing, tap \"More\".\n4. Tap \"Add\" at the top right. Done!\n※ The home screen app keeps its records separately from Safari. Start writing after you install.", "🍎 iPhoneは次の順で追加します。\n1. Safari(コンパスのアイコン)でこのページを開きます。\n2. 画面下の ⋯ を押して「共有」を押します。共有ボタン(四角と↑)が見えていればそれを押します。\n3. 一覧をスクロールして「ホーム画面に追加」を押します。見つからなければ「もっと見る」を押します。\n4. 右上の「追加」を押せば完了です。\n※ ホーム画面のアプリはSafariとは別に記録を保存します。インストールしてから入力してください。"],
   "안드로이드: 크롬 오른쪽 위 ⋮ 메뉴에서 '앱 설치' 또는 '홈 화면에 추가'를 눌러 주세요. 이미 설치했다면 홈 화면에서 열면 돼요.": ["Android: in Chrome, open the ⋮ menu and tap \"Install app\" or \"Add to Home screen\". If it is already installed, open it from your home screen.", "Android: Chrome右上の⋮メニューから「アプリをインストール」か「ホーム画面に追加」を選んでください。インストール済みならホーム画面から開けます。"],

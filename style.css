@@ -141,6 +141,8 @@ details[open] > .cat-head::after { content: "▴"; }
 .lang { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
 .lang select { margin-right: auto; padding: 7px 8px; font: inherit; font-size: 14px; border: 0; border-radius: 999px; background: transparent; color: #555; cursor: pointer; }
 .lang .top-icon { width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #4b5563; cursor: pointer; }
+.lang .top-icon.get-app { width: auto; gap: 4px; padding: 0 12px 0 8px; border-radius: 999px; background: #2563eb; color: #fff; font: inherit; font-size: 14px; font-weight: bold; white-space: nowrap; cursor: pointer; }
+.lang .top-icon.get-app[hidden] { display: none; }
 .lang + .note:empty { display: none; }
 .lang + .note { margin: 0 2px 8px; }
 .maker { margin-top: 24px; padding-top: 12px; border-top: 1px solid #d8dce6; text-align: center; font-size: 13px; color: #666; }
