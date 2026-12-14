@@ -157,6 +157,7 @@ details[open] > .cat-head::after { content: "▴"; }
 .trip-memo { margin-top: 6px; padding: 8px; border-radius: 8px; background: #f1f5f9; font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .trip-actions { display: flex; justify-content: flex-end; gap: 4px; margin-top: 8px; }
 .trip-actions button { border: 0; border-radius: 6px; padding: 7px 12px; background: #eceff5; cursor: pointer; }
+#install-help { overflow-wrap: anywhere; }
 .travel-tax { font-size: 13px; }
 .travel-tax ul { margin: 4px 0; padding-left: 18px; }
 .tax-ref { font-size: 14px; }

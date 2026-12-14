@@ -137,6 +137,17 @@ const DICT = {
   "되돌리기": ["Undo", "元に戻す"],
   "방금 기록한 내용을 지웠어요.": ["The new entries were removed.", "記録した内容を削除しました。"],
 
+  // 설치·주소 보내기
+  "📲 폰에 앱 설치하기": ["📲 Install on your phone", "📲 スマホにアプリを入れる"],
+  "🔗 다른 사람에게 주소 보내기": ["🔗 Share the app link", "🔗 アプリのリンクを送る"],
+  "설치했어요. 홈 화면의 '가계부'를 눌러 열어 주세요.": ["Installed. Open it from your home screen.", "インストールしました。ホーム画面から開いてください。"],
+  "앱 안의 브라우저에서는 설치할 수 없어요. 오른쪽 위 메뉴에서 '다른 브라우저로 열기'를 누른 뒤 다시 눌러 주세요.": ["You can't install from inside another app. Use the menu to open this page in your browser, then tap the button again.", "他のアプリ内のブラウザではインストールできません。メニューから「ブラウザで開く」を選んで、もう一度押してください。"],
+  "아이폰: Safari에서 아래 공유 버튼(네모에 화살표)을 누르고 '홈 화면에 추가'를 눌러 주세요.": ["iPhone: in Safari, tap the Share button (square with an arrow), then \"Add to Home Screen\".", "iPhone: Safariで共有ボタン(四角と矢印)を押して「ホーム画面に追加」を選んでください。"],
+  "안드로이드: 크롬 오른쪽 위 ⋮ 메뉴에서 '앱 설치' 또는 '홈 화면에 추가'를 눌러 주세요. 이미 설치했다면 홈 화면에서 열면 돼요.": ["Android: in Chrome, open the ⋮ menu and tap \"Install app\" or \"Add to Home screen\". If it is already installed, open it from your home screen.", "Android: Chrome右上の⋮メニューから「アプリをインストール」か「ホーム画面に追加」を選んでください。インストール済みならホーム画面から開けます。"],
+  "컴퓨터에서 보고 있어요. 폰의 인터넷에서 {url} 주소를 연 뒤 이 버튼을 눌러 주세요.": ["You are on a computer. Open {url} in your phone's browser, then tap this button.", "パソコンで表示中です。スマホのブラウザで {url} を開いてから、このボタンを押してください。"],
+  "주소를 복사했어요. 카카오톡이나 문자에 붙여넣어 보내세요. {url}": ["Link copied. Paste it into a message and send it. {url}", "リンクをコピーしました。メッセージに貼り付けて送ってください。{url}"],
+  "이 주소를 보내 주세요: {url}": ["Send this link: {url}", "このリンクを送ってください: {url}"],
+
   // 카드 문자에서 가게 이름을 못 찾았을 때 붙는 이름
   "카드 결제": ["Card payment", "カード決済"],
 
