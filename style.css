@@ -309,6 +309,3 @@ div.tax-ref li span + span { flex-shrink: 0; color: #555; }
   /* 혹시 종이가 모자라도 상자 중간이 잘리지 않게 */
   .calendar, .side, #print-table { break-inside: avoid; }
 }
-#move-link { display: block; width: 100%; margin-top: 6px; padding: 8px; font: inherit; font-size: 12px; border: 1px solid #d5d9e3; border-radius: 8px; word-break: break-all; resize: none; }
-#move-link[hidden] { display: none; }
-@media print { #move-link { display: none; } }
