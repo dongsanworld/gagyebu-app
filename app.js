@@ -278,6 +278,8 @@ function renderDay() {
       del.className = "del";
       del.textContent = tr("삭제");
       del.addEventListener("click", () => {
+        // 실수로 눌러 기록이 사라지지 않게 먼저 물어봄
+        if (!confirm(tr('"{name}" {a} 내역을 삭제할까요?', { name: it.memo ? shownMemo(it.memo) : tr(category), a: itemMoney(it) }))) return;
         items = items.filter((x) => x.id !== it.id);
         if (editingId === it.id) stopEdit();
         save();
