@@ -2,7 +2,7 @@
 const STORAGE_KEY = "gagyebu-items";
 const TITLE_KEY = "gagyebu-title";
 const LAST_YEAR = 2037;
-const WEEK = ["일", "월", "화", "수", "목", "금", "토"].map((d) => tr(d));
+const WEEK = WEEKDAYS;
 
 
 // 저장된 내역 불러오기 (없으면 빈 목록)
@@ -64,7 +64,7 @@ function label(key) {
 }
 
 function sum(list, type) {
-  return list.filter((x) => x.type === type).reduce((s, x) => s + x.amount, 0);
+  return list.filter((x) => x.type === type).reduce((s, x) => s + worth(x), 0);
 }
 
 // 고정지출 내역 = 고정지출의 '기록'으로 만든 지출. 나머지 지출은 모두 변동지출.
@@ -76,7 +76,7 @@ function monthFixedTotal(month) {
   const recorded = items.filter((x) => isFixedItem(x) && x.date.startsWith(month));
   const list = typeof fixed !== "undefined" ? fixed : []; // extra.js가 아직이면 빈 목록
   const planned = list.filter((f) => isActiveFixed(f, month) && !recorded.some((x) => x.fixedId === f.id))
-    .reduce((s, f) => s + f.amount, 0);
+    .reduce((s, f) => s + worth(f), 0);
   return sum(recorded, "expense") + planned;
 }
 

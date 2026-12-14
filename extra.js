@@ -82,10 +82,10 @@ function renderFixedMonth(month) {
   const lines = [
     ...recorded.map((x) => {
       const def = fixed.find((f) => f.id === x.fixedId);
-      return { category: fixedCategoryOf(def || { category: x.category, name: x.memo }), amount: x.amount, date: x.date, name: x.memo };
+      return { category: fixedCategoryOf(def || { category: x.category, name: x.memo }), amount: worth(x), date: x.date, name: x.memo };
     }),
     ...sorted.filter((f) => isActiveFixed(f, month) && !recorded.some((x) => x.fixedId === f.id))
-      .map((f) => ({ category: fixedCategoryOf(f), amount: f.amount, date: fixedDate(f.day), name: f.name })),
+      .map((f) => ({ category: fixedCategoryOf(f), amount: worth(f), date: fixedDate(f.day), name: f.name })),
   ];
   $("fixed-month-list").replaceChildren(...FIXED_CATEGORIES.map((c) => {
     const total = lines.filter((l) => l.category === c).reduce((s, l) => s + l.amount, 0);
@@ -128,7 +128,7 @@ function renderFixed() {
     const mine = thisMonth.filter((x) => x.fixedId === f.id);
     const active = isActiveFixed(f, month);
     const date = mine[0]?.date || fixedDate(f.day);
-    const counted = mine.length ? sum(mine, "expense") : active ? f.amount : 0;
+    const counted = mine.length ? sum(mine, "expense") : active ? worth(f) : 0;
 
     const info = document.createElement("span");
     info.className = "info";
@@ -195,7 +195,7 @@ function renderFixed() {
     .sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id)) {
     const li = onceRow(it);
     const amt = li.querySelector(".amt");
-    rows.push({ category: fixedCategoryOf({ category: it.category, name: it.memo }), li, counted: it.amount, text: amt.textContent, amt });
+    rows.push({ category: fixedCategoryOf({ category: it.category, name: it.memo }), li, counted: worth(it), text: amt.textContent, amt });
   }
   // 분류마다 한 줄. 누르면 펼쳐짐
   $("fixed-list").replaceChildren(...FIXED_CATEGORIES.flatMap((category) => {

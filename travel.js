@@ -9,9 +9,10 @@ const MAX_TRIPS = 20;
 // 달러·엔은 마지막으로 받은 환율로 원화 계산 (예상 경비라 볼 때마다 새 환율 적용)
 function costWon(cost) {
   if (!cost || !(cost.amount > 0)) return 0;
-  if (cost.cur === "KRW") return cost.amount;
-  if (!fx) return 0;
-  return Math.round(cost.cur === "USD" ? cost.amount * fx.krw : (cost.amount / fx.jpy) * fx.krw);
+  if (cost.cur !== "KRW" && !fx) return 0;
+  const raw = cost.cur === "KRW" ? cost.amount : cost.cur === "USD" ? cost.amount * fx.krw : (cost.amount / fx.jpy) * fx.krw;
+  const orig = cost.cur === "KRW" ? undefined : { currency: cost.cur, amount: cost.amount };
+  return worth({ amount: CUR === "KRW" ? Math.round(raw) : raw, orig }); // 합계 = 보이는 줄의 합
 }
 const totalOf = (costs) => COSTS.reduce((s, name) => s + costWon(costs?.[name]), 0);
 
