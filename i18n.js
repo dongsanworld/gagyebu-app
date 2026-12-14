@@ -348,8 +348,9 @@ function fillAmount(input, it) {
   document.querySelector(".app").append(footer);
 })();
 
-// 맨 위에 그날의 기준 환율을 보여줌 (한국어: 달러·엔, English: 달러, 日本語: 엔)
+// 맨 위에 그날의 기준 환율을 보여줌 (English: 달러, 日本語: 엔. 한국어에는 안 보임)
 function showRate() {
+  if (LANG === "ko") return;
   const money = (n) => n.toLocaleString("ko-KR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   document.getElementById("fx-note").textContent = !fx ? tr("환율을 받는 중이에요. 인터넷 연결을 확인해 주세요.")
     : tr("기준 환율 ({date}): 1달러 = {usd}원 · 100엔 = {jpy}원", { date: fx.date, usd: money(fx.krw), jpy: money((fx.krw / fx.jpy) * 100) });
