@@ -180,28 +180,6 @@ const DICT = {
   "에서 꼭 확인하세요. (2026년 12월에 정리)": [". (Compiled December 2026)", "で必ず確認してください。(2026年12月作成)"],
   "💡 이 달에 내는 세금": ["💡 Taxes due this month", "💡 今月の税金"],
 
-  "자동차세 연납(할인)": ["Annual car tax prepayment (discount)", "自動車税の一括前払い(割引)"], "등록면허세": ["Registration and license tax", "登録免許税"],
-  "[사업] 부가세 확정": ["[Business] VAT final return", "[事業] 付加価値税の確定申告"], "연말정산 결과": ["Year-end tax settlement", "年末調整の結果"], "2월 월급 반영": ["Applied to Feb. pay", "2月の給与に反映"],
-  "[사업] 사업장현황신고": ["[Business] Business status report", "[事業] 事業者現況申告"], "자동차세 연납": ["Annual car tax prepayment", "自動車税の一括前払い"], "[법인] 법인세": ["[Corporation] Corporate tax", "[法人] 法人税"],
-  "[사업] 부가세 예정": ["[Business] VAT preliminary return", "[事業] 付加価値税の予定申告"], "[법인] 법인지방소득세": ["[Corporation] Local corporate income tax", "[法人] 法人地方所得税"],
-  "종합소득세(부업 등)": ["Global income tax (side jobs, etc.)", "総合所得税(副業など)"], "31일까지": ["by the 31st", "31日まで"], "자동차세 1기분": ["Car tax, 1st half", "自動車税 第1期"],
-  "[사업] 성실신고 소득세": ["[Business] Income tax (verified filers)", "[事業] 誠実申告対象者の所得税"], "재산세(주택½·건물)": ["Property tax (home½, building)", "財産税(住宅½・建物)"],
-  "주민세 개인분": ["Resident tax (individual)", "住民税(個人分)"], "[사업] 주민세 사업소분": ["[Business] Resident tax (business site)", "[事業] 住民税(事業所)"], "재산세(주택½·토지)": ["Property tax (home½, land)", "財産税(住宅½・土地)"],
-  "[사업] 소득세 중간예납": ["[Business] Interim income tax payment", "[事業] 所得税の中間納付"], "자동차세 2기분": ["Car tax, 2nd half", "自動車税 第2期"], "종부세(대상자만)": ["Comprehensive real estate tax (if applicable)", "総合不動産税(対象者)"],
-  "16~31일": ["16th–31st", "16〜31日"], "16~30일": ["16th–30th", "16〜30日"], "1~15일": ["1st–15th", "1〜15日"], "25일": ["25th", "25日"], "10일": ["10th", "10日"], "30일": ["30th", "30日"], "31일": ["31st", "31日"],
-
-  "자동차세 연납, 등록면허세, 새해 예산 짜기": ["car tax, license tax, new-year budget", "自動車税、登録免許税、新年の予算"],
-  "설 명절 비용, 연말정산 확인, 새 학기 준비": ["Lunar New Year costs, year-end settlement, school prep", "旧正月の費用、年末調整、新学期の準備"],
-  "새 학기 교육비, 보험 점검": ["school fees, insurance review", "新学期の教育費、保険の見直し"],
-  "봄맞이 집 정리, 옷·생활용품": ["spring cleaning, clothes and supplies", "春の片付け、衣類・日用品"],
-  "어린이날·어버이날, 종합소득세": ["Children's and Parents' Day, income tax", "こどもの日・父母の日、総合所得税"],
-  "자동차세 1기분, 상반기 결산": ["car tax (1st half), half-year review", "自動車税(第1期)、上半期の決算"],
-  "재산세 1차, 여름휴가 비용": ["property tax (1st), summer vacation costs", "財産税(1回目)、夏休みの費用"],
-  "주민세, 여름 전기요금": ["resident tax, summer power bill", "住民税、夏の電気代"],
-  "추석 명절 비용, 재산세 2차": ["Chuseok costs, property tax (2nd)", "秋夕の費用、財産税(2回目)"],
-  "겨울옷·난방 준비, 건강검진": ["winter clothes, heating, health check", "冬服・暖房の準備、健康診断"],
-  "김장 비용, 난방비": ["kimchi-making costs, heating bill", "キムチ漬け(キムジャン)の費用、暖房費"],
-  "자동차세 2기분, 종합부동산세(대상자), 연말 결산": ["car tax (2nd half), real estate tax (if due), year-end review", "自動車税(第2期)、総合不動産税(対象者)、年末の決算"],
 
   // 여행계획 메모
   "여행계획 메모": ["Travel plan notes", "旅行計画メモ"],
@@ -231,6 +209,71 @@ const DICT = {
   "여행은 {max}곳까지 저장할 수 있어요. 지난 여행을 삭제해 주세요.": ["You can save up to {max} trips. Delete an old one.", "旅行は{max}件まで保存できます。古い旅行を削除してください。"],
   "저장했어요. 아래 '저장한 여행'에서 볼 수 있어요.": ["Recorded. See it under \"Recorded trips\" below.", "記録しました。下の「記録した旅行」で確認できます。"],
   "\"{name}\" 여행계획을 삭제할까요?": ["Delete the trip \"{name}\"?", "旅行計画「{name}」を削除しますか?"],
+};
+
+// 日本語·English 버전은 번역이 아니라 그 나라 기준의 세금 정보를 보여줌 (한국어는 아래 TAXES·HOME 그대로)
+// 일반적인 기한이며 지역·사업 형태에 따라 다를 수 있음. 2026년 12월에 정리.
+const LOCAL = {
+  ja: {
+    taxes: [
+      ["住民税(第4期) · 31日", "[事業] 源泉所得税(納期の特例) · 20日", "[事業] 法定調書・給与支払報告書 · 31日"],
+      ["確定申告の受付開始 · 16日ごろ", "固定資産税(第4期) · 月末"],
+      ["所得税の確定申告 · 15日", "贈与税の申告 · 15日", "[事業] 消費税(個人事業者) · 31日"],
+      ["固定資産税(第1期) · 月末"],
+      ["自動車税・軽自動車税 · 31日", "[法人] 法人税(3月決算) · 31日"],
+      ["住民税(第1期) · 30日"],
+      ["所得税の予定納税(第1期) · 31日", "固定資産税(第2期) · 月末", "[事業] 源泉所得税(納期の特例) · 10日"],
+      ["住民税(第2期) · 31日", "[事業] 個人事業税(第1期) · 31日"],
+      [],
+      ["住民税(第3期) · 31日"],
+      ["所得税の予定納税(第2期) · 30日", "[事業] 個人事業税(第2期) · 30日"],
+      ["年末調整 · 勤務先へ提出", "ふるさと納税(今年分) · 31日まで", "固定資産税(第3期) · 月末"],
+    ],
+    home: [
+      "お正月の出費、新年の予算づくり", "確定申告の書類そろえ、新年度の準備", "確定申告、卒業・入学の費用",
+      "新生活の費用、保険の見直し", "ゴールデンウィークの旅費、自動車税", "住民税の通知の確認、梅雨の備え",
+      "夏のボーナスの使い道、夏休みの費用", "お盆の帰省費、夏の電気代", "敬老の日、秋の衣替え",
+      "冬支度、健康診断", "年末調整の書類、七五三", "年末の出費、おせち、ふるさと納税",
+    ],
+    title: "💡 参考: 毎月の税金(日本)",
+    lines: ["給与の所得税は会社が源泉徴収して納めます。", "[事業] 源泉所得税 · 翌月10日"],
+    note: ["期限が土日祝なら次の平日になります。市区町村により納期が違うことがあるので、国税は", ["国税庁", "https://www.nta.go.jp"], "、地方税は", ["eLTAX", "https://www.eltax.lta.go.jp"], "とお住まいの自治体で確認してください。(2026年12月作成)"],
+    travel: {
+      title: "💡 旅行の税金(日本)",
+      lines: ["国際観光旅客税: 日本から出国のたびに1人3,000円(2026年7月から)。通常は航空券代などに含まれます。", "帰国時の免税範囲: 海外で買った品物は合計20万円まで(お酒・たばこは数量の上限あり)。"],
+      link: ["詳しくは税関のサイトで確認", "https://www.customs.go.jp"],
+    },
+  },
+  en: {
+    taxes: [
+      ["Estimated tax (4th payment) · 15th", "W-2 and 1099 forms issued · 31st", "[Business] Payroll tax return (Form 941) · 31st"],
+      ["Gather documents for your tax return · all month"],
+      ["[Business] Partnership and S corporation returns · 15th"],
+      ["Individual tax return (Form 1040) · 15th", "Estimated tax (1st payment) · 15th", "IRA and HSA contributions for last year · 15th", "[Business] Corporate return (calendar year) · 15th", "[Business] Payroll tax return (Form 941) · 30th"],
+      ["Check your property tax bill · varies by county"],
+      ["Estimated tax (2nd payment) · 15th"],
+      ["[Business] Payroll tax return (Form 941) · 31st"],
+      ["Check your paycheck withholding · anytime"],
+      ["Estimated tax (3rd payment) · 15th", "[Business] Extended partnership and S corp returns · 15th"],
+      ["Extended individual tax return · 15th", "[Business] Payroll tax return (Form 941) · 31st"],
+      ["Year-end tax planning · all month"],
+      ["401(k) contributions and charitable gifts · by 31st", "[Business] Corporate estimated tax · 15th"],
+    ],
+    home: [
+      "new-year budget, holiday bills", "tax documents, Valentine's Day", "tax return, spring break",
+      "tax payment, spring cleaning", "Mother's Day, Memorial Day trips", "Father's Day, summer plans",
+      "Independence Day, summer vacation", "back-to-school costs, summer power bill", "Labor Day, fall activities",
+      "Halloween, heating check", "Thanksgiving, holiday shopping", "holiday gifts, year-end review",
+    ],
+    title: "💡 For reference: taxes paid through the year (US)",
+    lines: ["Employers withhold federal income tax from your paycheck.", "[Business] Payroll tax deposits · monthly or semiweekly"],
+    note: ["Deadlines on weekends or holidays move to the next business day. State and local taxes differ, so check the ", ["IRS", "https://www.irs.gov"], " and ", ["your state tax agency", "https://www.irs.gov/businesses/small-businesses-self-employed/state-government-websites"], ". (Compiled December 2026)"],
+    travel: {
+      title: "💡 Travel taxes (US)",
+      lines: ["Taxes and fees on international flights are usually included in the ticket price.", "Returning US residents can usually bring back up to $800 of goods duty-free (conditions vary)."],
+      link: ["Check details with US Customs (CBP)", "https://www.cbp.gov/travel"],
+    },
+  },
 };
 
 function tr(ko, vars = {}) {

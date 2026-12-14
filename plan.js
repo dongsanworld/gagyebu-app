@@ -38,6 +38,20 @@ const HOME = [
   "자동차세 2기분, 종합부동산세(대상자), 연말 결산",
 ];
 
+const local = typeof LOCAL === "object" ? LOCAL[LANG] : undefined; // 한국어면 없음
+// 참고 상자를 그 나라 정보로 바꿈
+if (local) {
+  const ref = document.querySelector("section.tax-ref");
+  const title = document.createElement("strong");
+  title.textContent = local.title;
+  const list = document.createElement("ul");
+  list.append(...local.lines.map((text) => Object.assign(document.createElement("li"), { textContent: text })));
+  const note = document.createElement("p");
+  note.append(...local.note.map((part) => (typeof part === "string" ? part
+    : Object.assign(document.createElement("a"), { textContent: part[0], href: part[1], target: "_blank", rel: "noopener" }))));
+  ref.replaceChildren(title, list, note);
+}
+
 const boxes = [];
 for (let m = 0; m < 12; m++) {
   const section = document.createElement("section");
@@ -48,23 +62,24 @@ for (let m = 0; m < 12; m++) {
   const area = document.createElement("textarea");
   area.id = "plan-" + m;
   area.rows = 3;
-  area.placeholder = tr("이 달의 계획 ({home})", { home: tr(HOME[m]) });
+  area.placeholder = tr("이 달의 계획 ({home})", { home: local ? local.home[m] : HOME[m] });
   const tax = document.createElement("div");
   tax.className = "tax-ref";
   const title = document.createElement("strong");
   title.textContent = tr("💡 이 달에 내는 세금");
   const list = document.createElement("ul");
-  for (const text of TAXES[m]) {
+  for (const text of (local ? local.taxes : TAXES)[m]) {
     // 왼쪽에는 세금 이름, 오른쪽에는 날짜를 줄 맞춰 표시
     const li = document.createElement("li");
     for (const part of text.split(" · ")) {
       const span = document.createElement("span");
-      span.textContent = tr(part);
+      span.textContent = part;
       li.append(span);
     }
     list.append(li);
   }
   tax.append(title, list);
+  tax.hidden = !list.children.length; // 낼 세금이 없는 달
   section.append(label, tax, area);
   $("plan-months").append(section);
   boxes.push(area);

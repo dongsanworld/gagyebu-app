@@ -210,6 +210,20 @@ $("trip-start").addEventListener("change", () => {
 });
 $("trip-end").addEventListener("change", renderTotal);
 
+// 日本語·English: 여행과 관련된 그 나라의 세금 안내
+if (typeof LOCAL === "object" && LOCAL[LANG]) {
+  const info = LOCAL[LANG].travel;
+  const box = document.createElement("section");
+  box.className = "plan-card travel-tax";
+  const title = document.createElement("strong");
+  title.textContent = info.title;
+  const list = document.createElement("ul");
+  list.append(...info.lines.map((text) => Object.assign(document.createElement("li"), { textContent: text })));
+  const link = Object.assign(document.createElement("a"), { textContent: info.link[0], href: info.link[1], target: "_blank", rel: "noopener" });
+  box.append(title, list, link);
+  $("trip-form").before(box);
+}
+
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
 renderTotal();
 renderList();
