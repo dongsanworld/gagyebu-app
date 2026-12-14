@@ -182,6 +182,8 @@ function renderFixed() {
       render();
     });
 
+    edit.className = "edit";
+    del.className = "del";
     const actions = document.createElement("div");
     actions.className = "actions";
     actions.append(record, edit, del);
@@ -242,6 +244,8 @@ function onceRow(it) {
     save();
     render();
   });
+  edit.className = "edit";
+  del.className = "del";
   li.append(name, amt, edit, del);
   return li;
 }

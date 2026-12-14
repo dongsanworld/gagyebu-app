@@ -65,7 +65,9 @@ button[type=submit] { padding: 12px; font-size: 16px; border: 0; border-radius: 
 /* 날짜별 내역: 분류마다 한 줄, 누르면 펼쳐짐 */
 .cat-head { cursor: pointer; list-style: none; }
 .cat-head::-webkit-details-marker { display: none; }
-.cat-head::after { content: "▾"; color: #888; }
+.cat-head::after { content: "▾"; color: #888; margin-left: 8px; }
+div.cat-head { cursor: default; }
+div.cat-head::after { visibility: hidden; } /* 펼칠 것이 없는 줄도 버튼 위치를 맞춤 */
 details[open] > .cat-head::after { content: "▴"; }
 .list.entries { padding-left: 16px; }
 .entries .fixed-item .info { flex: 1 1 60%; }
@@ -196,7 +198,8 @@ div.tax-ref li span + span { flex-shrink: 0; color: #555; }
   .item .tag { display: inline; margin-left: 8px; }
   .item.cat-head { flex-wrap: nowrap; }
   .item.cat-head .info { flex-basis: auto; }
-  .item.cat-head .amt { margin: 0 10px; }
+  .item.cat-head .amt { margin: 0 8px; }
+  .item.cat-head button { padding: 6px 8px; }
   .entries .item:not(.fixed-item) .info:empty { flex-basis: auto; }
   .with-desc small { display: block; margin: 4px 0 0; }
   .day .pin { font-size: 9px; letter-spacing: -0.5px; text-overflow: clip; }

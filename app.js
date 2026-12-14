@@ -183,10 +183,24 @@ function renderCalendar() {
   }
 }
 
-// 분류 한 줄. 누르면 그 분류의 내역(rows)이 펼쳐짐
+// 분류 한 줄: 이름, 금액, 수정, 삭제. 누르면 그 분류의 내역(rows)이 펼쳐짐
 const openGroups = new Set(); // 지우거나 고쳐도 펼친 상태를 기억
 function foldGroup(key, title, totalText, rows) {
-  const head = document.createElement("summary");
+  const single = rows.length === 1;
+  const box = document.createElement("details");
+  // 한 건이면 그 내역의 수정·삭제 버튼을 윗줄로 옮김.
+  // 여러 건이면 어느 것을 고치거나 지울지 고를 수 있게 펼침 (한꺼번에 지우지 않음)
+  const buttons = single ? [...rows[0].querySelectorAll(".edit, .del")] : [tr("수정"), tr("삭제")].map((text) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = text;
+    b.addEventListener("click", () => (box.open = true));
+    return b;
+  });
+  for (const b of buttons) b.remove();
+  const more = !single || rows[0].textContent.trim() !== ""; // 펼쳐서 더 보여줄 것이 있는지
+
+  const head = document.createElement(more ? "summary" : "div");
   head.className = "item cat-head";
   const name = document.createElement("span");
   name.className = "info";
@@ -194,17 +208,20 @@ function foldGroup(key, title, totalText, rows) {
   const amt = document.createElement("span");
   amt.className = "amt expense";
   amt.textContent = totalText;
-  head.append(name, amt);
+  head.append(name, amt, ...buttons);
+  const li = document.createElement("li");
+  if (!more) {
+    li.append(head);
+    return li;
+  }
 
   const entries = document.createElement("ul");
   entries.className = "list entries";
   entries.append(...rows);
 
-  const box = document.createElement("details");
   box.open = openGroups.has(key);
   box.addEventListener("toggle", () => (box.open ? openGroups.add(key) : openGroups.delete(key)));
   box.append(head, entries);
-  const li = document.createElement("li");
   li.append(box);
   return li;
 }
@@ -233,11 +250,13 @@ function renderDay() {
 
       const edit = document.createElement("button");
       edit.type = "button";
+      edit.className = "edit";
       edit.textContent = tr("수정");
       edit.addEventListener("click", () => startEdit(it));
 
       const del = document.createElement("button");
       del.type = "button";
+      del.className = "del";
       del.textContent = tr("삭제");
       del.addEventListener("click", () => {
         items = items.filter((x) => x.id !== it.id);
