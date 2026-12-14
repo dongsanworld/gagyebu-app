@@ -192,7 +192,8 @@ function renderFixed() {
   // 경조사처럼 그때그때 기록한 것과, 목록에서 지운 항목의 남은 기록
   for (const it of thisMonth.filter((x) => !fixed.some((f) => f.id === x.fixedId)).sort((a, b) => a.date.localeCompare(b.date))) {
     const category = fixedCategoryOf({ category: it.category, name: it.memo });
-    rows.push({ category, amount: it.amount, li: onceRow(it) });
+    // 경조사는 '저장' 버튼 위에 이미 보이므로 여기서는 합계에만 넣음
+    rows.push({ category, amount: it.amount, li: it.fixedId === ONCE ? null : onceRow(it) });
   }
   renderByCategory($("fixed-list"), FIXED_CATEGORIES, rows, tr("{m} 분류별 합계", { m: monthName(viewMonth) }));
 }

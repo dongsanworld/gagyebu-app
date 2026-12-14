@@ -1,5 +1,5 @@
 // 서비스 워커: 인터넷이 되면 항상 최신 파일을 받고, 안 되면 저장해 둔 파일로 앱을 엽니다.
-const CACHE = "gagyebu-v72";
+const CACHE = "gagyebu-v73";
 const FILES = ["./", "index.html", "plan.html", "plan.js", "travel.html", "travel.js", "style.css", "app.js", "i18n.js", "sms.js", "holidays.js", "extra.js", "cats.js", "income.js", "chart.js", "manifest.json", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", (e) => {

@@ -14,9 +14,11 @@ function renderIncome() {
     const g = groups.get(it.memo.trim()) || { count: 0, amount: 0 };
     groups.set(it.memo.trim(), { count: g.count + 1, amount: g.amount + it.amount });
   }
-  $("income-group").hidden = !list.length;
+  // 한 번만 적은 수입은 아래 목록에 있으니, 2건 이상 합친 것만 보여줌
+  const repeated = [...groups].filter(([, g]) => g.count > 1);
+  $("income-group").hidden = !repeated.length;
   $("income-group-title").textContent = tr("{m} 내역별 합계", { m: monthName(viewMonth) });
-  $("income-group-list").replaceChildren(...[...groups].sort((a, b) => a[0].localeCompare(b[0], "ko")).map(([memo, g]) => {
+  $("income-group-list").replaceChildren(...repeated.sort((a, b) => a[0].localeCompare(b[0], "ko")).map(([memo, g]) => {
     const li = document.createElement("li");
     const name = document.createElement("span");
     name.textContent = g.count > 1 ? tr("{memo} ({n}건)", { memo, n: g.count }) : memo;

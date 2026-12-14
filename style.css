@@ -130,7 +130,8 @@ button[type=submit] { padding: 12px; font-size: 16px; border: 0; border-radius: 
 .print-only { display: none; }
 .net-line { display: block; }
 .income-group.spend { list-style: none; }
-.income-group.spend p strong { color: #2563eb; }
+.income-group.spend strong { color: #2563eb; }
+#income-group p { display: none; } /* 전체 합계는 위의 '이번 달 수입'에 있음 */
 #once-box h3 { margin: 4px 2px; font-size: 14px; }
 #once-box .list { margin: 0; }
 .key.net, .dot.net { background: #111827; }
