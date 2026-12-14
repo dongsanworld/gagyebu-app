@@ -106,7 +106,7 @@ const DICT = {
   "연 합계 ": ["Year total ", "年間合計 "],
   "총 수입": ["Total income", "総収入"],
   "총 지출": ["Total expenses", "総支出"],
-  "기준 환율 ({date}): 1달러 = {usd}원 · 100엔 = {jpy}원": ["Exchange rate ({date}): $1 = ₩{usd} · ¥100 = ₩{jpy}", "基準レート({date}): 1ドル = {usd}ウォン・100円 = {jpy}ウォン"],
+  "기준 환율 ({date}): 1달러 = {usd}원 · 100엔 = {jpy}원": ["Exchange rate ({date}): $1 = ₩{usd}", "基準レート({date}): 100円 = {jpy}ウォン"],
   "환율을 받는 중이에요. 인터넷 연결을 확인해 주세요.": ["Getting the exchange rate. Please check your internet connection.", "為替レートを取得中です。インターネット接続を確認してください。"],
 
   // 분류 편집
@@ -348,7 +348,7 @@ function fillAmount(input, it) {
   document.querySelector(".app").append(footer);
 })();
 
-// 맨 위에 그날의 기준 환율을 보여줌 (세 버전 모두)
+// 맨 위에 그날의 기준 환율을 보여줌 (한국어: 달러·엔, English: 달러, 日本語: 엔)
 function showRate() {
   const money = (n) => n.toLocaleString("ko-KR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   document.getElementById("fx-note").textContent = !fx ? tr("환율을 받는 중이에요. 인터넷 연결을 확인해 주세요.")
