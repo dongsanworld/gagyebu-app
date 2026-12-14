@@ -14,6 +14,10 @@
 </head>
 <body>
   <main class="app">
+    <!-- 화면 오른쪽 위 아이콘 (i18n.js가 언어 버튼 줄 끝으로 옮김) -->
+    <button type="button" id="install-btn" class="top-icon no-print" aria-label="폰에 앱 설치하기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v8m-3-3 3 3 3-3M10.5 18.5h3"/></svg></button>
+    <button type="button" id="share-btn" class="top-icon no-print" aria-label="다른 사람에게 주소 보내기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg></button>
+    <p id="install-help" class="note no-print" role="status" hidden></p>
     <div id="inapp-box" class="no-print" hidden>
       <p class="note">카카오톡 안에서는 앱을 설치할 수 없어요.</p>
       <button type="button" id="inapp-open" class="wide">🌐 인터넷(크롬·Safari)에서 열기</button>
@@ -45,9 +49,6 @@
 
     <a class="page-link no-print" href="plan.html">📝 연간계획 메모 쓰러 가기 ›</a>
     <a class="page-link no-print" href="travel.html">✈️ 여행계획 메모 쓰러 가기 ›</a>
-    <button type="button" id="install-btn" class="wide no-print">📲 폰에 앱 설치하기</button>
-    <button type="button" id="share-btn" class="wide no-print">🔗 다른 사람에게 주소 보내기</button>
-    <p id="install-help" class="note no-print" role="status" hidden></p>
 
     <!-- 이번 달 합계 -->
     <section class="summary month-summary">
@@ -146,9 +147,8 @@
       <ul id="list" class="list"></ul>
     </section>
 
-    <!-- 인쇄할 때만 보이는 이번 달 전체 내역 -->
+    <!-- 인쇄할 때만 보이는 이번 달 총 수입·총 지출 -->
     <section class="print-only">
-      <h2>이번 달 전체 내역</h2>
       <table id="print-table">
         <tbody></tbody>
       </table>

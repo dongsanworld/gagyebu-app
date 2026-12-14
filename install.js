@@ -22,6 +22,8 @@
     }
   }
 
+  help.addEventListener("click", () => (help.hidden = true)); // 안내 상자는 누르면 닫힘
+
   const installed = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
   // 이미 앱으로 열었으면 설치 버튼은 필요 없음
   if (installed()) $id("install-btn").hidden = true;
