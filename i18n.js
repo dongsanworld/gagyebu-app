@@ -117,7 +117,7 @@ const DICT = {
   "같은 이름이 두 번 있거나 '기타'가 들어 있어요. 이름을 바꿔 주세요.": ["A name is repeated or is \"Other\". Please change it.", "同じ名前があるか「その他」が含まれています。名前を変えてください。"],
 
   // 분류 이름
-  "교통": ["Transport", "交通"], "생활": ["Living", "生活"], "쇼핑": ["Shopping", "買い物"], "식비": ["Food", "食費"],
+  "교통": ["Transport", "交通"], "생활": ["Living", "日用品"], "쇼핑": ["Shopping", "買い物"], "식비": ["Food", "食費"],
   "여가": ["Leisure", "活動"], "외식": ["Dining out", "外食"], "육아": ["Childcare", "育児"], "의료": ["Medical", "医療"], "기타": ["Other", "その他"],
   "경조사": ["Events", "慶弔費"], "관리비": ["Housing", "管理費"], "교육": ["Education", "教育"], "렌탈": ["Rentals", "レンタル"],
   "보험": ["Insurance", "保険"], "세금": ["Taxes", "税金"], "연금": ["Savings plan", "年金"], "통신": ["Phone/internet", "電話料金"],
