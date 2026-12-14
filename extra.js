@@ -193,7 +193,7 @@ function renderFixed() {
     const category = fixedCategoryOf({ category: it.category, name: it.memo });
     rows.push({ category, amount: it.amount, li: onceRow(it) });
   }
-  renderByCategory($("fixed-list"), FIXED_CATEGORIES, rows);
+  renderByCategory($("fixed-list"), FIXED_CATEGORIES, rows, tr("{m} 분류별 내역", { m: monthName(viewMonth) }));
 }
 
 // 그때그때 기록한 고정지출 한 줄 (분류별 목록과 '저장' 버튼 위에서 같이 씀)

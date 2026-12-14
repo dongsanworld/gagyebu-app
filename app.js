@@ -196,11 +196,11 @@ function categoryLine(className, name, amount) {
   return li;
 }
 
-function renderByCategory(listEl, categories, rows) {
+function renderByCategory(listEl, categories, rows, title) {
   const total = (list) => won(list.reduce((s, r) => s + r.amount, 0));
   if (!rows.length) return listEl.replaceChildren();
   listEl.replaceChildren(
-    categoryLine("list-title", tr("{m} 분류별 내역", { m: monthName(viewMonth) }), ""),
+    categoryLine("list-title", title, ""),
     ...categories.flatMap((c) => {
       const mine = rows.filter((r) => r.category === c);
       return mine.length ? [categoryLine("cat-head", tr(c), total(mine)), ...mine.map((r) => r.li)] : [];
@@ -209,24 +209,17 @@ function renderByCategory(listEl, categories, rows) {
   );
 }
 
-// 보고 있는 달의 변동지출: 분류별로 보고, 고치거나 지움
+// 선택한 날짜에 적은 변동지출: 분류별로 묶어 보고, 고치거나 지움
 function renderDay() {
-  const month = `${viewYear}-${String(viewMonth + 1).padStart(2, "0")}`;
-  const rows = items.filter((x) => x.date.startsWith(month) && isVariableItem(x))
-    .sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id)
+  const rows = items.filter((x) => x.date === selected && isVariableItem(x))
+    .sort((a, b) => a.id - b.id)
     .map((it) => {
       const li = document.createElement("li");
-      li.className = "item";
+      li.className = "item one-line";
 
       const name = document.createElement("span");
       name.className = "info";
-      name.textContent = label(it.date);
-      if (it.memo) {
-        const memo = document.createElement("small");
-        memo.className = "tag";
-        memo.textContent = it.memo; // textContent: 입력값이 HTML로 해석되지 않아 안전
-        name.append(memo);
-      }
+      name.textContent = it.memo; // textContent: 입력값이 HTML로 해석되지 않아 안전
 
       const amt = document.createElement("span");
       amt.className = "amt " + it.type;
@@ -249,7 +242,7 @@ function renderDay() {
       li.append(name, amt, edit, del);
       return { category: CATEGORIES.includes(it.category) ? it.category : "기타", amount: it.amount, li };
     });
-  renderByCategory($("list"), CATEGORIES, rows);
+  renderByCategory($("list"), CATEGORIES, rows, tr("{d} 분류별 내역", { d: label(selected) }));
 }
 
 // 수정 시작: 입력 칸에 기존 내용을 채우기
