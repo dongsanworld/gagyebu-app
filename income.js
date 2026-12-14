@@ -32,7 +32,7 @@ function renderIncome() {
       const edit = makeButton(tr("수정"), () => startIncomeEdit(it));
       edit.className = "edit";
       const del = makeButton(tr("삭제"), () => {
-        if (!confirm(tr('수입 "{name}"을(를) 삭제할까요?', { name: it.memo }))) return;
+        if (!confirm(tr('수입 "{name}"을(를) 삭제할까요?', { name: it.memo || tr("수입") }))) return;
         items = items.filter((x) => x.id !== it.id);
         if (editingIncomeId === it.id) resetIncomeForm();
         save();
@@ -43,7 +43,7 @@ function renderIncome() {
       return li;
     });
     const total = single ? itemMoney(mine[0]) : won(sum(mine, "income"));
-    return foldGroup(`${month} 수입 ${memo}`, memo, "+" + total, rows, "income");
+    return foldGroup(`${month} 수입 ${memo}`, memo || tr("수입"), "+" + total, rows, "income"); // 내용을 안 적었으면 '수입'
   }));
 
   // 달력에서 다른 날짜를 고르면 날짜 칸도 따라감

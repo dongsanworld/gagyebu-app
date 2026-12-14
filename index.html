@@ -32,7 +32,7 @@
       <button type="button" id="title-edit" aria-label="제목 수정" title="제목 수정">✏️</button>
     </div>
     <form id="title-form" class="form" hidden>
-      <input type="text" id="title-input" maxlength="20" placeholder="제목" required>
+      <input type="text" id="title-input" maxlength="20" placeholder="제목">
       <label class="size-row">글씨 크기
         <input type="range" id="title-size" min="18" max="48">
       </label>
@@ -115,7 +115,7 @@
       <p class="total">한 달 합계 <strong id="income-total">0원</strong></p>
       <form id="income-form" class="form">
         <input type="date" id="income-date" max="2037-12-31" required aria-label="받은 날짜">
-        <input type="text" id="income-memo" maxlength="30" placeholder="내용 (예: 월급, 용돈)" required>
+        <input type="text" id="income-memo" maxlength="30" placeholder="내용 (예: 월급, 용돈)">
         <input type="number" id="income-amount" min="1" inputmode="numeric" placeholder="금액" required>
         <button type="submit" id="income-submit">수입 저장</button>
         <button type="button" id="income-cancel" class="sub" hidden>수정 취소</button>

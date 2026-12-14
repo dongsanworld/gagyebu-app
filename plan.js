@@ -115,10 +115,13 @@ $("plan-year").addEventListener("change", () => goTo(Number($("plan-year").value
 $("prev-year").addEventListener("click", () => goTo(year - 1));
 $("next-year").addEventListener("click", () => goTo(year + 1));
 // 백업을 불러온 뒤 '뒤로 가기'로 돌아와도 새 내용이 보이게
-window.addEventListener("pageshow", () => {
+function reload() {
   plans = JSON.parse(localStorage.getItem(PLAN_KEY) || "{}");
   show();
-});
+}
+window.addEventListener("pageshow", reload);
+// 다른 창에서 저장한 내용을 덮어쓰지 않게 바로 다시 읽음
+window.addEventListener("storage", (e) => (e.key === null || e.key === PLAN_KEY) && reload());
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
 show();

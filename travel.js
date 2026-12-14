@@ -233,6 +233,14 @@ window.addEventListener("pageshow", (e) => {
   renderList();
 });
 
+// 다른 창에서 저장한 여행을 덮어쓰지 않게 바로 다시 읽음 (적던 칸은 그대로 둠)
+window.addEventListener("storage", (e) => {
+  if (e.key !== null && e.key !== TRIP_KEY) return;
+  trips = JSON.parse(localStorage.getItem(TRIP_KEY) || "[]");
+  if (editingId !== null && !trips.some((t) => t.id === editingId)) resetForm();
+  renderList();
+});
+
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
 renderTotal();
 renderList();

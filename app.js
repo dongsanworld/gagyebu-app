@@ -443,6 +443,35 @@ $("title-form").addEventListener("submit", (e) => {
 showTitle(title.text, title.size);
 render();
 
+// ----- 다른 창에서 저장한 내용 다시 읽기 -----
+// 앱을 창 여러 개로 열어 두면, 오래된 창이 저장하면서 다른 창의 기록을 덮어쓸 수 있음.
+// 그래서 다른 창이 저장할 때마다(그리고 '뒤로 가기'로 돌아올 때) 저장된 내용을 다시 읽음
+function reloadSaved() {
+  items = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+  fixed = JSON.parse(localStorage.getItem(FIXED_KEY) || "[]");
+  ONCE_CATEGORY = localStorage.getItem(ONCE_KEY) || "경조사";
+  const names = () => JSON.stringify([CATEGORIES, FIXED_CATEGORIES]);
+  const before = names();
+  loadCategories(CATEGORIES, "variable");
+  loadCategories(FIXED_CATEGORIES, "fixed");
+  if (names() !== before) refreshSelects();
+  const savedTitle = JSON.parse(localStorage.getItem(TITLE_KEY) || "null");
+  if (savedTitle) {
+    title = savedTitle;
+    showTitle(title.text, title.size);
+  }
+  // 고치던 내역이 다른 창에서 지워졌으면 수정을 그만둠
+  const has = (id) => items.some((x) => x.id === id);
+  if (editingId !== null && !has(editingId)) stopEdit();
+  if (editingIncomeId !== null && !has(editingIncomeId)) resetIncomeForm();
+  if ((editingOnceId !== null && !has(editingOnceId)) || (editingFixedId !== null && !fixed.some((f) => f.id === editingFixedId))) resetFixedForm();
+  render();
+}
+window.addEventListener("storage", (e) => {
+  if (e.key === null || (e.key.startsWith("gagyebu-") && !["gagyebu-fx", "gagyebu-lang"].includes(e.key))) reloadSaved();
+});
+window.addEventListener("pageshow", (e) => e.persisted && reloadSaved());
+
 // ----- 저장 확인 -----
 // 저장 버튼을 눌러 실제로 저장됐을 때만 화면 아래에 잠깐 알려 줌
 let toastTimer;
