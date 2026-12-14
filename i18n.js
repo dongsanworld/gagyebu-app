@@ -148,6 +148,10 @@ const DICT = {
   "주소를 복사했어요. 카카오톡이나 문자에 붙여넣어 보내세요. {url}": ["Link copied. Paste it into a message and send it. {url}", "リンクをコピーしました。メッセージに貼り付けて送ってください。{url}"],
   "이 주소를 보내 주세요: {url}": ["Send this link: {url}", "このリンクを送ってください: {url}"],
 
+  "카카오톡 안에서는 앱을 설치할 수 없어요.": ["You can't install the app inside KakaoTalk.", "カカオトークの中ではアプリをインストールできません。"],
+  "🌐 인터넷(크롬·Safari)에서 열기": ["🌐 Open in your browser (Chrome/Safari)", "🌐 ブラウザ(Chrome・Safari)で開く"],
+  "삼성 인터넷: 아래 ≡ 메뉴에서 '현재 페이지 추가' → '홈 화면'을 눌러 주세요.": ["Samsung Internet: open the ≡ menu, tap \"Add page to\", then \"Home screen\".", "Samsung Internet: ≡メニューの「現在のページを追加」から「ホーム画面」を選んでください。"],
+
   // 카드 문자에서 가게 이름을 못 찾았을 때 붙는 이름
   "카드 결제": ["Card payment", "カード決済"],
 
