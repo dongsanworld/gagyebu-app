@@ -185,7 +185,7 @@ function renderCalendar() {
 
 // 분류 한 줄: 이름, 금액, 수정, 삭제. 누르면 그 분류의 내역(rows)이 펼쳐짐
 const openGroups = new Set(); // 지우거나 고쳐도 펼친 상태를 기억
-function foldGroup(key, title, totalText, rows) {
+function foldGroup(key, title, totalText, rows, kind = "expense") {
   const single = rows.length === 1;
   const box = document.createElement("details");
   // 한 건이면 그 내역의 수정·삭제 버튼을 윗줄로 옮김.
@@ -206,7 +206,7 @@ function foldGroup(key, title, totalText, rows) {
   name.className = "info";
   name.textContent = title;
   const amt = document.createElement("span");
-  amt.className = "amt expense";
+  amt.className = "amt " + kind;
   amt.textContent = totalText;
   head.append(name, amt, ...buttons);
   const li = document.createElement("li");

@@ -8,49 +8,42 @@ function renderIncome() {
     .sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
   $("income-total").textContent = won(sum(list, "income"));
 
-  // 내역별 합계: 같은 이름으로 적은 수입은 하나로 합침
-  const groups = new Map();
-  for (const it of list) {
-    const g = groups.get(it.memo.trim()) || { count: 0, amount: 0 };
-    groups.set(it.memo.trim(), { count: g.count + 1, amount: g.amount + it.amount });
-  }
-  // 한 번만 적은 수입은 아래 목록에 있으니, 2건 이상 합친 것만 보여줌
-  const repeated = [...groups].filter(([, g]) => g.count > 1);
-  $("income-group").hidden = !repeated.length;
-  $("income-group-title").textContent = tr("{m} 내역별 합계", { m: monthName(viewMonth) });
-  $("income-group-list").replaceChildren(...repeated.sort((a, b) => a[0].localeCompare(b[0], "ko")).map(([memo, g]) => {
-    const li = document.createElement("li");
-    const name = document.createElement("span");
-    name.textContent = g.count > 1 ? tr("{memo} ({n}건)", { memo, n: g.count }) : memo;
-    const amt = document.createElement("span");
-    amt.textContent = won(g.amount);
-    li.append(name, amt);
-    return li;
-  }));
-  $("income-group-sum").textContent = won(sum(list, "income"));
-
-  $("income-list").replaceChildren(...list.map((it) => {
-    const li = document.createElement("li");
-    li.className = "item";
-    const name = document.createElement("span");
-    name.className = "info";
-    name.textContent = it.memo;
-    const day = document.createElement("small");
-    day.className = "tag";
-    day.textContent = label(it.date);
-    name.append(day);
-    const amt = document.createElement("span");
-    amt.className = "amt income";
-    amt.textContent = "+" + itemMoney(it);
-    const del = makeButton(tr("삭제"), () => {
-      if (!confirm(tr('수입 "{name}"을(를) 삭제할까요?', { name: it.memo }))) return;
-      items = items.filter((x) => x.id !== it.id);
-      if (editingIncomeId === it.id) resetIncomeForm();
-      save();
-      render();
+  // 다른 칸과 같은 모양: 같은 내역(이름)은 한 줄로 합치고, 누르면 펼쳐짐
+  const names = [...new Set(list.map((x) => x.memo.trim()))].sort((a, b) => a.localeCompare(b, "ko"));
+  $("income-list").replaceChildren(...names.map((memo) => {
+    const mine = list.filter((x) => x.memo.trim() === memo);
+    const single = mine.length === 1;
+    const rows = mine.map((it) => {
+      const li = document.createElement("li");
+      li.className = "item";
+      const info = document.createElement("span");
+      info.className = "info";
+      const day = document.createElement("small");
+      day.className = "tag";
+      day.textContent = label(it.date);
+      info.append(day);
+      li.append(info);
+      if (!single) { // 한 건이면 금액은 윗줄에 이미 있음
+        const amt = document.createElement("span");
+        amt.className = "amt income";
+        amt.textContent = "+" + itemMoney(it);
+        li.append(amt);
+      }
+      const edit = makeButton(tr("수정"), () => startIncomeEdit(it));
+      edit.className = "edit";
+      const del = makeButton(tr("삭제"), () => {
+        if (!confirm(tr('수입 "{name}"을(를) 삭제할까요?', { name: it.memo }))) return;
+        items = items.filter((x) => x.id !== it.id);
+        if (editingIncomeId === it.id) resetIncomeForm();
+        save();
+        render();
+      });
+      del.className = "del";
+      li.append(edit, del);
+      return li;
     });
-    li.append(name, amt, makeButton(tr("수정"), () => startIncomeEdit(it)), del);
-    return li;
+    const total = single ? itemMoney(mine[0]) : won(sum(mine, "income"));
+    return foldGroup(`${month} 수입 ${memo}`, memo, "+" + total, rows, "income");
   }));
 
   // 달력에서 다른 날짜를 고르면 날짜 칸도 따라감
