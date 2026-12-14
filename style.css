@@ -129,12 +129,8 @@ button[type=submit] { padding: 12px; font-size: 16px; border: 0; border-radius: 
 .empty { text-align: center; color: #888; }
 .print-only { display: none; }
 .net-line { display: block; }
-.list .list-title, .list .cat-head, .list .cat-total { display: flex; justify-content: space-between; align-items: center; gap: 8px; list-style: none; font-weight: bold; }
-.list .list-title { margin: 10px 2px 0; font-size: 15px; }
-.list .cat-head { margin-top: 10px; padding: 10px 14px; background: #e3ebfd; border-radius: 10px; }
-.list .cat-head strong { color: #2563eb; white-space: nowrap; }
-.list .cat-total { margin-top: 10px; padding: 11px 14px; background: #111827; color: #fff; border-radius: 10px; }
-.list .cat-total strong { white-space: nowrap; }
+.income-group.spend { list-style: none; }
+.income-group.spend p strong { color: #2563eb; }
 #once-box h3 { margin: 4px 2px; font-size: 14px; }
 #once-box .list { margin: 0; }
 .key.net, .dot.net { background: #111827; }
@@ -191,9 +187,6 @@ div.tax-ref li span + span { flex-shrink: 0; color: #555; }
   .item:not(.fixed-item) { flex-wrap: wrap; row-gap: 6px; }
   .item:not(.fixed-item) .info { flex-basis: 100%; }
   .item:not(.fixed-item) .amt { margin: 0 auto 0 0; }
-  .item.one-line:not(.fixed-item) { flex-wrap: nowrap; }
-  .item.one-line:not(.fixed-item) .info { flex: 1; }
-  .item.one-line:not(.fixed-item) .amt { margin: 0 10px 0 0; }
   .item .tag { display: inline; margin-left: 8px; }
   .with-desc small { display: block; margin: 4px 0 0; }
   .day .pin { font-size: 9px; letter-spacing: -0.5px; text-overflow: clip; }

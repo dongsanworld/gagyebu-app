@@ -133,9 +133,10 @@ function renderFixed() {
 
     const info = document.createElement("span");
     info.className = "info";
-    info.textContent = f.name || label(date);
+    info.textContent = fixedTitle(f);
     const small = document.createElement("small");
-    small.textContent = (f.name ? `${label(date)} · ` : "") + tr("매월") + (mine.length || active ? "" : ` · ${tr("시작 전")}`);
+    small.textContent = `${label(date)} · ${tr("매월")}` + (f.name ? ` · ${tr(fixedCategoryOf(f))}` : "")
+      + (mine.length || active ? "" : ` · ${tr("시작 전")}`);
     info.append(small);
 
     const amt = document.createElement("span");
@@ -193,7 +194,7 @@ function renderFixed() {
     const category = fixedCategoryOf({ category: it.category, name: it.memo });
     rows.push({ category, amount: it.amount, li: onceRow(it) });
   }
-  renderByCategory($("fixed-list"), FIXED_CATEGORIES, rows, tr("{m} 분류별 내역", { m: monthName(viewMonth) }));
+  renderByCategory($("fixed-list"), FIXED_CATEGORIES, rows, tr("{m} 분류별 합계", { m: monthName(viewMonth) }));
 }
 
 // 그때그때 기록한 고정지출 한 줄 (분류별 목록과 '저장' 버튼 위에서 같이 씀)
@@ -203,13 +204,11 @@ function onceRow(it) {
   li.className = "item";
   const name = document.createElement("span");
   name.className = "info";
-  name.textContent = label(it.date);
-  if (it.memo) {
-    const memo = document.createElement("small");
-    memo.className = "tag";
-    memo.textContent = it.memo;
-    name.append(memo);
-  }
+  name.textContent = it.memo || tr(category);
+  const tag = document.createElement("small");
+  tag.className = "tag";
+  tag.textContent = label(it.date) + (it.memo ? ` · ${tr(category)}` : "");
+  name.append(tag);
   const amt = document.createElement("span");
   amt.className = "amt expense";
   amt.textContent = itemMoney(it);
@@ -241,8 +240,7 @@ function renderOnce(month) {
     .sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
   $("once-box").hidden = !list.length;
   $("once-title").textContent = tr("{m} 경조사 내역", { m: monthName(viewMonth) });
-  $("once-list").replaceChildren(...list.map(onceRow),
-    ...(list.length ? [categoryLine("cat-total", tr("합계"), won(sum(list, "expense")))] : []));
+  $("once-list").replaceChildren(...list.map(onceRow));
 }
 
 function resetFixedForm() {

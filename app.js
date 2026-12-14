@@ -183,43 +183,46 @@ function renderCalendar() {
   }
 }
 
-// 목록을 분류별로 묶기: 분류 이름과 합계 → 그 분류의 내역 → 맨 끝에 전체 합계
+// 내역은 한 줄씩 분류 순서로 보여주고, 맨 아래에 분류별 합계 상자를 붙임
 // rows = [{ category, amount(합계에 넣을 금액), li }]
-function categoryLine(className, name, amount) {
-  const li = document.createElement("li");
-  li.className = className;
-  const a = document.createElement("span");
-  a.textContent = name;
-  const b = document.createElement("strong");
-  b.textContent = amount;
-  li.append(a, b);
-  return li;
-}
-
 function renderByCategory(listEl, categories, rows, title) {
-  const total = (list) => won(list.reduce((s, r) => s + r.amount, 0));
   if (!rows.length) return listEl.replaceChildren();
-  listEl.replaceChildren(
-    categoryLine("list-title", title, ""),
-    ...categories.flatMap((c) => {
-      const mine = rows.filter((r) => r.category === c);
-      return mine.length ? [categoryLine("cat-head", tr(c), total(mine)), ...mine.map((r) => r.li)] : [];
-    }),
-    categoryLine("cat-total", tr("합계"), total(rows)),
-  );
+  const total = (list) => won(list.reduce((s, r) => s + r.amount, 0));
+  const make = (tag, ...children) => {
+    const el = document.createElement(tag);
+    el.append(...children);
+    return el;
+  };
+  const line = (tag, name, amount) => make(tag, make("span", name), make("span", amount));
+
+  const sorted = [...rows].sort((a, b) => categories.indexOf(a.category) - categories.indexOf(b.category));
+  const groups = categories.flatMap((c) => {
+    const mine = rows.filter((r) => r.category === c);
+    return mine.length ? [line("li", tr(c), total(mine))] : [];
+  });
+  const box = make("li", make("h3", title), make("ul", ...groups),
+    make("p", make("span", tr("합계")), make("strong", total(rows))));
+  box.className = "income-group spend";
+  listEl.replaceChildren(...sorted.map((r) => r.li), box);
 }
 
-// 선택한 날짜에 적은 변동지출: 분류별로 묶어 보고, 고치거나 지움
+// 선택한 날짜에 적은 변동지출: 고치거나 지움
 function renderDay() {
   const rows = items.filter((x) => x.date === selected && isVariableItem(x))
     .sort((a, b) => a.id - b.id)
     .map((it) => {
       const li = document.createElement("li");
-      li.className = "item one-line";
+      li.className = "item";
 
       const name = document.createElement("span");
       name.className = "info";
-      name.textContent = it.memo; // textContent: 입력값이 HTML로 해석되지 않아 안전
+      name.textContent = it.memo || tr(it.category || "기타"); // textContent: 입력값이 HTML로 해석되지 않아 안전
+      if (it.memo) {
+        const tag = document.createElement("small");
+        tag.className = "tag";
+        tag.textContent = tr(it.category || "기타");
+        name.append(tag);
+      }
 
       const amt = document.createElement("span");
       amt.className = "amt " + it.type;
@@ -242,7 +245,7 @@ function renderDay() {
       li.append(name, amt, edit, del);
       return { category: CATEGORIES.includes(it.category) ? it.category : "기타", amount: it.amount, li };
     });
-  renderByCategory($("list"), CATEGORIES, rows, tr("{d} 분류별 내역", { d: label(selected) }));
+  renderByCategory($("list"), CATEGORIES, rows, tr("{d} 분류별 합계", { d: label(selected) }));
 }
 
 // 수정 시작: 입력 칸에 기존 내용을 채우기
