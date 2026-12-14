@@ -110,6 +110,7 @@ function goTo(y) {
 }
 
 for (const box of [$("plan-goal"), ...boxes]) box.addEventListener("input", save);
+$("plan-save").addEventListener("click", save); // 적는 대로 저장되지만, 눌러서 확인할 수도 있게
 $("plan-year").addEventListener("change", () => goTo(Number($("plan-year").value)));
 $("prev-year").addEventListener("click", () => goTo(year - 1));
 $("next-year").addEventListener("click", () => goTo(year + 1));

@@ -1,8 +1,8 @@
 // 세 가지 버전: 원화(한국어) · 엔화(日本語) · 달러(English)
 // 저장은 항상 원화이고, 화면의 글자와 금액만 고른 버전으로 바꿔 보여줍니다.
 // 화면에 쓰는 한국어 문장이 그대로 번역표의 열쇠입니다. 직접 적은 내용은 번역하지 않습니다.
-// 업데이트 번호. 고칠 때마다 sw.js의 CACHE 번호와 함께 올림
-const APP_VERSION = 109;
+// 업데이트 번호(화면에는 안 보임, 새 버전 확인용). 고칠 때마다 sw.js의 CACHE 번호와 함께 올림
+const APP_VERSION = 111;
 const LANG_KEY = "gagyebu-lang";
 const FX_KEY = "gagyebu-fx";
 // 맨 아래 '만든이·문의' 연결 주소 (비어 있으면 글자만 보임)
@@ -27,7 +27,7 @@ const DICT = {
   "제목 수정": ["Edit title", "タイトル編集"],
   "제목": ["Title", "タイトル"],
   "글씨 크기": ["Text size", "文字の大きさ"],
-  "저장": ["Done", "決定"],
+  "저장": ["Record", "記録"],
   "이전 달": ["Previous month", "前の月"],
   "다음 달": ["Next month", "次の月"],
   "연도": ["Year", "年"],
@@ -154,9 +154,8 @@ const DICT = {
   "블루투스 프린터는 폰이나 컴퓨터에 먼저 연결한 뒤 인쇄 창에서 고르세요. 안 보이면 'PDF로 저장'해서 프린터 앱으로 여세요. (아이폰 인쇄 창에는 AirPrint 프린터만 나와요.)": ["For a Bluetooth printer, connect it to your phone or computer first, then pick it in the print window. If it is not listed, choose \"Save as PDF\" and open the file in your printer's app. (The iPhone print window lists AirPrint printers only.)", "Bluetoothプリンターは、先にスマホやパソコンに接続してから印刷画面で選んでください。表示されない場合は「PDFで保存」してプリンターのアプリで開いてください。(iPhoneの印刷画面にはAirPrint対応プリンターだけが表示されます。)"],
 
   // 업데이트
-  "업데이트 번호 {n}": ["Update number {n}", "アップデート番号 {n}"],
   "업데이트 확인": ["Check for update", "アップデートを確認"],
-  "⬆️ 새 버전 {n}으로 업데이트": ["⬆️ Update to version {n}", "⬆️ 新しい版 {n} に更新"],
+  "⬆️ 새 버전으로 업데이트": ["⬆️ Update to the new version", "⬆️ 新しい版に更新"],
   "적어 둔 기록은 그대로 남아요.": ["Your records stay as they are.", "記録した内容はそのまま残ります。"],
   "확인하는 중이에요…": ["Checking…", "確認しています…"],
   "지금 가장 새 버전이에요.": ["You have the latest version.", "最新の版です。"],
@@ -454,8 +453,6 @@ async function updateApp() {
 function updateBox() {
   const box = document.createElement("div");
   box.className = "update";
-  const line = document.createElement("p");
-  line.textContent = tr("업데이트 번호 {n}", { n: APP_VERSION });
   const button = document.createElement("button");
   button.type = "button";
   button.textContent = tr("업데이트 확인");
@@ -464,7 +461,7 @@ function updateBox() {
   let newer = 0;
   const found = (n) => {
     newer = n;
-    button.textContent = tr("⬆️ 새 버전 {n}으로 업데이트", { n });
+    button.textContent = tr("⬆️ 새 버전으로 업데이트");
     button.classList.add("new");
     msg.textContent = tr("적어 둔 기록은 그대로 남아요.");
   };
@@ -483,7 +480,7 @@ function updateBox() {
   const quiet = () => latestVersion().then((n) => n > APP_VERSION && found(n)).catch(() => {});
   document.addEventListener("visibilitychange", () => !document.hidden && quiet());
   quiet();
-  box.append(line, button, msg);
+  box.append(button, msg);
   return box;
 }
 

@@ -98,10 +98,13 @@ function balanceUntil(month) {
 
 // 이 기기에 저장. 저장이 안 되면 알려 줌 (시크릿 모드, 저장 공간 부족 등)
 let keepAsked = false;
+let justSaved = false; // 저장 버튼을 누른 뒤 "저장했어요"를 띄울지
 function keep(key, value) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
+    justSaved = true;
   } catch {
+    justSaved = false;
     alert(tr("저장하지 못했어요. 폰의 저장 공간을 확인해 주세요."));
     return;
   }
@@ -433,12 +436,26 @@ $("title-form").addEventListener("submit", (e) => {
   e.preventDefault();
   const text = $("title-input").value.trim();
   title = { text: !text || text === tr("동산월드 가계부") ? "동산월드 가계부" : text, size: Number($("title-size").value) };
-  localStorage.setItem(TITLE_KEY, JSON.stringify(title));
+  keep(TITLE_KEY, title);
   closeTitleForm();
 });
 
 showTitle(title.text, title.size);
 render();
+
+// ----- 저장 확인 -----
+// 저장 버튼을 눌러 실제로 저장됐을 때만 화면 아래에 잠깐 알려 줌
+let toastTimer;
+function showSaved() {
+  const toast = $("toast");
+  toast.textContent = "✓ " + tr("저장했어요.");
+  toast.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => (toast.hidden = true), 2000);
+}
+// 누르기 직전에 표시를 지우고, 각 칸의 저장이 끝난 뒤(document까지 올라온 뒤) 확인
+document.addEventListener("submit", () => (justSaved = false), true);
+document.addEventListener("submit", () => justSaved && showSaved());
 
 // ----- 카드 문자로 입력하기 -----
 function smsMessage(text) {

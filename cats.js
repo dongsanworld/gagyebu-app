@@ -53,7 +53,7 @@ function refreshSelects() {
 }
 
 function saveCategories() {
-  localStorage.setItem(CATEGORY_KEY, JSON.stringify({ variable: CATEGORIES, fixed: FIXED_CATEGORIES }));
+  keep(CATEGORY_KEY, { variable: CATEGORIES, fixed: FIXED_CATEGORIES });
 }
 
 $("cat-form").addEventListener("submit", (e) => {
