@@ -34,7 +34,7 @@ function defaultFixedCategory() {
 const fixedTitle = (f) => f.name || tr(fixedCategoryOf(f));
 
 function saveFixed() {
-  localStorage.setItem(FIXED_KEY, JSON.stringify(fixed));
+  keep(FIXED_KEY, fixed);
 }
 
 // 매달 반복으로 저장된 경조사는 '한 번 기록'으로 바꿈. 처음 적은 날의 금액과 이미 기록한 금액은 남고, 다음 달 반복만 없어짐

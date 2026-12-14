@@ -73,7 +73,7 @@ const DICT = {
   "파일로 저장하기": ["Export to a file", "ファイルに書き出す"],
   "저장한 파일 불러오기": ["Load a backup file", "バックアップファイルを読み込む"],
   "🖨️ 이번 달 인쇄하기": ["🖨️ Print this month", "🖨️ 今月を印刷"],
-  "입력한 내용은 자동으로 저장돼요. 폰을 바꾸거나 잃어버릴 때를 대비해 가끔 파일로 저장해 두세요.": ["Entries are recorded automatically. Export a backup file now and then in case you change or lose your phone.", "入力内容は自動で記録されます。機種変更や紛失に備えて、ときどきファイルに書き出してください。"],
+  "입력한 내용은 각자의 폰(기기)에 자동으로 저장돼요. 인터넷 사용 기록(사이트 데이터)을 지우면 함께 사라지니 가끔 파일로 저장해 두세요. 아이폰은 '홈 화면에 추가'해서 써야 기록이 오래 남아요.": ["Entries are recorded automatically on your own phone or computer. Clearing browsing data (site data) erases them, so export a backup file now and then. On iPhone, use \"Add to Home Screen\" so your records are kept.", "入力内容は、それぞれのスマホ(端末)に自動で記録されます。閲覧データ(サイトデータ)を消すと一緒に消えるので、ときどきファイルに書き出してください。iPhoneは「ホーム画面に追加」して使うと記録が長く残ります。"],
 
   // 화면에서 만들어지는 문장
   "오늘은 {y} {d}": ["Today is {d}, {y}", "今日は{y}{d}"],

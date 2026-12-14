@@ -96,8 +96,24 @@ function balanceUntil(month) {
   return total;
 }
 
+// 이 기기에 저장. 저장이 안 되면 알려 줌 (시크릿 모드, 저장 공간 부족 등)
+let keepAsked = false;
+function keep(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    alert(tr("저장하지 못했어요. 폰의 저장 공간을 확인해 주세요."));
+    return;
+  }
+  // 공간이 모자랄 때 브라우저가 기록을 마음대로 지우지 않게 한 번 요청
+  if (!keepAsked) {
+    keepAsked = true;
+    navigator.storage?.persist?.().catch(() => {});
+  }
+}
+
 function save() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+  keep(STORAGE_KEY, items);
 }
 
 function renderSummary() {
