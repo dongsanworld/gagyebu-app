@@ -1,5 +1,6 @@
 // 서비스 워커: 인터넷이 되면 항상 최신 파일을 받고, 안 되면 저장해 둔 파일로 앱을 엽니다.
-const CACHE = "gagyebu-v107";
+const CACHE = "gagyebu-v109";
+const FONTS = "gagyebu-fonts"; // 글씨체는 바뀌지 않으므로 따로 두고 다시 받지 않음
 const FILES = ["./", "index.html", "plan.html", "plan.js", "travel.html", "travel.js", "style.css", "app.js", "i18n.js", "sms.js", "holidays.js", "extra.js", "cats.js", "income.js", "chart.js", "install.js", "manifest.json", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", (e) => {
@@ -10,7 +11,7 @@ self.addEventListener("install", (e) => {
 
 self.addEventListener("activate", (e) => {
   e.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== FONTS).map((k) => caches.delete(k))))
   );
   self.clients.claim();
 });
@@ -27,6 +28,19 @@ self.addEventListener("fetch", (e) => {
     return;
   }
   if (e.request.method !== "GET") return;
+  if (new URL(e.request.url).searchParams.has("check")) return; // 업데이트 확인은 항상 인터넷에서
+  if (e.request.url.startsWith("https://cdn.jsdelivr.net/")) {
+    e.respondWith(
+      caches.open(FONTS).then(async (c) => {
+        const saved = await c.match(e.request);
+        if (saved) return saved;
+        const res = await fetch(e.request);
+        if (res.ok) e.waitUntil(c.put(e.request, res.clone()));
+        return res;
+      })
+    );
+    return;
+  }
   e.respondWith(
     fetch(e.request, { cache: "no-cache" })
       .then((res) => {

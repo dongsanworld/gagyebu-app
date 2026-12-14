@@ -1,10 +1,13 @@
 * { box-sizing: border-box; }
 body {
   margin: 0;
-  font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  font-family: "Pretendard Variable", "Pretendard JP Variable", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
   background: #f4f6fb;
   color: #222;
 }
+/* 일본어 화면은 일본어 글자 모양을 먼저 */
+html[lang="ja"] body { font-family: "Pretendard JP Variable", "Pretendard Variable", "Yu Gothic", "Hiragino Sans", sans-serif; }
+button, input, select, textarea, summary { font-family: inherit; }
 .app { max-width: 480px; margin: 0 auto; padding: 16px; }
 h1 { margin: 0; text-align: center; font-size: 32px; overflow-wrap: anywhere; min-width: 0; }
 .title-row { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 8px 0 4px; }
@@ -142,6 +145,10 @@ details[open] > .cat-head::after { content: "▴"; }
 .lang + .note { margin: 0 2px 8px; }
 .maker { margin-top: 24px; padding-top: 12px; border-top: 1px solid #d8dce6; text-align: center; font-size: 13px; color: #666; }
 .maker p { margin: 6px 0; }
+.update p { margin: 6px 0; }
+.update p:empty { display: none; }
+.update button { padding: 8px 16px; font-size: 14px; border: 0; border-radius: 999px; background: #e8ebf2; color: #222; cursor: pointer; }
+.update button.new { background: #2563eb; color: #fff; font-weight: bold; }
 .maker a { color: #2563eb; font-weight: bold; }
 .field { display: flex; flex-direction: column; gap: 4px; font-weight: bold; font-size: 14px; min-width: 0; }
 .field input, .field textarea { width: 100%; min-width: 0; font-weight: normal; }

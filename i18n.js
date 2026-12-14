@@ -1,6 +1,8 @@
 // 세 가지 버전: 원화(한국어) · 엔화(日本語) · 달러(English)
 // 저장은 항상 원화이고, 화면의 글자와 금액만 고른 버전으로 바꿔 보여줍니다.
 // 화면에 쓰는 한국어 문장이 그대로 번역표의 열쇠입니다. 직접 적은 내용은 번역하지 않습니다.
+// 업데이트 번호. 고칠 때마다 sw.js의 CACHE 번호와 함께 올림
+const APP_VERSION = 109;
 const LANG_KEY = "gagyebu-lang";
 const FX_KEY = "gagyebu-fx";
 // 맨 아래 '만든이·문의' 연결 주소 (비어 있으면 글자만 보임)
@@ -150,6 +152,15 @@ const DICT = {
   "이 분류는 매달 반복되지 않고, 고른 날짜에 한 번만 기록돼요.": ["This category doesn't repeat monthly. It is recorded once on the chosen date.", "この分類は毎月繰り返さず、選んだ日に一度だけ記録します。"],
 
   "블루투스 프린터는 폰이나 컴퓨터에 먼저 연결한 뒤 인쇄 창에서 고르세요. 안 보이면 'PDF로 저장'해서 프린터 앱으로 여세요. (아이폰 인쇄 창에는 AirPrint 프린터만 나와요.)": ["For a Bluetooth printer, connect it to your phone or computer first, then pick it in the print window. If it is not listed, choose \"Save as PDF\" and open the file in your printer's app. (The iPhone print window lists AirPrint printers only.)", "Bluetoothプリンターは、先にスマホやパソコンに接続してから印刷画面で選んでください。表示されない場合は「PDFで保存」してプリンターのアプリで開いてください。(iPhoneの印刷画面にはAirPrint対応プリンターだけが表示されます。)"],
+
+  // 업데이트
+  "업데이트 번호 {n}": ["Update number {n}", "アップデート番号 {n}"],
+  "업데이트 확인": ["Check for update", "アップデートを確認"],
+  "⬆️ 새 버전 {n}으로 업데이트": ["⬆️ Update to version {n}", "⬆️ 新しい版 {n} に更新"],
+  "적어 둔 기록은 그대로 남아요.": ["Your records stay as they are.", "記録した内容はそのまま残ります。"],
+  "확인하는 중이에요…": ["Checking…", "確認しています…"],
+  "지금 가장 새 버전이에요.": ["You have the latest version.", "最新の版です。"],
+  "확인하지 못했어요. 인터넷 연결을 확인해 주세요.": ["Could not check. Please check your internet connection.", "確認できませんでした。インターネット接続を確認してください。"],
 
   // 카드 문자에서 가게 이름을 못 찾았을 때 붙는 이름
   "카드 결제": ["Card payment", "カード決済"],
@@ -417,8 +428,64 @@ function fillAmount(input, it) {
     line.append(`${tr(title)} · `, link);
     footer.append(line);
   }
+  footer.append(updateBox());
   document.querySelector(".app").append(footer);
 })();
+
+// ----- 업데이트 -----
+// 인터넷에 올라간 sw.js의 번호를 읽음 (check= 가 붙은 요청은 저장해 둔 파일을 쓰지 않음)
+async function latestVersion() {
+  const res = await fetch(`sw.js?check=${Date.now()}`, { cache: "no-store" });
+  const found = res.ok && (await res.text()).match(/gagyebu-v(\d+)/);
+  if (!found) throw new Error("번호를 못 읽음");
+  return Number(found[1]);
+}
+
+// 새 버전 받기: 저장해 둔 앱 파일만 지우고 다시 엶. 적어 둔 기록(localStorage)은 건드리지 않음
+async function updateApp() {
+  const keys = window.caches ? await caches.keys() : [];
+  await Promise.all(keys.filter((k) => /^gagyebu-v\d+$/.test(k)).map((k) => caches.delete(k)));
+  const reg = await navigator.serviceWorker?.getRegistration();
+  await reg?.update().catch(() => {});
+  location.reload();
+}
+
+// 맨 아래의 업데이트 번호와 버튼. 새 번호가 있으면 버튼이 눈에 띄게 바뀜
+function updateBox() {
+  const box = document.createElement("div");
+  box.className = "update";
+  const line = document.createElement("p");
+  line.textContent = tr("업데이트 번호 {n}", { n: APP_VERSION });
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = tr("업데이트 확인");
+  const msg = document.createElement("p");
+  msg.setAttribute("role", "status");
+  let newer = 0;
+  const found = (n) => {
+    newer = n;
+    button.textContent = tr("⬆️ 새 버전 {n}으로 업데이트", { n });
+    button.classList.add("new");
+    msg.textContent = tr("적어 둔 기록은 그대로 남아요.");
+  };
+  button.addEventListener("click", async () => {
+    if (newer) return updateApp();
+    msg.textContent = tr("확인하는 중이에요…");
+    try {
+      const n = await latestVersion();
+      if (n > APP_VERSION) found(n);
+      else msg.textContent = tr("지금 가장 새 버전이에요.");
+    } catch {
+      msg.textContent = tr("확인하지 못했어요. 인터넷 연결을 확인해 주세요.");
+    }
+  });
+  // 앱을 켜 둔 동안 새 버전이 나오면 알려 줌
+  const quiet = () => latestVersion().then((n) => n > APP_VERSION && found(n)).catch(() => {});
+  document.addEventListener("visibilitychange", () => !document.hidden && quiet());
+  quiet();
+  box.append(line, button, msg);
+  return box;
+}
 
 // 맨 위에 그날의 기준 환율을 보여줌 (English: 달러, 日本語: 엔. 한국어에는 안 보임)
 function showRate() {
