@@ -47,6 +47,33 @@ function makeButton(text, onClick) {
   return b;
 }
 
+// 이 달의 지출을 분류별로 묶어서: 분류 이름과 합계, 그 아래에 날짜·내용·금액
+function renderGroups(id, categories, lines) {
+  const box = $(id);
+  box.hidden = !lines.length;
+  const title = document.createElement("h3");
+  title.textContent = tr("{m} 분류별 내역", { m: monthName(viewMonth) });
+  box.replaceChildren(title, ...categories.flatMap((c) => {
+    const mine = lines.filter((l) => l.category === c).sort((a, b) => a.date.localeCompare(b.date));
+    if (!mine.length) return [];
+    const group = document.createElement("div");
+    group.className = "cat-group";
+    const row = (tag, left, right) => {
+      const el = document.createElement(tag);
+      const a = document.createElement("span");
+      a.textContent = left;
+      const b = document.createElement("strong");
+      b.textContent = right;
+      el.append(a, b);
+      return el;
+    };
+    const ul = document.createElement("ul");
+    ul.append(...mine.map((l) => row("li", label(l.date) + (l.name ? ` · ${l.name}` : ""), l.money)));
+    group.append(row("p", tr(c), won(mine.reduce((s, l) => s + l.amount, 0))), ul);
+    return [group];
+  }));
+}
+
 // 달력 옆(폰에서는 아래)의 이번 달 고정지출과 날짜 칸의 📌 표시
 function renderFixedMonth(month) {
   const sorted = [...fixed].sort((a, b) => a.day - b.day);
@@ -68,6 +95,9 @@ function renderFixedMonth(month) {
     return li;
   }));
 
+  renderGroups("variable-groups", CATEGORIES,
+    variableItems.map((x) => ({ category: categoryOf(x), date: x.date, name: x.memo, amount: x.amount, money: itemMoney(x) })));
+
   const cells = document.querySelectorAll("#days .day");
   cells.forEach((c) => c.querySelector(".pin")?.remove());
 
@@ -82,10 +112,10 @@ function renderFixedMonth(month) {
   const lines = [
     ...recorded.map((x) => {
       const def = fixed.find((f) => f.id === x.fixedId);
-      return { category: fixedCategoryOf(def || { category: x.category, name: x.memo }), amount: x.amount, date: x.date, name: x.memo };
+      return { category: fixedCategoryOf(def || { category: x.category, name: x.memo }), amount: x.amount, date: x.date, name: x.memo, money: itemMoney(x) };
     }),
     ...sorted.filter((f) => isActiveFixed(f, month) && !recorded.some((x) => x.fixedId === f.id))
-      .map((f) => ({ category: fixedCategoryOf(f), amount: f.amount, date: fixedDate(f.day), name: f.name })),
+      .map((f) => ({ category: fixedCategoryOf(f), amount: f.amount, date: fixedDate(f.day), name: f.name, money: itemMoney(f) })),
   ];
   $("fixed-month-list").replaceChildren(...FIXED_CATEGORIES.map((c) => {
     const total = lines.filter((l) => l.category === c).reduce((s, l) => s + l.amount, 0);
@@ -98,6 +128,8 @@ function renderFixedMonth(month) {
     return li;
   }));
   $("fixed-sum").textContent = won(monthFixedTotal(month));
+
+  renderGroups("fixed-groups", FIXED_CATEGORIES, lines);
 
   // 달력 날짜 칸에는 그날의 고정지출 금액 (여러 건이면 더해서)
   for (const date of new Set(lines.map((l) => l.date))) {

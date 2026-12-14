@@ -129,6 +129,13 @@ button[type=submit] { padding: 12px; font-size: 16px; border: 0; border-radius: 
 .empty { text-align: center; color: #888; }
 .print-only { display: none; }
 .net-line { display: block; }
+.cat-groups h3 { margin: 14px 2px 6px; font-size: 15px; }
+.cat-group { margin-bottom: 8px; padding: 8px 12px; background: #fff; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.cat-group p, .cat-group li { display: flex; justify-content: space-between; gap: 8px; margin: 0; padding: 3px 0; }
+.cat-group p { border-bottom: 1px solid #e5e7eb; font-weight: bold; }
+.cat-group ul { margin: 0; padding: 0; list-style: none; font-size: 13px; color: #555; }
+.cat-group strong { color: #2563eb; white-space: nowrap; }
+.cat-group span { min-width: 0; overflow-wrap: anywhere; }
 #once-box h3 { margin: 4px 2px; font-size: 14px; }
 #once-box .list { margin: 0; }
 .key.net, .dot.net { background: #111827; }
