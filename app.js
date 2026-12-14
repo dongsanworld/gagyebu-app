@@ -155,7 +155,7 @@ function renderCalendar() {
       cell.classList.add("holiday");
       const el = document.createElement("small");
       el.className = "hname";
-      el.textContent = tr(HOLIDAYS[key][0]);
+      el.textContent = cellName(HOLIDAYS[key][0]);
       cell.append(el);
     }
 
@@ -239,7 +239,7 @@ function renderDay() {
 
       const info = document.createElement("span");
       info.className = "info";
-      info.textContent = it.memo || ""; // textContent: 입력값이 HTML로 해석되지 않아 안전
+      info.textContent = shownMemo(it.memo || ""); // textContent: 입력값이 HTML로 해석되지 않아 안전
       li.append(info);
       if (list.length > 1) { // 한 건이면 금액은 윗줄에 이미 있음
         const amt = document.createElement("span");
@@ -469,7 +469,7 @@ function applySms(text) {
   goToDate(good[good.length - 1].date);
 
   const skipped = results.length - added.length - duplicated;
-  let message = added.length === 1 ? tr("{d} {memo} {a}을 기록했어요.", { d: label(added[0].date), memo: added[0].memo, a: won(added[0].amount) })
+  let message = added.length === 1 ? tr("{d} {memo} {a}을 기록했어요.", { d: label(added[0].date), memo: shownMemo(added[0].memo), a: won(added[0].amount) })
     : added.length ? tr("{n}건을 기록했어요.", { n: added.length }) : tr("새로 기록한 내역이 없어요.");
   if (duplicated) message += tr(" 이미 있는 {n}건은 건너뛰었어요.", { n: duplicated });
   if (skipped) message += tr(" {n}건은 자동으로 기록하지 않았어요. (취소·승인 아닌 문자 등)", { n: skipped });

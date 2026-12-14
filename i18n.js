@@ -95,9 +95,6 @@ const DICT = {
   "{m}에 기록한 \"{name}\"을(를) 취소할까요?": ["Undo the {m} record of \"{name}\"?", "{m}に記録した「{name}」を取り消しますか?"],
   "\n{m}에 기록한 금액도 함께 지워져요. (지난 달 기록은 남아요)": ["\nThe amount recorded in {m} is removed too. (Earlier months are kept.)", "\n{m}に記録した金額も削除されます。(過去の月は残ります)"],
   "고정지출 \"{name}\"을(를) 삭제할까요?": ["Delete the fixed expense \"{name}\"?", "固定支出「{name}」を削除しますか?"],
-  "{m} 경조사 내역": ["{m} events", "{m}の慶弔費"],
-  "{m} 내역별 합계": ["{m} totals by item", "{m}の項目別合計"],
-  "{memo} ({n}건)": ["{memo} ({n} items)", "{memo}({n}件)"],
   "수입 \"{name}\"을(를) 삭제할까요?": ["Delete the income \"{name}\"?", "収入「{name}」を削除しますか?"],
   "📊 {y} 연간 그래프": ["📊 {y} yearly chart", "📊 {y}の年間グラフ"],
   "연 수입 ": ["Year income ", "年間収入 "],
@@ -124,8 +121,8 @@ const DICT = {
 
   // 백업·문자
   "가계부-백업-{d}.json": ["budget-backup-{d}.json", "kakeibo-backup-{d}.json"],
-  "내역 {a}건, 고정지출 {b}건을 파일로 저장했어요. '다운로드' 폴더를 확인하세요.": ["Exported {a} entries and {b} fixed expenses to a file. Check your Downloads folder.", "内容{a}件、固定支出{b}件をファイルに書き出しました。「ダウンロード」フォルダを確認してください。"],
-  "백업 파일에는 내역 {a}건, 고정지출 {b}건이 있어요.\n지금 내용(내역 {c}건)은 지워지고 파일 내용으로 바뀝니다. 불러올까요?": ["The file has {a} entries and {b} fixed expenses.\nYour current data ({c} entries) will be replaced. Load it?", "ファイルには内容{a}件、固定費{b}件があります。\n現在のデータ({c}件)は置き換えられます。読み込みますか?"],
+  "내역 {a}건, 고정지출 {b}건을 파일로 저장했어요. '다운로드' 폴더를 확인하세요.": ["Exported to a file (entries: {a}, fixed expenses: {b}). Check your Downloads folder.", "内容{a}件、固定支出{b}件をファイルに書き出しました。「ダウンロード」フォルダを確認してください。"],
+  "백업 파일에는 내역 {a}건, 고정지출 {b}건이 있어요.\n지금 내용(내역 {c}건)은 지워지고 파일 내용으로 바뀝니다. 불러올까요?": ["The file contains — entries: {a}, fixed expenses: {b}.\nYour current data (entries: {c}) will be replaced. Load it?", "ファイルには内容{a}件、固定支出{b}件があります。\n現在のデータ({c}件)は置き換えられます。読み込みますか?"],
   "불러왔어요.": ["Loaded.", "読み込みました。"],
   "가계부 백업 파일이 아니거나 내용이 손상됐어요.": ["This is not a budget backup file, or it is damaged.", "家計簿のバックアップファイルではないか、破損しています。"],
   "내용을 확인하고 '변동지출 저장'을 눌러 주세요.": ["Check the details, then press \"Record variable expense\".", "内容を確認して「変動支出を記録」を押してください。"],
@@ -140,12 +137,15 @@ const DICT = {
   "되돌리기": ["Undo", "元に戻す"],
   "방금 기록한 내용을 지웠어요.": ["The new entries were removed.", "記録した内容を削除しました。"],
 
+  // 카드 문자에서 가게 이름을 못 찾았을 때 붙는 이름
+  "카드 결제": ["Card payment", "カード決済"],
+
   // 공휴일
   "임시공휴일": ["Temporary holiday", "臨時休日"], "선거일": ["Election Day", "選挙日"], "대통령 선거일": ["Presidential Election Day", "大統領選挙日"],
   "지방선거일": ["Local Election Day", "地方選挙日"], "어린이날·부처님 오신 날": ["Children's Day & Buddha's Birthday", "こどもの日・釈迦誕生日"],
   "신정": ["New Year's Day", "元日"], "설날": ["Lunar New Year", "旧正月"], "설 연휴": ["Lunar New Year holiday", "旧正月連休"],
-  "설날 대체공휴일": ["Lunar New Year (substitute)", "旧正月の振替休日"], "3·1절": ["March 1st Day", "三一節"], "3·1절 대체공휴일": ["March 1st (substitute)", "三一節の振替休日"],
-  "노동절": ["Labor Day", "労働節"], "노동절 대체공휴일": ["Labor Day (substitute)", "労働節の振替休日"], "어린이날": ["Children's Day", "こどもの日"],
+  "설날 대체공휴일": ["Lunar New Year (substitute)", "旧正月の振替休日"], "3·1절": ["Independence Movement Day", "三一節(独立運動記念日)"], "3·1절 대체공휴일": ["March 1st (substitute)", "三一節の振替休日"],
+  "노동절": ["Labor Day", "メーデー"], "노동절 대체공휴일": ["Labor Day (substitute)", "労働節の振替休日"], "어린이날": ["Children's Day", "こどもの日"],
   "어린이날 대체공휴일": ["Children's Day (substitute)", "こどもの日の振替休日"], "부처님": ["Buddha's Day", "仏誕節"], "부처님 오신 날": ["Buddha's Birthday", "釈迦誕生日"],
   "부처님 오신 날 대체공휴일": ["Buddha's Birthday (substitute)", "釈迦誕生日の振替休日"], "현충일": ["Memorial Day", "顕忠日"],
   "제헌절": ["Constitution Day", "制憲節"], "제헌절 대체공휴일": ["Constitution Day (substitute)", "制憲節の振替休日"],
@@ -206,7 +206,7 @@ const DICT = {
   "환율을 아직 받지 못해 달러·엔 금액은 합계에서 빠졌어요.": ["No exchange rate yet, so USD/JPY amounts are not in the total.", "為替レート未取得のため、ドル・円は合計に含まれていません。"],
   "{n}. 비어 있음": ["{n}. Empty", "{n}. 空き"],
   "{n} / {max}곳": ["{n} / {max} trips", "{n} / {max}件"],
-  "여행은 {max}곳까지 저장할 수 있어요. 지난 여행을 삭제해 주세요.": ["You can save up to {max} trips. Delete an old one.", "旅行は{max}件まで保存できます。古い旅行を削除してください。"],
+  "여행은 {max}곳까지 저장할 수 있어요. 지난 여행을 삭제해 주세요.": ["You can record up to {max} trips. Delete an old one.", "旅行は{max}件まで記録できます。古い旅行を削除してください。"],
   "저장했어요. 아래 '저장한 여행'에서 볼 수 있어요.": ["Recorded. See it under \"Recorded trips\" below.", "記録しました。下の「記録した旅行」で確認できます。"],
   "\"{name}\" 여행계획을 삭제할까요?": ["Delete the trip \"{name}\"?", "旅行計画「{name}」を削除しますか?"],
 };
@@ -283,6 +283,16 @@ function tr(ko, vars = {}) {
 
 // 요일 (일요일부터)
 const WEEKDAYS = { ko: "일월화수목금토".split(""), en: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], ja: "日月火水木金土".split("") }[LANG];
+
+// 달력 칸은 좁아서 영어·일본어 공휴일은 짧은 이름을 씀 (전체 이름은 날짜를 누르면 보임)
+const CELL_NAMES = {
+  en: { "신정": "New Year", "설 연휴": "Holiday", "설날": "Seollal", "대체휴일": "Day off", "임시공휴일": "Holiday", "선거일": "Election", "3·1절": "Mar. 1", "노동절": "Labor",
+    "어린이날": "Kids", "부처님": "Buddha", "현충일": "Memorial", "제헌절": "Const.", "광복절": "Liberty", "추석": "Chuseok", "추석연휴": "Holiday", "개천절": "Nation", "한글날": "Hangeul", "성탄절": "Xmas" },
+  ja: { "설 연휴": "連休", "설날": "旧正月", "대체휴일": "振休", "임시공휴일": "臨休", "3·1절": "三一節", "어린이날": "こども", "추석연휴": "連休", "한글날": "ハングル", "성탄절": "聖誕祭" },
+};
+const cellName = (ko) => CELL_NAMES[LANG]?.[ko] ?? tr(ko);
+// 저장된 내용 가운데 앱이 붙여 준 이름만 번역 (직접 적은 내용은 그대로)
+const shownMemo = (memo) => (memo === "카드 결제" ? tr(memo) : memo);
 
 const EN_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const monthName = (m) => (LANG === "en" ? EN_MONTHS[m] : m + 1 + (LANG === "ja" ? "月" : "월")); // m: 0 = 1월
