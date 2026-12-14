@@ -29,6 +29,7 @@
   const show = (text) => {
     help.textContent = tr(text, { url: APP_URL });
     help.hidden = false;
+    help.scrollIntoView({ block: "nearest", behavior: "smooth" });
   };
 
   window.addEventListener("beforeinstallprompt", (e) => {
@@ -48,8 +49,8 @@
       return;
     }
     if (/KAKAOTALK/i.test(ua)) $id("inapp-open").click();
-    else if (/Instagram|FBAN|FBAV|Line\//i.test(ua)) show("앱 안의 브라우저에서는 설치할 수 없어요. 오른쪽 위 메뉴에서 '다른 브라우저로 열기'를 누른 뒤 다시 눌러 주세요.");
-    else if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) show("아이폰: Safari에서 아래 공유 버튼(네모에 화살표)을 누르고 '홈 화면에 추가'를 눌러 주세요.");
+    else if (/Instagram|FBAN|FBAV|Line\/|NAVER\(inapp|DaumApps/i.test(ua)) show("앱 안의 브라우저에서는 설치할 수 없어요. 오른쪽 위 메뉴에서 '다른 브라우저로 열기'를 누른 뒤 다시 눌러 주세요.");
+    else if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) show("🍎 아이폰은 아래 순서로 직접 추가해요.\n1. Safari(나침반 모양)로 이 페이지를 열어요.\n2. 화면 아래 ⋯ 버튼을 누르고 '공유'를 눌러요. 공유 버튼(네모에 ↑)이 바로 보이면 그것을 눌러요.\n3. 목록을 위로 밀어 '홈 화면에 추가'를 눌러요. 안 보이면 '더 보기'를 눌러요.\n4. 오른쪽 위 '추가'를 누르면 끝!\n※ 홈 화면 앱은 Safari와 기록이 따로 저장돼요. 설치한 뒤에 적어 주세요.");
     else if (/SamsungBrowser/.test(ua)) show("삼성 인터넷: 아래 ≡ 메뉴에서 '현재 페이지 추가' → '홈 화면'을 눌러 주세요.");
     else if (/Android/.test(ua)) show("안드로이드: 크롬 오른쪽 위 ⋮ 메뉴에서 '앱 설치' 또는 '홈 화면에 추가'를 눌러 주세요. 이미 설치했다면 홈 화면에서 열면 돼요.");
     else show("컴퓨터에서 보고 있어요. 폰의 인터넷에서 {url} 주소를 연 뒤 이 버튼을 눌러 주세요.");
