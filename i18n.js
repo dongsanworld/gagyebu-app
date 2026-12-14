@@ -2,7 +2,7 @@
 // 저장은 항상 원화이고, 화면의 글자와 금액만 고른 버전으로 바꿔 보여줍니다.
 // 화면에 쓰는 한국어 문장이 그대로 번역표의 열쇠입니다. 직접 적은 내용은 번역하지 않습니다.
 // 업데이트 번호(화면에는 안 보임, 새 버전 확인용). 고칠 때마다 sw.js의 CACHE 번호와 함께 올림
-const APP_VERSION = 115;
+const APP_VERSION = 116;
 const LANG_KEY = "gagyebu-lang";
 const FX_KEY = "gagyebu-fx";
 // 맨 아래 '만든이·문의' 연결 주소 (비어 있으면 글자만 보임)
@@ -162,6 +162,17 @@ const DICT = {
   "확인하지 못했어요. 인터넷 연결을 확인해 주세요.": ["Could not check. Please check your internet connection.", "確認できませんでした。インターネット接続を確認してください。"],
 
   '"{name}" {a} 내역을 삭제할까요?': ['Delete the "{name}" entry of {a}?', "「{name}」{a} の記録を削除しますか？"],
+
+  "🔗 링크로 옮기기 (링크 만들기)": ["🔗 Move with a link (create)", "🔗 リンクで移す（リンク作成）"],
+  "📋 받은 링크 붙여넣기": ["📋 Paste a received link", "📋 受け取ったリンクを貼り付け"],
+  "옮기기 링크": ["Transfer link", "移行リンク"],
+  "링크에는 적은 기록이 모두 들어 있어요. 본인에게만 보내세요. 아이폰 홈 화면 앱에서는 링크를 누르지 말고 복사해서 '받은 링크 붙여넣기'를 누르세요.": ["The link contains all your records, so send it only to yourself. For the iPhone home screen app, do not tap the link: copy it and use \"Paste a received link\".", "リンクには記録がすべて入っています。自分にだけ送ってください。iPhoneのホーム画面アプリでは、リンクを押さずにコピーして「受け取ったリンクを貼り付け」を使ってください。"],
+  "링크를 복사했어요. 카카오톡 '나와의 채팅'에 붙여넣어 본인에게만 보내세요.": ["Link copied. Paste it into a chat with yourself and send it only to yourself.", "リンクをコピーしました。自分とのトークに貼り付けて、自分にだけ送ってください。"],
+  "아래 글자를 모두 복사해서 본인에게만 보내세요.": ["Copy all of the text below and send it only to yourself.", "下の文字をすべてコピーして、自分にだけ送ってください。"],
+  "기록이 많아 링크가 길어요. 잘려서 안 열리면 '파일로 저장하기'를 쓰세요.": ["The link is long because you have many records. If it gets cut off, use \"Export to a file\".", "記録が多いためリンクが長くなりました。途中で切れて開けない場合は「ファイルに書き出す」を使ってください。"],
+  "링크를 읽지 못했어요. 링크 전체를 빠짐없이 복사했는지 확인해 주세요.": ["Could not read the link. Make sure you copied the whole link.", "リンクを読み取れませんでした。リンク全体をコピーしたか確認してください。"],
+  "받은 링크를 여기에 붙여넣으세요.": ["Paste the link you received here.", "受け取ったリンクをここに貼り付けてください。"],
+  "링크에는 내역 {a}건, 고정지출 {b}건이 있어요.\n이 기기의 지금 내용(내역 {c}건)은 지워지고 링크 내용으로 바뀝니다. 불러올까요?": ["The link has {a} entries and {b} fixed expenses.\nWhat is on this device now ({c} entries) will be replaced by it. Load it?", "リンクには記録{a}件、固定支出{b}件があります。\nこの端末の今の内容(記録{c}件)は消えて、リンクの内容に置き換わります。読み込みますか？"],
 
   // 카드 문자에서 가게 이름을 못 찾았을 때 붙는 이름
   "카드 결제": ["Card payment", "カード決済"],
@@ -478,8 +489,19 @@ function updateBox() {
       msg.textContent = tr("확인하지 못했어요. 인터넷 연결을 확인해 주세요.");
     }
   });
-  // 앱을 켜 둔 동안 새 버전이 나오면 알려 줌
-  const quiet = () => latestVersion().then((n) => n > APP_VERSION && found(n)).catch(() => {});
+  // 앱을 열거나 다시 돌아왔을 때 새 버전이 있으면 저절로 반영. 적던 중이면 버튼으로만 알려 줌
+  const busy = () => /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) ||
+    [...document.querySelectorAll("input[type=number], #title-input, #income-memo, #trip-place")].some((i) => i.value && i.offsetParent) ||
+    document.getElementById("cat-form")?.hidden === false;
+  const apply = (n) => {
+    if (n <= APP_VERSION) return;
+    found(n);
+    // 같은 번호로는 한 번만 자동 반영 (서버가 늦게 바뀔 때 계속 새로 열리지 않게)
+    if (busy() || sessionStorage.getItem("gagyebu-updated") === String(n)) return;
+    sessionStorage.setItem("gagyebu-updated", String(n));
+    updateApp();
+  };
+  const quiet = () => latestVersion().then(apply).catch(() => {});
   document.addEventListener("visibilitychange", () => !document.hidden && quiet());
   quiet();
   box.append(button, msg);

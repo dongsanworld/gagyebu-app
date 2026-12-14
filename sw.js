@@ -1,5 +1,5 @@
 // 서비스 워커: 인터넷이 되면 항상 최신 파일을 받고, 안 되면 저장해 둔 파일로 앱을 엽니다.
-const CACHE = "gagyebu-v115";
+const CACHE = "gagyebu-v116";
 const FONTS = "gagyebu-fonts"; // 글씨체는 바뀌지 않으므로 따로 두고 다시 받지 않음
 const FILES = ["./", "index.html", "plan.html", "plan.js", "travel.html", "travel.js", "style.css", "app.js", "i18n.js", "sms.js", "holidays.js", "extra.js", "cats.js", "income.js", "chart.js", "install.js", "manifest.json", "icon-192.png", "icon-512.png"];
 

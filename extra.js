@@ -339,10 +339,13 @@ $("fixed-form").addEventListener("submit", (e) => {
 $("fixed-cancel").addEventListener("click", resetFixedForm);
 
 // ----- 백업: 파일로 저장 / 불러오기 -----
-$("backup-save").addEventListener("click", () => {
-  const data = { app: "gagyebu", version: 1, items, fixed, title, categories: { variable: CATEGORIES, fixed: FIXED_CATEGORIES, once: ONCE_CATEGORY },
+function backupData() {
+  return { app: "gagyebu", version: 1, items, fixed, title, categories: { variable: CATEGORIES, fixed: FIXED_CATEGORIES, once: ONCE_CATEGORY },
     plan: JSON.parse(localStorage.getItem("gagyebu-plan") || "{}"), // 연간계획 메모 (plan.js)
     trips: JSON.parse(localStorage.getItem("gagyebu-trips") || "[]") }; // 여행계획 (travel.js)
+}
+$("backup-save").addEventListener("click", () => {
+  const data = backupData();
   const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: "application/json" }));
   const a = document.createElement("a");
   a.href = url;
@@ -364,6 +367,35 @@ function readBackup(text) {
   return data;
 }
 
+// 읽은 백업 내용으로 바꿈 (파일·링크 공통)
+function applyBackup(data) {
+  stopEdit();
+  resetFixedForm();
+  items = data.items;
+  fixed = data.fixed;
+  save();
+  saveFixed();
+  const okNames = (a) => Array.isArray(a) && a.every((n) => typeof n === "string" && n);
+  if (okNames(data.categories?.variable) && okNames(data.categories?.fixed)) {
+    CATEGORIES.splice(0, CATEGORIES.length, ...sortCategories(data.categories.variable));
+    FIXED_CATEGORIES.splice(0, FIXED_CATEGORIES.length, ...sortCategories(data.categories.fixed));
+    setOnceCategory(typeof data.categories.once === "string" ? data.categories.once : "경조사");
+    saveCategories();
+    refreshSelects();
+  }
+  // 메모가 없는 예전 백업 파일이면 지금 메모를 그대로 둠
+  if (data.plan && typeof data.plan === "object") localStorage.setItem("gagyebu-plan", JSON.stringify(data.plan));
+  const okTrip = (t) => t && Number.isFinite(t.id) && typeof t.place === "string" && typeof t.start === "string" && typeof t.end === "string";
+  if (Array.isArray(data.trips) && data.trips.every(okTrip)) localStorage.setItem("gagyebu-trips", JSON.stringify(data.trips));
+  if (data.title && typeof data.title.text === "string") {
+    title = { text: ["내 가계부", "동산월드 가계부"].includes(data.title.text) ? "가계부" : data.title.text, size: Number(data.title.size) || 32 };
+    localStorage.setItem(TITLE_KEY, JSON.stringify(title));
+    showTitle(title.text, title.size);
+  }
+  migrateEvents(); // 예전 백업에 있는 반복 경조사도 바꿈
+  render();
+}
+
 $("backup-load").addEventListener("click", () => $("backup-file").click());
 $("backup-file").addEventListener("change", async () => {
   const file = $("backup-file").files[0];
@@ -372,31 +404,7 @@ $("backup-file").addEventListener("change", async () => {
     const data = readBackup(await file.text());
     const question = tr("백업 파일에는 내역 {a}건, 고정지출 {b}건이 있어요.\n지금 내용(내역 {c}건)은 지워지고 파일 내용으로 바뀝니다. 불러올까요?", { a: data.items.length, b: data.fixed.length, c: items.length });
     if (confirm(question)) {
-      stopEdit();
-      resetFixedForm();
-      items = data.items;
-      fixed = data.fixed;
-      save();
-      saveFixed();
-      const okNames = (a) => Array.isArray(a) && a.every((n) => typeof n === "string" && n);
-      if (okNames(data.categories?.variable) && okNames(data.categories?.fixed)) {
-        CATEGORIES.splice(0, CATEGORIES.length, ...sortCategories(data.categories.variable));
-        FIXED_CATEGORIES.splice(0, FIXED_CATEGORIES.length, ...sortCategories(data.categories.fixed));
-        setOnceCategory(typeof data.categories.once === "string" ? data.categories.once : "경조사");
-        saveCategories();
-        refreshSelects();
-      }
-      // 메모가 없는 예전 백업 파일이면 지금 메모를 그대로 둠
-      if (data.plan && typeof data.plan === "object") localStorage.setItem("gagyebu-plan", JSON.stringify(data.plan));
-      const okTrip = (t) => t && Number.isFinite(t.id) && typeof t.place === "string" && typeof t.start === "string" && typeof t.end === "string";
-      if (Array.isArray(data.trips) && data.trips.every(okTrip)) localStorage.setItem("gagyebu-trips", JSON.stringify(data.trips));
-      if (data.title && typeof data.title.text === "string") {
-        title = { text: ["내 가계부", "동산월드 가계부"].includes(data.title.text) ? "가계부" : data.title.text, size: Number(data.title.size) || 32 };
-        localStorage.setItem(TITLE_KEY, JSON.stringify(title));
-        showTitle(title.text, title.size);
-      }
-      migrateEvents(); // 예전 백업에 있는 반복 경조사도 바꿈
-      render();
+      applyBackup(data);
       $("backup-msg").textContent = tr("불러왔어요.");
     }
   } catch {
@@ -436,3 +444,78 @@ $("print-btn").addEventListener("click", () => {
 
 migrateEvents();
 render();
+
+// ----- 링크 하나로 옮기기 -----
+// 기록을 주소의 # 뒤에 담음. # 뒤는 인터넷 서버로 전송되지 않고, 여는 기기에서만 읽음
+const MOVE_URL = "https://dongsanworld.github.io/gagyebu-app/";
+const MOVE_MARK = "#move=";
+
+function toCode(bytes) {
+  let text = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) text += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(text).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+const fromCode = (code) => Uint8Array.from(atob(code.replace(/-/g, "+").replace(/_/g, "/")), (ch) => ch.charCodeAt(0));
+const squeeze = async (bytes, stream) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
+
+// 앞 글자: z = 줄인 것, p = 그대로 (줄이는 기능이 없는 오래된 브라우저)
+async function packMove(text) {
+  const bytes = new TextEncoder().encode(text);
+  if (!window.CompressionStream) return "p" + toCode(bytes);
+  return "z" + toCode(await squeeze(bytes, new CompressionStream("gzip")));
+}
+async function unpackMove(code) {
+  let bytes = fromCode(code.slice(1));
+  if (code[0] === "z") bytes = await squeeze(bytes, new DecompressionStream("gzip"));
+  return new TextDecoder().decode(bytes);
+}
+
+$("move-make").addEventListener("click", async () => {
+  const url = MOVE_URL + MOVE_MARK + await packMove(JSON.stringify(backupData()));
+  const box = $("move-link");
+  box.value = url;
+  box.hidden = false;
+  box.select();
+  let message;
+  try {
+    await navigator.clipboard.writeText(url);
+    message = tr("링크를 복사했어요. 카카오톡 '나와의 채팅'에 붙여넣어 본인에게만 보내세요.");
+  } catch {
+    message = tr("아래 글자를 모두 복사해서 본인에게만 보내세요.");
+  }
+  // 너무 긴 링크는 메신저에서 잘릴 수 있음
+  if (url.length > 9000) message += " " + tr("기록이 많아 링크가 길어요. 잘려서 안 열리면 '파일로 저장하기'를 쓰세요.");
+  $("backup-msg").textContent = message;
+});
+
+async function openMove(text) {
+  const at = text.indexOf(MOVE_MARK);
+  let data;
+  try {
+    if (at < 0) throw new Error("링크 아님");
+    data = readBackup(await unpackMove(text.slice(at + MOVE_MARK.length).replace(/\s/g, "")));
+  } catch {
+    alert(tr("링크를 읽지 못했어요. 링크 전체를 빠짐없이 복사했는지 확인해 주세요."));
+    return;
+  }
+  const question = tr("링크에는 내역 {a}건, 고정지출 {b}건이 있어요.\n이 기기의 지금 내용(내역 {c}건)은 지워지고 링크 내용으로 바뀝니다. 불러올까요?", { a: data.items.length, b: data.fixed.length, c: items.length });
+  if (!confirm(question)) return;
+  applyBackup(data);
+  $("backup-msg").textContent = tr("불러왔어요.");
+  showSaved();
+}
+
+$("move-paste").addEventListener("click", () => {
+  const text = prompt(tr("받은 링크를 여기에 붙여넣으세요."));
+  if (text) openMove(text);
+});
+
+// 링크를 눌러 들어온 경우. 카카오톡 안에서는 불러오지 않고 인터넷 앱으로 넘어간 뒤에 불러옴
+function readMoveLink() {
+  if (!location.hash.startsWith(MOVE_MARK) || /KAKAOTALK/i.test(navigator.userAgent)) return;
+  const link = location.hash;
+  history.replaceState(null, "", location.pathname + location.search); // 새로 고쳐도 다시 묻지 않게
+  openMove(link);
+}
+window.addEventListener("hashchange", readMoveLink);
+window.addEventListener("load", readMoveLink);
