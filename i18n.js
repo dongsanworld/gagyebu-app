@@ -61,7 +61,6 @@ const DICT = {
   "한 달 합계": ["Total per month", "1か月の合計"],
   "처음 나가는 날짜": ["First payment date", "最初の支払日"],
   "고정지출 분류": ["Fixed expense category", "固定費の分類"],
-  "이름 (예: 월세, 통신비)": ["Name (e.g. rent, phone)", "名前(例: 家賃、通信費)"],
   "고정지출 저장": ["Save fixed expense", "固定費を保存"],
   "🛒 변동지출": ["🛒 Variable expenses", "🛒 変動費"],
   "식비, 외식, 교통처럼 그때그때 쓰는 돈을 적어 두세요.": ["Record day-to-day spending such as food or transport.", "食費・外食・交通費など日々の支出を記録します。"],

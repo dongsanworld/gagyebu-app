@@ -7,7 +7,6 @@ const FIXED_CATEGORIES = ["경조사", "관리비", "교육", "렌탈", "보험"
 loadCategories(FIXED_CATEGORIES, "fixed");
 for (const c of FIXED_CATEGORIES) $("fixed-category").append(new Option(tr(c), c));
 $("fixed-category").value = defaultFixedCategory();
-let fixedCategoryPicked = false;
 
 // 분류가 없는 예전 항목은 이름으로 짐작
 function guessFixedCategory(name) {
@@ -22,12 +21,8 @@ function defaultFixedCategory() {
   return FIXED_CATEGORIES.includes("관리비") ? "관리비" : FIXED_CATEGORIES[0];
 }
 
-$("fixed-name").addEventListener("input", () => {
-  if (fixedCategoryPicked) return;
-  const guess = guessFixedCategory($("fixed-name").value);
-  $("fixed-category").value = FIXED_CATEGORIES.includes(guess) ? guess : "기타";
-});
-$("fixed-category").addEventListener("change", () => (fixedCategoryPicked = true));
+// 이름이 없는 고정지출은 분류 이름으로 보여줌
+const fixedTitle = (f) => f.name || tr(fixedCategoryOf(f));
 
 function saveFixed() {
   localStorage.setItem(FIXED_KEY, JSON.stringify(fixed));
@@ -106,8 +101,8 @@ function renderFixedMonth(month) {
     if (cell && !cell.querySelector(".pin")) {
       const pin = document.createElement("small");
       pin.className = "pin";
-      pin.textContent = f.name; // 📌 그림은 넓은 화면에서만 (style.css)
-      pin.title = f.name;
+      pin.textContent = fixedTitle(f); // 📌 그림은 넓은 화면에서만 (style.css)
+      pin.title = fixedTitle(f);
       cell.append(pin);
     }
   }
@@ -128,9 +123,9 @@ function renderFixed() {
 
     const info = document.createElement("span");
     info.className = "info";
-    info.textContent = f.name;
+    info.textContent = fixedTitle(f);
     const small = document.createElement("small");
-    small.textContent = `${label(fixedDate(f.day))} · ${tr("매월")} · ${tr(fixedCategoryOf(f))}`;
+    small.textContent = `${label(fixedDate(f.day))} · ${tr("매월")}` + (f.name ? ` · ${tr(fixedCategoryOf(f))}` : "");
     info.append(small);
 
     const amt = document.createElement("span");
@@ -140,7 +135,7 @@ function renderFixed() {
     const recorded = items.some((x) => x.fixedId === f.id && x.date.startsWith(month));
     const record = makeButton(recorded ? tr("기록됨 ✓ (취소)") : tr("{m}에 기록", { m: monthName(viewMonth) }), () => {
       if (recorded) {
-        if (!confirm(tr('{m}에 기록한 "{name}"을(를) 취소할까요?', { m: monthName(viewMonth), name: f.name }))) return;
+        if (!confirm(tr('{m}에 기록한 "{name}"을(를) 취소할까요?', { m: monthName(viewMonth), name: fixedTitle(f) }))) return;
         items = items.filter((x) => !(x.fixedId === f.id && x.date.startsWith(month)));
       } else {
         items.push({ id: Date.now(), type: "expense", memo: f.name, amount: f.amount, orig: f.orig, date: fixedDate(f.day), fixedId: f.id });
@@ -158,7 +153,6 @@ function renderFixed() {
       $("fixed-date").value = toKey(new Date(y, m - 1, Math.min(f.day, new Date(y, m, 0).getDate())));
       $("fixed-date").dataset.kept = $("fixed-date").value;
       $("fixed-category").value = fixedCategoryOf(f);
-      fixedCategoryPicked = true;
       $("fixed-submit").textContent = tr("수정 완료");
       $("fixed-cancel").hidden = false;
       $("fixed-form").scrollIntoView({ behavior: "smooth", block: "center" });
@@ -166,7 +160,7 @@ function renderFixed() {
 
     const del = makeButton(tr("삭제"), () => {
       const also = recorded ? tr("\n{m}에 기록한 금액도 함께 지워져요. (지난 달 기록은 남아요)", { m: monthName(viewMonth) }) : "";
-      if (!confirm(tr('고정지출 "{name}"을(를) 삭제할까요?', { name: f.name }) + also)) return;
+      if (!confirm(tr('고정지출 "{name}"을(를) 삭제할까요?', { name: fixedTitle(f) }) + also)) return;
       // 보고 있는 달의 기록은 지우고, 다른 달 기록에는 분류를 남겨 둠
       items = items.filter((x) => !(x.fixedId === f.id && x.date.startsWith(month)))
         .map((x) => (x.fixedId === f.id ? { ...x, category: fixedCategoryOf(f) } : x));
@@ -188,8 +182,8 @@ function renderFixed() {
 function resetFixedForm() {
   editingFixedId = null;
   $("fixed-form").reset();
+  $("fixed-name").value = ""; // 숨은 칸은 reset()으로 지워지지 않음
   $("fixed-category").value = defaultFixedCategory();
-  fixedCategoryPicked = false;
   $("fixed-submit").textContent = tr("고정지출 저장");
   $("fixed-cancel").hidden = true;
   delete $("fixed-date").dataset.kept;
