@@ -47,34 +47,6 @@ function makeButton(text, onClick) {
   return b;
 }
 
-// 이 달의 지출을 분류별로 묶어서: 분류 이름과 합계, 그 아래에 날짜·내용·금액
-function renderGroups(id, categories, lines) {
-  const box = $(id);
-  if (!box) return; // 예전 화면이 남아 있어도 나머지 목록은 보이게
-  box.hidden = !lines.length;
-  const title = document.createElement("h3");
-  title.textContent = tr("{m} 분류별 내역", { m: monthName(viewMonth) });
-  box.replaceChildren(title, ...categories.flatMap((c) => {
-    const mine = lines.filter((l) => l.category === c).sort((a, b) => a.date.localeCompare(b.date));
-    if (!mine.length) return [];
-    const group = document.createElement("div");
-    group.className = "cat-group";
-    const row = (tag, left, right) => {
-      const el = document.createElement(tag);
-      const a = document.createElement("span");
-      a.textContent = left;
-      const b = document.createElement("strong");
-      b.textContent = right;
-      el.append(a, b);
-      return el;
-    };
-    const ul = document.createElement("ul");
-    ul.append(...mine.map((l) => row("li", label(l.date) + (l.name ? ` · ${l.name}` : ""), l.money)));
-    group.append(row("p", tr(c), won(mine.reduce((s, l) => s + l.amount, 0))), ul);
-    return [group];
-  }));
-}
-
 // 달력 옆(폰에서는 아래)의 이번 달 고정지출과 날짜 칸의 📌 표시
 function renderFixedMonth(month) {
   const sorted = [...fixed].sort((a, b) => a.day - b.day);
@@ -96,9 +68,6 @@ function renderFixedMonth(month) {
     return li;
   }));
 
-  renderGroups("variable-groups", CATEGORIES,
-    variableItems.map((x) => ({ category: categoryOf(x), date: x.date, name: x.memo, amount: x.amount, money: itemMoney(x) })));
-
   const cells = document.querySelectorAll("#days .day");
   cells.forEach((c) => c.querySelector(".pin")?.remove());
 
@@ -113,10 +82,10 @@ function renderFixedMonth(month) {
   const lines = [
     ...recorded.map((x) => {
       const def = fixed.find((f) => f.id === x.fixedId);
-      return { category: fixedCategoryOf(def || { category: x.category, name: x.memo }), amount: x.amount, date: x.date, name: x.memo, money: itemMoney(x) };
+      return { category: fixedCategoryOf(def || { category: x.category, name: x.memo }), amount: x.amount, date: x.date, name: x.memo };
     }),
     ...sorted.filter((f) => isActiveFixed(f, month) && !recorded.some((x) => x.fixedId === f.id))
-      .map((f) => ({ category: fixedCategoryOf(f), amount: f.amount, date: fixedDate(f.day), name: f.name, money: itemMoney(f) })),
+      .map((f) => ({ category: fixedCategoryOf(f), amount: f.amount, date: fixedDate(f.day), name: f.name })),
   ];
   $("fixed-month-list").replaceChildren(...FIXED_CATEGORIES.map((c) => {
     const total = lines.filter((l) => l.category === c).reduce((s, l) => s + l.amount, 0);
@@ -129,8 +98,6 @@ function renderFixedMonth(month) {
     return li;
   }));
   $("fixed-sum").textContent = won(monthFixedTotal(month));
-
-  renderGroups("fixed-groups", FIXED_CATEGORIES, lines);
 
   // 달력 날짜 칸에는 그날의 고정지출 금액 (여러 건이면 더해서)
   for (const date of new Set(lines.map((l) => l.date))) {
@@ -152,23 +119,28 @@ function renderFixed() {
   renderOnce(month);
   $("fixed-total").textContent = won(monthFixedTotal(month)); // 달력 옆 카드와 같은 합계
 
-  const list = $("fixed-list");
-  list.innerHTML = "";
-  const order = (f) => FIXED_CATEGORIES.indexOf(fixedCategoryOf(f));
-  for (const f of [...fixed].sort((a, b) => order(a) - order(b) || a.day - b.day)) {
+  const rows = [];
+  const thisMonth = items.filter((x) => isFixedItem(x) && x.date.startsWith(month));
+  for (const f of [...fixed].sort((a, b) => a.day - b.day)) {
     const li = document.createElement("li");
     li.className = "item fixed-item";
 
+    // 이 달에 이미 기록했으면 기록한 금액, 아직이면 예정 금액 (시작 전이면 합계에서 뺌)
+    const mine = thisMonth.filter((x) => x.fixedId === f.id);
+    const active = isActiveFixed(f, month);
+    const date = mine[0]?.date || fixedDate(f.day);
+    const counted = mine.length ? sum(mine, "expense") : active ? f.amount : 0;
+
     const info = document.createElement("span");
     info.className = "info";
-    info.textContent = fixedTitle(f);
+    info.textContent = f.name || label(date);
     const small = document.createElement("small");
-    small.textContent = `${label(fixedDate(f.day))} · ${tr("매월")}` + (f.name ? ` · ${tr(fixedCategoryOf(f))}` : "");
+    small.textContent = (f.name ? `${label(date)} · ` : "") + tr("매월") + (mine.length || active ? "" : ` · ${tr("시작 전")}`);
     info.append(small);
 
     const amt = document.createElement("span");
     amt.className = "amt expense";
-    amt.textContent = itemMoney(f);
+    amt.textContent = mine.length ? won(counted) : itemMoney(f);
 
     const recorded = items.some((x) => x.fixedId === f.id && x.date.startsWith(month));
     const record = makeButton(recorded ? tr("기록됨 ✓ (취소)") : tr("{m}에 기록", { m: monthName(viewMonth) }), () => {
@@ -214,8 +186,52 @@ function renderFixed() {
     actions.className = "actions";
     actions.append(record, edit, del);
     li.append(info, amt, actions);
-    list.append(li);
+    rows.push({ category: fixedCategoryOf(f), amount: counted, li });
   }
+  // 경조사처럼 그때그때 기록한 것과, 목록에서 지운 항목의 남은 기록
+  for (const it of thisMonth.filter((x) => !fixed.some((f) => f.id === x.fixedId)).sort((a, b) => a.date.localeCompare(b.date))) {
+    const category = fixedCategoryOf({ category: it.category, name: it.memo });
+    rows.push({ category, amount: it.amount, li: onceRow(it) });
+  }
+  renderByCategory($("fixed-list"), FIXED_CATEGORIES, rows);
+}
+
+// 그때그때 기록한 고정지출 한 줄 (분류별 목록과 '저장' 버튼 위에서 같이 씀)
+function onceRow(it) {
+  const category = fixedCategoryOf({ category: it.category, name: it.memo });
+  const li = document.createElement("li");
+  li.className = "item";
+  const name = document.createElement("span");
+  name.className = "info";
+  name.textContent = label(it.date);
+  if (it.memo) {
+    const memo = document.createElement("small");
+    memo.className = "tag";
+    memo.textContent = it.memo;
+    name.append(memo);
+  }
+  const amt = document.createElement("span");
+  amt.className = "amt expense";
+  amt.textContent = itemMoney(it);
+  const edit = makeButton(tr("수정"), () => {
+    resetFixedForm();
+    editingOnceId = it.id;
+    $("fixed-date").value = it.date;
+    $("fixed-category").value = category;
+    fillAmount($("fixed-amount"), it);
+    $("fixed-submit").textContent = tr("수정 완료");
+    $("fixed-cancel").hidden = false;
+    $("fixed-form").scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+  const del = makeButton(tr("삭제"), () => {
+    if (!confirm(tr('고정지출 "{name}"을(를) 삭제할까요?', { name: `${label(it.date)} ${tr(category)}` }))) return;
+    items = items.filter((x) => x.id !== it.id);
+    if (editingOnceId === it.id) resetFixedForm();
+    save();
+    render();
+  });
+  li.append(name, amt, edit, del);
+  return li;
 }
 
 // 보고 있는 달의 경조사 내역 ('고정지출 저장' 버튼 위)
@@ -225,39 +241,8 @@ function renderOnce(month) {
     .sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
   $("once-box").hidden = !list.length;
   $("once-title").textContent = tr("{m} 경조사 내역", { m: monthName(viewMonth) });
-  $("once-list").replaceChildren(...list.map((it) => {
-    const li = document.createElement("li");
-    li.className = "item";
-    const name = document.createElement("span");
-    name.className = "info";
-    name.textContent = label(it.date);
-    const tag = document.createElement("small");
-    tag.className = "tag";
-    tag.textContent = tr(it.category);
-    name.append(tag);
-    const amt = document.createElement("span");
-    amt.className = "amt expense";
-    amt.textContent = itemMoney(it);
-    const edit = makeButton(tr("수정"), () => {
-      resetFixedForm();
-      editingOnceId = it.id;
-      $("fixed-date").value = it.date;
-      $("fixed-category").value = FIXED_CATEGORIES.includes(it.category) ? it.category : "기타";
-      fillAmount($("fixed-amount"), it);
-      $("fixed-submit").textContent = tr("수정 완료");
-      $("fixed-cancel").hidden = false;
-      $("fixed-form").scrollIntoView({ behavior: "smooth", block: "center" });
-    });
-    const del = makeButton(tr("삭제"), () => {
-      if (!confirm(tr('고정지출 "{name}"을(를) 삭제할까요?', { name: `${label(it.date)} ${tr(it.category)}` }))) return;
-      items = items.filter((x) => x.id !== it.id);
-      if (editingOnceId === it.id) resetFixedForm();
-      save();
-      render();
-    });
-    li.append(name, amt, edit, del);
-    return li;
-  }));
+  $("once-list").replaceChildren(...list.map(onceRow),
+    ...(list.length ? [categoryLine("cat-total", tr("합계"), won(sum(list, "expense")))] : []));
 }
 
 function resetFixedForm() {

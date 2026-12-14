@@ -89,6 +89,7 @@ const DICT = {
   "삭제": ["Delete", "削除"],
   "수정 완료": ["Save changes", "修正を保存"],
   "매월": ["Monthly", "毎月"],
+  "시작 전": ["not started", "開始前"],
   "기록됨 ✓ (취소)": ["Recorded ✓ (undo)", "記録済み ✓ (取消)"],
   "{m}에 기록": ["Record in {m}", "{m}に記録"],
   "{m}에 기록한 \"{name}\"을(를) 취소할까요?": ["Undo the {m} record of \"{name}\"?", "{m}に記録した「{name}」を取り消しますか?"],
