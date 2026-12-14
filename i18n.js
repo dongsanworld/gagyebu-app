@@ -95,7 +95,7 @@ const DICT = {
   "{m}에 기록한 \"{name}\"을(를) 취소할까요?": ["Undo the {m} record of \"{name}\"?", "{m}に記録した「{name}」を取り消しますか?"],
   "\n{m}에 기록한 금액도 함께 지워져요. (지난 달 기록은 남아요)": ["\nThe amount recorded in {m} is removed too. (Earlier months are kept.)", "\n{m}に記録した金額も削除されます。(過去の月は残ります)"],
   "고정지출 \"{name}\"을(를) 삭제할까요?": ["Delete the fixed expense \"{name}\"?", "固定支出「{name}」を削除しますか?"],
-  "{m} 경조사 내역": ["{m} gifts & events", "{m}の慶弔費"],
+  "{m} 경조사 내역": ["{m} events", "{m}の慶弔費"],
   "{m} 내역별 합계": ["{m} totals by item", "{m}の項目別合計"],
   "{memo} ({n}건)": ["{memo} ({n} items)", "{memo}({n}件)"],
   "수입 \"{name}\"을(를) 삭제할까요?": ["Delete the income \"{name}\"?", "収入「{name}」を削除しますか?"],
@@ -119,8 +119,8 @@ const DICT = {
   // 분류 이름
   "교통": ["Transport", "交通"], "생활": ["Living", "生活"], "쇼핑": ["Shopping", "買い物"], "식비": ["Food", "食費"],
   "여가": ["Leisure", "活動"], "외식": ["Dining out", "外食"], "육아": ["Childcare", "育児"], "의료": ["Medical", "医療"], "기타": ["Other", "その他"],
-  "경조사": ["Weddings/funerals", "慶弔費"], "관리비": ["Building fees", "管理費"], "교육": ["Education", "教育"], "렌탈": ["Rentals", "レンタル"],
-  "보험": ["Insurance", "保険"], "세금": ["Taxes", "税金"], "연금": ["Pension", "年金"], "통신": ["Phone/internet", "電話料金"],
+  "경조사": ["Events", "慶弔費"], "관리비": ["Building fees", "管理費"], "교육": ["Education", "教育"], "렌탈": ["Rentals", "レンタル"],
+  "보험": ["Insurance", "保険"], "세금": ["Taxes", "税金"], "연금": ["Savings", "年金"], "통신": ["Phone/internet", "電話料金"],
 
   // 백업·문자
   "가계부-백업-{d}.json": ["budget-backup-{d}.json", "kakeibo-backup-{d}.json"],
