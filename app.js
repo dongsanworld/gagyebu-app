@@ -183,27 +183,11 @@ function renderCalendar() {
   }
 }
 
-// 내역은 한 줄씩 분류 순서로 보여줌. 같은 분류가 2건 이상일 때만 아래에 그 분류의 합계를 붙임
-// (한 건짜리와 전체 합계는 이미 화면에 있어서 다시 보여주지 않음)
-// rows = [{ category, amount(합계에 넣을 금액), li(목록에 안 넣을 것은 null) }]
-function renderByCategory(listEl, categories, rows, title) {
-  if (!rows.length) return listEl.replaceChildren();
-  const total = (list) => won(list.reduce((s, r) => s + r.amount, 0));
-  const make = (tag, ...children) => {
-    const el = document.createElement(tag);
-    el.append(...children);
-    return el;
-  };
-  const line = (tag, name, amount) => make(tag, make("span", name), make("span", amount));
-
+// 내역 줄을 분류 순서로 보여줌 (합계는 위의 '합계' 글씨와 달력 옆 카드에 있음)
+// rows = [{ category, li }]
+function renderByCategory(listEl, categories, rows) {
   const sorted = [...rows].sort((a, b) => categories.indexOf(a.category) - categories.indexOf(b.category));
-  const groups = categories.flatMap((c) => {
-    const mine = rows.filter((r) => r.category === c);
-    return mine.length > 1 ? [line("li", tr("{memo} ({n}건)", { memo: tr(c), n: mine.length }), total(mine))] : [];
-  });
-  const box = make("li", make("h3", title), make("ul", ...groups));
-  box.className = "income-group spend";
-  listEl.replaceChildren(...sorted.filter((r) => r.li).map((r) => r.li), ...(groups.length ? [box] : []));
+  listEl.replaceChildren(...sorted.map((r) => r.li));
 }
 
 // 선택한 날짜에 적은 변동지출: 고치거나 지움
@@ -243,9 +227,9 @@ function renderDay() {
       });
 
       li.append(name, amt, edit, del);
-      return { category: CATEGORIES.includes(it.category) ? it.category : "기타", amount: it.amount, li };
+      return { category: CATEGORIES.includes(it.category) ? it.category : "기타", li };
     });
-  renderByCategory($("list"), CATEGORIES, rows, tr("{d} 분류별 합계", { d: label(selected) }));
+  renderByCategory($("list"), CATEGORIES, rows);
 }
 
 // 수정 시작: 입력 칸에 기존 내용을 채우기

@@ -187,15 +187,13 @@ function renderFixed() {
     actions.className = "actions";
     actions.append(record, edit, del);
     li.append(info, amt, actions);
-    rows.push({ category: fixedCategoryOf(f), amount: counted, li });
+    rows.push({ category: fixedCategoryOf(f), li });
   }
-  // 경조사처럼 그때그때 기록한 것과, 목록에서 지운 항목의 남은 기록
-  for (const it of thisMonth.filter((x) => !fixed.some((f) => f.id === x.fixedId)).sort((a, b) => a.date.localeCompare(b.date))) {
-    const category = fixedCategoryOf({ category: it.category, name: it.memo });
-    // 경조사는 '저장' 버튼 위에 이미 보이므로 여기서는 합계에만 넣음
-    rows.push({ category, amount: it.amount, li: it.fixedId === ONCE ? null : onceRow(it) });
+  // 목록에서 지운 항목의 남은 기록 (경조사는 '저장' 버튼 위에 보임)
+  for (const it of thisMonth.filter((x) => x.fixedId !== ONCE && !fixed.some((f) => f.id === x.fixedId))) {
+    rows.push({ category: fixedCategoryOf({ category: it.category, name: it.memo }), li: onceRow(it) });
   }
-  renderByCategory($("fixed-list"), FIXED_CATEGORIES, rows, tr("{m} 분류별 합계", { m: monthName(viewMonth) }));
+  renderByCategory($("fixed-list"), FIXED_CATEGORIES, rows);
 }
 
 // 그때그때 기록한 고정지출 한 줄 (분류별 목록과 '저장' 버튼 위에서 같이 씀)
