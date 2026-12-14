@@ -116,10 +116,9 @@ function renderFixed() {
   fillFixedDate();
   const month = fixedDate(1).slice(0, 7);
   renderFixedMonth(month);
-  renderOnce(month);
   $("fixed-total").textContent = won(monthFixedTotal(month)); // 달력 옆 카드와 같은 합계
 
-  const rows = [];
+  const rows = []; // { category, li, counted: 합계에 넣는 원화, text: 화면에 보이는 금액 }
   const thisMonth = items.filter((x) => isFixedItem(x) && x.date.startsWith(month));
   for (const f of [...fixed].sort((a, b) => a.day - b.day)) {
     const li = document.createElement("li");
@@ -133,9 +132,9 @@ function renderFixed() {
 
     const info = document.createElement("span");
     info.className = "info";
-    info.textContent = fixedTitle(f);
+    info.textContent = f.name; // 분류 이름은 윗줄에 있음
     const small = document.createElement("small");
-    small.textContent = `${label(date)} · ${tr("매월")}` + (f.name ? ` · ${tr(fixedCategoryOf(f))}` : "")
+    small.textContent = `${label(date)} · ${tr("매월")}` 
       + (mine.length || active ? "" : ` · ${tr("시작 전")}`);
     info.append(small);
 
@@ -167,7 +166,7 @@ function renderFixed() {
       $("fixed-category").value = fixedCategoryOf(f);
       $("fixed-submit").textContent = tr("수정 완료");
       $("fixed-cancel").hidden = false;
-      $("fixed-form").scrollIntoView({ behavior: "smooth", block: "center" });
+      $("fixed-date").scrollIntoView({ behavior: "smooth", block: "center" });
     });
 
     const del = makeButton(tr("삭제"), () => {
@@ -187,26 +186,41 @@ function renderFixed() {
     actions.className = "actions";
     actions.append(record, edit, del);
     li.append(info, amt, actions);
-    rows.push({ category: fixedCategoryOf(f), li });
+    rows.push({ category: fixedCategoryOf(f), li, counted, text: amt.textContent, amt });
   }
-  // 목록에서 지운 항목의 남은 기록 (경조사는 '저장' 버튼 위에 보임)
-  for (const it of thisMonth.filter((x) => x.fixedId !== ONCE && !fixed.some((f) => f.id === x.fixedId))) {
-    rows.push({ category: fixedCategoryOf({ category: it.category, name: it.memo }), li: onceRow(it) });
+  // 경조사처럼 그때그때 기록한 내역과, 목록에서 지운 항목의 남은 기록
+  for (const it of thisMonth.filter((x) => !fixed.some((f) => f.id === x.fixedId))
+    .sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id)) {
+    const li = onceRow(it);
+    const amt = li.querySelector(".amt");
+    rows.push({ category: fixedCategoryOf({ category: it.category, name: it.memo }), li, counted: it.amount, text: amt.textContent, amt });
   }
-  renderByCategory($("fixed-list"), FIXED_CATEGORIES, rows);
+  // 분류마다 한 줄. 누르면 펼쳐짐
+  $("fixed-list").replaceChildren(...FIXED_CATEGORIES.flatMap((category) => {
+    const list = rows.filter((r) => r.category === category);
+    if (!list.length) return [];
+    const counted = list.reduce((s, r) => s + r.counted, 0);
+    let total = counted ? won(counted) : tr("시작 전");
+    // 한 건이면 같은 금액을 두 번 보여주지 않음 (시작 전이라 합계가 0인 항목은 금액을 남김)
+    if (list.length === 1 && list[0].counted) {
+      total = list[0].text;
+      list[0].amt.remove();
+    }
+    return [foldGroup(`${month} ${category}`, tr(category), total, list.map((r) => r.li))];
+  }));
 }
 
-// 그때그때 기록한 고정지출 한 줄 (분류별 목록과 '저장' 버튼 위에서 같이 씀)
+// 그때그때 기록한 고정지출 한 줄
 function onceRow(it) {
   const category = fixedCategoryOf({ category: it.category, name: it.memo });
   const li = document.createElement("li");
   li.className = "item";
   const name = document.createElement("span");
   name.className = "info";
-  name.textContent = it.memo || tr(category);
+  name.textContent = it.memo;
   const tag = document.createElement("small");
   tag.className = "tag";
-  tag.textContent = label(it.date) + (it.memo ? ` · ${tr(category)}` : "");
+  tag.textContent = label(it.date);
   name.append(tag);
   const amt = document.createElement("span");
   amt.className = "amt expense";
@@ -219,7 +233,7 @@ function onceRow(it) {
     fillAmount($("fixed-amount"), it);
     $("fixed-submit").textContent = tr("수정 완료");
     $("fixed-cancel").hidden = false;
-    $("fixed-form").scrollIntoView({ behavior: "smooth", block: "center" });
+    $("fixed-date").scrollIntoView({ behavior: "smooth", block: "center" });
   });
   const del = makeButton(tr("삭제"), () => {
     if (!confirm(tr('고정지출 "{name}"을(를) 삭제할까요?', { name: `${label(it.date)} ${tr(category)}` }))) return;
@@ -230,16 +244,6 @@ function onceRow(it) {
   });
   li.append(name, amt, edit, del);
   return li;
-}
-
-// 보고 있는 달의 경조사 내역 ('고정지출 저장' 버튼 위)
-function renderOnce(month) {
-  if (!$("once-box")) return; // 예전 화면이 남아 있어도 나머지 목록은 보이게
-  const list = items.filter((x) => x.fixedId === ONCE && x.date.startsWith(month))
-    .sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
-  $("once-box").hidden = !list.length;
-  $("once-title").textContent = tr("{m} 경조사 내역", { m: monthName(viewMonth) });
-  $("once-list").replaceChildren(...list.map(onceRow));
 }
 
 function resetFixedForm() {

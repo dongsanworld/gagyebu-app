@@ -183,34 +183,53 @@ function renderCalendar() {
   }
 }
 
-// 내역 줄을 분류 순서로 보여줌 (합계는 위의 '합계' 글씨와 달력 옆 카드에 있음)
-// rows = [{ category, li }]
-function renderByCategory(listEl, categories, rows) {
-  const sorted = [...rows].sort((a, b) => categories.indexOf(a.category) - categories.indexOf(b.category));
-  listEl.replaceChildren(...sorted.map((r) => r.li));
+// 분류 한 줄. 누르면 그 분류의 내역(rows)이 펼쳐짐
+const openGroups = new Set(); // 지우거나 고쳐도 펼친 상태를 기억
+function foldGroup(key, title, totalText, rows) {
+  const head = document.createElement("summary");
+  head.className = "item cat-head";
+  const name = document.createElement("span");
+  name.className = "info";
+  name.textContent = title;
+  const amt = document.createElement("span");
+  amt.className = "amt expense";
+  amt.textContent = totalText;
+  head.append(name, amt);
+
+  const entries = document.createElement("ul");
+  entries.className = "list entries";
+  entries.append(...rows);
+
+  const box = document.createElement("details");
+  box.open = openGroups.has(key);
+  box.addEventListener("toggle", () => (box.open ? openGroups.add(key) : openGroups.delete(key)));
+  box.append(head, entries);
+  const li = document.createElement("li");
+  li.append(box);
+  return li;
 }
 
-// 선택한 날짜에 적은 변동지출: 고치거나 지움
+// 선택한 날짜에 적은 변동지출: 같은 분류는 한 줄로 합쳐 보여주고, 누르면 펼쳐서 고치거나 지움
 function renderDay() {
-  const rows = items.filter((x) => x.date === selected && isVariableItem(x))
-    .sort((a, b) => a.id - b.id)
-    .map((it) => {
+  const dayItems = items.filter((x) => x.date === selected && isVariableItem(x)).sort((a, b) => a.id - b.id);
+  const categoryOf = (it) => (CATEGORIES.includes(it.category) ? it.category : "기타");
+  $("list").replaceChildren(...CATEGORIES.flatMap((category) => {
+    const list = dayItems.filter((x) => categoryOf(x) === category);
+    if (!list.length) return [];
+    const rows = list.map((it) => {
       const li = document.createElement("li");
       li.className = "item";
 
-      const name = document.createElement("span");
-      name.className = "info";
-      name.textContent = it.memo || tr(it.category || "기타"); // textContent: 입력값이 HTML로 해석되지 않아 안전
-      if (it.memo) {
-        const tag = document.createElement("small");
-        tag.className = "tag";
-        tag.textContent = tr(it.category || "기타");
-        name.append(tag);
+      const info = document.createElement("span");
+      info.className = "info";
+      info.textContent = it.memo || ""; // textContent: 입력값이 HTML로 해석되지 않아 안전
+      li.append(info);
+      if (list.length > 1) { // 한 건이면 금액은 윗줄에 이미 있음
+        const amt = document.createElement("span");
+        amt.className = "amt expense";
+        amt.textContent = "-" + itemMoney(it);
+        li.append(amt);
       }
-
-      const amt = document.createElement("span");
-      amt.className = "amt " + it.type;
-      amt.textContent = "-" + itemMoney(it);
 
       const edit = document.createElement("button");
       edit.type = "button";
@@ -218,6 +237,7 @@ function renderDay() {
       edit.addEventListener("click", () => startEdit(it));
 
       const del = document.createElement("button");
+      del.type = "button";
       del.textContent = tr("삭제");
       del.addEventListener("click", () => {
         items = items.filter((x) => x.id !== it.id);
@@ -226,10 +246,12 @@ function renderDay() {
         render();
       });
 
-      li.append(name, amt, edit, del);
-      return { category: CATEGORIES.includes(it.category) ? it.category : "기타", li };
+      li.append(edit, del);
+      return li;
     });
-  renderByCategory($("list"), CATEGORIES, rows);
+    const total = list.length === 1 ? itemMoney(list[0]) : won(sum(list, "expense"));
+    return [foldGroup(`${selected} ${category}`, tr(category), "-" + total, rows)];
+  }));
 }
 
 // 수정 시작: 입력 칸에 기존 내용을 채우기

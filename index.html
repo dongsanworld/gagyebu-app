@@ -117,16 +117,12 @@
       <h2 class="with-desc">📌 고정지출 <small>월세, 통신비, 구독료처럼 매달 나가는 돈을 적어 두세요.</small></h2>
       <p class="total">한 달 합계 <strong id="fixed-total">0원</strong></p>
       <button type="button" id="fixed-cat-edit-2" class="wide">✏️ 분류 수정</button>
-      <ul id="fixed-list" class="list"></ul>
       <form id="fixed-form" class="form">
         <input type="date" id="fixed-date" min="2025-01-01" max="2037-12-31" required aria-label="처음 나가는 날짜">
         <select id="fixed-category" aria-label="고정지출 분류"></select>
         <input type="hidden" id="fixed-name"><!-- 화면에는 없음: 전에 적은 이름을 수정해도 남겨 둠 -->
         <input type="number" id="fixed-amount" min="1" inputmode="numeric" placeholder="금액" required>
-        <div id="once-box" hidden>
-          <h3 id="once-title"></h3>
-          <ul id="once-list" class="list"></ul>
-        </div>
+        <ul id="fixed-list" class="list"></ul>
         <button type="submit" id="fixed-submit">고정지출 저장</button>
         <button type="button" id="fixed-cancel" class="sub" hidden>수정 취소</button>
       </form>

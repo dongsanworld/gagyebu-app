@@ -25,23 +25,40 @@ const rows = COSTS.map((name) => {
   pick.append(new Option(tr("원"), "KRW"), new Option(tr("달러"), "USD"), new Option(tr("엔"), "JPY"));
   pick.value = CUR; // 고른 버전의 통화부터
   const input = document.createElement("input");
-  input.type = "number";
-  input.min = "0";
-  input.step = "any";
+  input.type = "text"; // 숫자 칸은 쉼표를 넣을 수 없어서 글자 칸을 씀
   input.inputMode = "decimal";
   input.placeholder = "0";
   input.setAttribute("aria-label", tr("{name} 금액", { name: tr(name) }));
   row.append(label, pick, input);
   $("trip-costs").append(row);
-  input.addEventListener("input", renderTotal);
+  input.addEventListener("input", () => {
+    showCommas(input);
+    renderTotal();
+  });
   pick.addEventListener("change", renderTotal);
   return { name, pick, input };
 });
 
+// 1000000 → "1,000,000" (소수점 아래는 적은 그대로)
+function withCommas(text) {
+  const [whole, ...rest] = String(text).replace(/[^0-9.]/g, "").split(".");
+  const head = whole.replace(/^0+(?=\d)/, "").replace(/\B(?=(\d{3})+$)/g, ",");
+  return rest.length ? `${head}.${rest.join("")}` : head;
+}
+
+// 적는 동안 쉼표를 넣음. 커서는 앞에 있던 숫자 개수에 맞춰 둠
+function showCommas(input) {
+  let before = input.value.slice(0, input.selectionStart).replace(/[^0-9.]/g, "").length;
+  input.value = withCommas(input.value);
+  let pos = 0;
+  while (before > 0 && pos < input.value.length) if (input.value[pos++] !== ",") before--;
+  input.setSelectionRange(pos, pos);
+}
+
 function readCosts() {
   const costs = {};
   for (const r of rows) {
-    const amount = Number(r.input.value);
+    const amount = Number(r.input.value.replaceAll(",", ""));
     if (amount > 0) costs[r.name] = { amount, cur: r.pick.value };
   }
   return costs;
@@ -146,7 +163,7 @@ function startEdit(t) {
   $("trip-memo").value = t.memo || "";
   for (const r of rows) {
     r.pick.value = t.costs?.[r.name]?.cur || CUR;
-    r.input.value = t.costs?.[r.name]?.amount ?? "";
+    r.input.value = withCommas(t.costs?.[r.name]?.amount ?? "");
   }
   $("trip-submit").textContent = tr("수정 완료");
   $("trip-cancel").hidden = false;

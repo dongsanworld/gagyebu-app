@@ -62,6 +62,15 @@ button[type=submit] { padding: 12px; font-size: 16px; border: 0; border-radius: 
 .item button { border: 0; background: #eceff5; border-radius: 6px; padding: 6px 10px; cursor: pointer; }
 .item button + button { margin-left: 4px; }
 .item button { white-space: nowrap; }
+/* 날짜별 내역: 분류마다 한 줄, 누르면 펼쳐짐 */
+.cat-head { cursor: pointer; list-style: none; }
+.cat-head::-webkit-details-marker { display: none; }
+.cat-head::after { content: "▾"; color: #888; }
+details[open] > .cat-head::after { content: "▴"; }
+.list.entries { padding-left: 16px; }
+.entries .fixed-item .info { flex: 1 1 60%; }
+.entries button:first-of-type { margin-left: auto; }
+.form .item { box-shadow: none; border: 1px solid #e5e7eb; }
 .form button.sub { border: 0; border-radius: 8px; padding: 10px; background: #eceff5; cursor: pointer; }
 .wide { width: 100%; margin-bottom: 8px; padding: 12px; font-size: 15px; border: 0; border-radius: 10px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.1); cursor: pointer; }
 .sms-msg { margin: 0 0 8px; padding: 10px; border-radius: 8px; background: #fef9c3; font-size: 14px; }
@@ -130,8 +139,6 @@ button[type=submit] { padding: 12px; font-size: 16px; border: 0; border-radius: 
 .print-only { display: none; }
 .net-line { display: block; }
 #income-group p { display: none; } /* 전체 합계는 위의 '이번 달 수입'에 있음 */
-#once-box h3 { margin: 4px 2px; font-size: 14px; }
-#once-box .list { margin: 0; }
 .key.net, .dot.net { background: #111827; }
 .lang { display: flex; gap: 4px; margin-bottom: 8px; }
 .lang button { flex: 1; min-width: 0; padding: 9px 2px; font: inherit; font-size: 13px; border: 0; border-radius: 8px; background: #eceff5; color: #222; cursor: pointer; }
@@ -187,6 +194,10 @@ div.tax-ref li span + span { flex-shrink: 0; color: #555; }
   .item:not(.fixed-item) .info { flex-basis: 100%; }
   .item:not(.fixed-item) .amt { margin: 0 auto 0 0; }
   .item .tag { display: inline; margin-left: 8px; }
+  .item.cat-head { flex-wrap: nowrap; }
+  .item.cat-head .info { flex-basis: auto; }
+  .item.cat-head .amt { margin: 0 10px; }
+  .entries .item:not(.fixed-item) .info:empty { flex-basis: auto; }
   .with-desc small { display: block; margin: 4px 0 0; }
   .day .pin { font-size: 9px; letter-spacing: -0.5px; text-overflow: clip; }
 }
