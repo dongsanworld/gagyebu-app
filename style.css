@@ -70,7 +70,7 @@ details[open] > .cat-head::after { content: "▴"; }
 .list.entries { padding-left: 16px; }
 .entries .fixed-item .info { flex: 1 1 60%; }
 .entries button:first-of-type { margin-left: auto; }
-.form .item { box-shadow: none; border: 1px solid #e5e7eb; }
+#fixed-list { margin-top: 8px; }
 .form button.sub { border: 0; border-radius: 8px; padding: 10px; background: #eceff5; cursor: pointer; }
 .wide { width: 100%; margin-bottom: 8px; padding: 12px; font-size: 15px; border: 0; border-radius: 10px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.1); cursor: pointer; }
 .sms-msg { margin: 0 0 8px; padding: 10px; border-radius: 8px; background: #fef9c3; font-size: 14px; }
