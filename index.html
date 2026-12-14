@@ -14,6 +14,8 @@
 </head>
 <body>
   <main class="app">
+    <!-- 머리 부분: 언어·설치·보내기, 제목, 날짜, 달 이동 -->
+    <header class="top">
     <!-- 화면 오른쪽 위 아이콘 (i18n.js가 언어 버튼 줄 끝으로 옮김) -->
     <button type="button" id="install-btn" class="top-icon no-print" aria-label="폰에 앱 설치하기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v8m-3-3 3 3 3-3M10.5 18.5h3"/></svg></button>
     <button type="button" id="share-btn" class="top-icon no-print" aria-label="다른 사람에게 주소 보내기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg></button>
@@ -24,7 +26,7 @@
     </div>
     <div class="title-row">
       <h1 id="app-title">동산월드 가계부</h1>
-      <button type="button" id="title-edit">제목 수정</button>
+      <button type="button" id="title-edit" aria-label="제목 수정" title="제목 수정">✏️</button>
     </div>
     <form id="title-form" class="form" hidden>
       <input type="text" id="title-input" maxlength="20" placeholder="제목" required>
@@ -46,9 +48,12 @@
       <button type="button" id="next" aria-label="다음 달">›</button>
       <button type="button" id="go-today">오늘</button>
     </div>
+    </header>
 
-    <a class="page-link no-print" href="plan.html">📝 연간계획 메모 쓰러 가기 ›</a>
-    <a class="page-link no-print" href="travel.html">✈️ 여행계획 메모 쓰러 가기 ›</a>
+    <nav class="page-links no-print">
+      <a class="page-link" href="plan.html">📝 연간계획</a>
+      <a class="page-link" href="travel.html">✈️ 여행계획</a>
+    </nav>
 
     <!-- 이번 달 합계 -->
     <section class="summary month-summary">

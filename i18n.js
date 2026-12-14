@@ -31,8 +31,8 @@ const DICT = {
   "연도": ["Year", "年"],
   "월 선택": ["Month", "月"],
   "오늘": ["Today", "今日"],
-  "📝 연간계획 메모 쓰러 가기 ›": ["📝 Yearly plan notes ›", "📝 年間計画メモ ›"],
-  "✈️ 여행계획 메모 쓰러 가기 ›": ["✈️ Travel plan notes ›", "✈️ 旅行計画メモ ›"],
+  "📝 연간계획": ["📝 Yearly plan", "📝 年間計画"],
+  "✈️ 여행계획": ["✈️ Travel plan", "✈️ 旅行計画"],
   "월 수입": ["Monthly income", "今月の収入"],
   "월 잔액": ["Monthly balance", "今月の残高"],
   "월 고정지출": ["Monthly fixed expenses", "今月の固定支出"],
@@ -387,17 +387,16 @@ function fillAmount(input, it) {
   // 버전 고르기
   const bar = document.createElement("div");
   bar.className = "lang no-print";
+  const pick = document.createElement("select");
+  pick.setAttribute("aria-label", "언어 Language 言語");
   for (const [code, name] of [["ko", "한국어"], ["ja", "日本語"], ["en", "English"]]) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.textContent = name;
-    button.className = code === LANG ? "on" : "";
-    button.addEventListener("click", () => {
-      localStorage.setItem(LANG_KEY, code);
-      location.reload(); // 화면 전체를 새 버전으로 다시 그림
-    });
-    bar.append(button);
+    pick.append(new Option(`🌐 ${name}`, code, code === LANG, code === LANG));
   }
+  pick.addEventListener("change", () => {
+    localStorage.setItem(LANG_KEY, pick.value);
+    location.reload(); // 화면 전체를 새 버전으로 다시 그림
+  });
+  bar.append(pick);
   const note = document.createElement("p");
   note.id = "fx-note";
   note.className = "note no-print";
@@ -406,7 +405,7 @@ function fillAmount(input, it) {
     icon.title = icon.getAttribute("aria-label");
     bar.append(icon);
   }
-  document.querySelector(".app").prepend(bar, note);
+  (document.querySelector(".top") || document.querySelector(".app")).prepend(bar, note);
   showRate();
 
   // 맨 아래: 만든이와 문의
