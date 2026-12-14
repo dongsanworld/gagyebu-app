@@ -78,10 +78,10 @@ function renderFixedMonth(month) {
   const lines = [
     ...recorded.map((x) => {
       const def = fixed.find((f) => f.id === x.fixedId);
-      return { category: fixedCategoryOf(def || { category: x.category, name: x.memo }), amount: x.amount };
+      return { category: fixedCategoryOf(def || { category: x.category, name: x.memo }), amount: x.amount, date: x.date, name: x.memo };
     }),
     ...sorted.filter((f) => isActiveFixed(f, month) && !recorded.some((x) => x.fixedId === f.id))
-      .map((f) => ({ category: fixedCategoryOf(f), amount: f.amount })),
+      .map((f) => ({ category: fixedCategoryOf(f), amount: f.amount, date: fixedDate(f.day), name: f.name })),
   ];
   $("fixed-month-list").replaceChildren(...FIXED_CATEGORIES.map((c) => {
     const total = lines.filter((l) => l.category === c).reduce((s, l) => s + l.amount, 0);
@@ -95,16 +95,16 @@ function renderFixedMonth(month) {
   }));
   $("fixed-sum").textContent = won(monthFixedTotal(month));
 
-  // 달력 날짜 칸의 📌 표시
-  for (const f of sorted.filter((x) => isActiveFixed(x, month))) {
-    const cell = cells[Number(fixedDate(f.day).slice(8)) - 1];
-    if (cell && !cell.querySelector(".pin")) {
-      const pin = document.createElement("small");
-      pin.className = "pin";
-      pin.textContent = fixedTitle(f); // 📌 그림은 넓은 화면에서만 (style.css)
-      pin.title = fixedTitle(f);
-      cell.append(pin);
-    }
+  // 달력 날짜 칸에는 그날의 고정지출 금액 (여러 건이면 더해서)
+  for (const date of new Set(lines.map((l) => l.date))) {
+    const cell = cells[Number(date.slice(8)) - 1];
+    if (!cell) continue;
+    const dayLines = lines.filter((l) => l.date === date);
+    const pin = document.createElement("small");
+    pin.className = "pin";
+    pin.textContent = "-" + short(dayLines.reduce((s, l) => s + l.amount, 0)); // 📌 그림은 넓은 화면에서만 (style.css)
+    pin.title = dayLines.map((l) => `${l.name || tr(l.category)} ${won(l.amount)}`).join(", ");
+    cell.append(pin);
   }
 }
 
