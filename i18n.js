@@ -94,6 +94,7 @@ const DICT = {
   "{m}에 기록한 \"{name}\"을(를) 취소할까요?": ["Undo the {m} record of \"{name}\"?", "{m}に記録した「{name}」を取り消しますか?"],
   "\n{m}에 기록한 금액도 함께 지워져요. (지난 달 기록은 남아요)": ["\nThe amount recorded in {m} is removed too. (Earlier months are kept.)", "\n{m}に記録した金額も削除されます。(過去の月は残ります)"],
   "고정지출 \"{name}\"을(를) 삭제할까요?": ["Delete the fixed expense \"{name}\"?", "固定費「{name}」を削除しますか?"],
+  "{m} 경조사 내역": ["{m} gifts & events", "{m}の冠婚葬祭"],
   "{m} 내역별 합계": ["{m} totals by item", "{m}の項目別合計"],
   "{memo} ({n}건)": ["{memo} ({n} items)", "{memo}({n}件)"],
   "수입 \"{name}\"을(를) 삭제할까요?": ["Delete the income \"{name}\"?", "収入「{name}」を削除しますか?"],

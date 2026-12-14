@@ -76,6 +76,8 @@ $("cat-form").addEventListener("submit", (e) => {
   if (editingKind === "fixed") {
     fixed = fixed.map((f) => ({ ...f, category: renamed.get(fixedCategoryOf(f)) }));
     saveFixed();
+    items = items.map((x) => (x.fixedId === ONCE && renamed.has(x.category) ? { ...x, category: renamed.get(x.category) } : x));
+    save();
   } else {
     items = items.map((x) => (isVariableItem(x) && renamed.has(x.category) ? { ...x, category: renamed.get(x.category) } : x));
     save();

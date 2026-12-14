@@ -2,6 +2,10 @@
 const FIXED_KEY = "gagyebu-fixed";
 let fixed = JSON.parse(localStorage.getItem(FIXED_KEY) || "[]");
 let editingFixedId = null;
+// 경조사는 매달 반복하지 않고, 나갈 때마다 그 날짜로 기록 (fixedId가 ONCE인 내역)
+const ONCE_CATEGORY = "경조사";
+const ONCE = "once";
+let editingOnceId = null;
 
 const FIXED_CATEGORIES = ["경조사", "관리비", "교육", "렌탈", "보험", "세금", "연금", "통신", "기타"]; // ㄱㄴㄷ 순
 loadCategories(FIXED_CATEGORIES, "fixed");
@@ -112,6 +116,7 @@ function renderFixed() {
   fillFixedDate();
   const month = fixedDate(1).slice(0, 7);
   renderFixedMonth(month);
+  renderOnce(month);
   $("fixed-total").textContent = won(monthFixedTotal(month)); // 달력 옆 카드와 같은 합계
 
   const list = $("fixed-list");
@@ -145,6 +150,7 @@ function renderFixed() {
     });
 
     const edit = makeButton(tr("수정"), () => {
+      resetFixedForm();
       editingFixedId = f.id;
       $("fixed-name").value = f.name;
       fillAmount($("fixed-amount"), f);
@@ -179,8 +185,50 @@ function renderFixed() {
   }
 }
 
+// 보고 있는 달의 경조사 내역 ('고정지출 저장' 버튼 위)
+function renderOnce(month) {
+  const list = items.filter((x) => x.fixedId === ONCE && x.date.startsWith(month))
+    .sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
+  $("once-box").hidden = !list.length;
+  $("once-title").textContent = tr("{m} 경조사 내역", { m: monthName(viewMonth) });
+  $("once-list").replaceChildren(...list.map((it) => {
+    const li = document.createElement("li");
+    li.className = "item";
+    const name = document.createElement("span");
+    name.className = "info";
+    name.textContent = label(it.date);
+    const tag = document.createElement("small");
+    tag.className = "tag";
+    tag.textContent = tr(it.category);
+    name.append(tag);
+    const amt = document.createElement("span");
+    amt.className = "amt expense";
+    amt.textContent = itemMoney(it);
+    const edit = makeButton(tr("수정"), () => {
+      resetFixedForm();
+      editingOnceId = it.id;
+      $("fixed-date").value = it.date;
+      $("fixed-category").value = FIXED_CATEGORIES.includes(it.category) ? it.category : "기타";
+      fillAmount($("fixed-amount"), it);
+      $("fixed-submit").textContent = tr("수정 완료");
+      $("fixed-cancel").hidden = false;
+      $("fixed-form").scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+    const del = makeButton(tr("삭제"), () => {
+      if (!confirm(tr('고정지출 "{name}"을(를) 삭제할까요?', { name: `${label(it.date)} ${tr(it.category)}` }))) return;
+      items = items.filter((x) => x.id !== it.id);
+      if (editingOnceId === it.id) resetFixedForm();
+      save();
+      render();
+    });
+    li.append(name, amt, edit, del);
+    return li;
+  }));
+}
+
 function resetFixedForm() {
   editingFixedId = null;
+  editingOnceId = null;
   $("fixed-form").reset();
   $("fixed-name").value = ""; // 숨은 칸은 reset()으로 지워지지 않음
   $("fixed-category").value = defaultFixedCategory();
@@ -194,13 +242,24 @@ function resetFixedForm() {
 // 수입 칸처럼 달력에서 고른 날짜를 날짜 칸에 채워 줌
 let fixedDefaultDate = "";
 function fillFixedDate() {
-  if (editingFixedId !== null || fixedDefaultDate === selected) return;
+  if (editingFixedId !== null || editingOnceId !== null || fixedDefaultDate === selected) return;
   fixedDefaultDate = selected;
   $("fixed-date").value = selected;
 }
 
 $("fixed-form").addEventListener("submit", (e) => {
   e.preventDefault();
+  const category = $("fixed-category").value;
+  if (editingOnceId !== null || (editingFixedId === null && category === ONCE_CATEGORY)) {
+    const date = $("fixed-date").value;
+    const record = { type: "expense", memo: "", ...readAmount($("fixed-amount")), date, fixedId: ONCE, category };
+    if (editingOnceId === null) items.push({ id: Math.max(Date.now(), ...items.map((x) => x.id + 1)), ...record });
+    else items = items.map((x) => (x.id === editingOnceId ? { ...x, ...record } : x));
+    save();
+    resetFixedForm();
+    goToDate(date); // 적은 날짜의 달로 이동
+    return;
+  }
   const data = {
     name: $("fixed-name").value.trim(),
     ...readAmount($("fixed-amount")),
