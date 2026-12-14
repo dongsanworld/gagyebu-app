@@ -258,21 +258,27 @@ div.tax-ref li span + span { flex-shrink: 0; color: #555; }
   #print-table td:last-child { text-align: right; white-space: nowrap; font-weight: bold; }
   #print-table td.in { color: #e11d48; }
   #print-table td.out { color: #2563eb; }
-  /* A4 한 장: 제목 + 큰 달력 + 총 수입·총 지출만 (같은 금액이 여러 번 나오지 않게) */
-  .month-summary, #total-balance, .side, .cal-total { display: none !important; }
+  /* A4 한 장: 제목 + 큰 달력 + 분류별 고정·변동지출 + 총 수입·총 지출 (위쪽 합계 상자는 겹치므로 뺌) */
+  .month-summary, #total-balance, .cal-total { display: none !important; }
+  .side { margin-top: 6px; gap: 6px; }
+  .side .fixed-month { padding: 6px 8px; border-color: #999; }
+  .fixed-month h3 { margin: 0 0 3px; font-size: 15px; }
+  .fixed-month ul { columns: 2; column-gap: 14px; font-size: 12px; }
+  .fixed-month li { padding: 1px 0; break-inside: avoid; }
+  .card-total { margin-top: 3px; padding-top: 3px; font-size: 13px; }
   .app { max-width: 190mm; }
   .title-row { margin: 0; }
   h1 { font-size: 30px !important; }
   #print-month { margin: 2px 0 8px; font-size: 22px; }
   .calendar { padding: 4px; border-color: #999; }
   .weekdays span { padding: 6px 0; font-size: 18px; font-weight: bold; }
-  /* 6주짜리 달도 한 장에 들어가는 높이 */
-  .day { height: 33mm; min-height: 0; padding: 4px 0; border: 1px solid #ccc; border-radius: 4px; justify-content: flex-start; }
+  /* 주 수(4~6)에 맞춰 달력이 같은 높이를 채움 (--weeks는 extra.js) */
+  .day { height: calc(168mm / var(--weeks, 6)); min-height: 0; padding: 4px 0; border: 1px solid #ccc; border-radius: 4px; justify-content: flex-start; }
   .day.selected { border-color: #ccc; }
   .day .num { font-size: 22px; line-height: 28px; min-width: 30px; border-radius: 15px; }
   .day small { font-size: 15px; line-height: 20px; }
   .day .pin { font-size: 12px; }
-  .print-only { margin-top: 10px; }
-  #print-table { font-size: 22px; }
-  #print-table th, #print-table td { border-color: #999; padding: 8px 14px; }
+  .print-only { margin-top: 6px; }
+  #print-table { font-size: 20px; }
+  #print-table th, #print-table td { border-color: #999; padding: 6px 14px; }
 }

@@ -413,6 +413,8 @@ $("backup-file").addEventListener("change", async () => {
 // ----- 인쇄 -----
 function fillPrintReport() {
   const month = fixedDate(1).slice(0, 7);
+  const weeks = Math.ceil((new Date(viewYear, viewMonth, 1).getDay() + new Date(viewYear, viewMonth + 1, 0).getDate()) / 7);
+  document.documentElement.style.setProperty("--weeks", weeks);
   $("print-month").textContent = LANG === "en" ? `${monthName(viewMonth)} ${viewYear}` : `${yearName(viewYear)} ${monthName(viewMonth)}`;
   // 항목별 목록 대신 총 수입·총 지출만 (지출 = 고정지출 + 변동지출, 화면의 월 합계와 같음)
   const monthItems = items.filter((x) => x.date.startsWith(month));
