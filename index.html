@@ -78,7 +78,7 @@
       <section class="fixed-month">
         <h3 id="fixed-month-title"></h3>
         <ul id="fixed-month-list"></ul>
-        <p class="card-total"><span>매달 합계</span><strong id="fixed-sum">0원</strong></p>
+        <p class="card-total"><span>월 합계</span><strong id="fixed-sum">0원</strong></p>
         <button type="button" id="fixed-cat-edit" class="cat-edit">✏️ 분류 수정</button>
       </section>
       <section class="fixed-month">
@@ -123,6 +123,7 @@
       <form id="fixed-form" class="form">
         <input type="date" id="fixed-date" min="2025-01-01" max="2037-12-31" required aria-label="처음 나가는 날짜">
         <select id="fixed-category" aria-label="고정지출 분류"></select>
+        <p id="once-note" class="note" hidden>경조사는 매달 반복되지 않고, 고른 날짜에 한 번만 기록돼요.</p>
         <input type="hidden" id="fixed-name"><!-- 화면에는 없음: 전에 적은 이름을 수정해도 남겨 둠 -->
         <input type="number" id="fixed-amount" min="1" inputmode="numeric" placeholder="금액" required>
         <button type="submit" id="fixed-submit">고정지출 저장</button>

@@ -39,7 +39,6 @@ const DICT = {
   "월 변동지출": ["Monthly variable expenses", "今月の変動支出"],
   "수입 합계": ["Total income", "収入合計"],
   "지출 합계": ["Total expenses", "支出合計"],
-  "매달 합계": ["Monthly total", "毎月の合計"],
   "✏️ 분류 수정": ["✏️ Edit categories", "✏️ 分類を編集"],
   "월 합계": ["Month total", "月の合計"],
   "+ 분류 추가": ["+ Add category", "+ 分類を追加"],
@@ -150,6 +149,8 @@ const DICT = {
   "카카오톡 안에서는 앱을 설치할 수 없어요.": ["You can't install the app inside KakaoTalk.", "カカオトークの中ではアプリをインストールできません。"],
   "🌐 인터넷(크롬·Safari)에서 열기": ["🌐 Open in your browser (Chrome/Safari)", "🌐 ブラウザ(Chrome・Safari)で開く"],
   "삼성 인터넷: 아래 ≡ 메뉴에서 '현재 페이지 추가' → '홈 화면'을 눌러 주세요.": ["Samsung Internet: open the ≡ menu, tap \"Add page to\", then \"Home screen\".", "Samsung Internet: ≡メニューの「現在のページを追加」から「ホーム画面」を選んでください。"],
+
+  "경조사는 매달 반복되지 않고, 고른 날짜에 한 번만 기록돼요.": ["Events don't repeat monthly. They are recorded once on the chosen date.", "慶弔費は毎月繰り返さず、選んだ日に一度だけ記録します。"],
 
   // 카드 문자에서 가게 이름을 못 찾았을 때 붙는 이름
   "카드 결제": ["Card payment", "カード決済"],

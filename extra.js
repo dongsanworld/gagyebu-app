@@ -32,6 +32,28 @@ function saveFixed() {
   localStorage.setItem(FIXED_KEY, JSON.stringify(fixed));
 }
 
+// 매달 반복으로 저장된 경조사는 '한 번 기록'으로 바꿈. 처음 적은 날의 금액과 이미 기록한 금액은 남고, 다음 달 반복만 없어짐
+function migrateEvents() {
+  const events = fixed.filter((f) => fixedCategoryOf(f) === ONCE_CATEGORY);
+  if (!events.length) return;
+  const BACKUP_KEY = "gagyebu-fixed-events-backup"; // 바꾸기 전 모습을 따로 남겨 둠
+  localStorage.setItem(BACKUP_KEY, JSON.stringify([...JSON.parse(localStorage.getItem(BACKUP_KEY) || "[]"), ...events]));
+  for (const f of events) {
+    const once = { memo: f.name, fixedId: ONCE, category: ONCE_CATEGORY };
+    const start = fixedStart(f);
+    const hasStart = items.some((x) => x.fixedId === f.id && x.date.startsWith(start));
+    items = items.map((x) => (x.fixedId === f.id ? { ...x, ...once, memo: x.memo } : x));
+    if (!hasStart) {
+      const [y, m] = start.split("-").map(Number);
+      const date = toKey(new Date(y, m - 1, Math.min(f.day, new Date(y, m, 0).getDate())));
+      items.push({ id: Math.max(Date.now(), ...items.map((x) => x.id + 1)), type: "expense", amount: f.amount, orig: f.orig, date, ...once });
+    }
+  }
+  fixed = fixed.filter((f) => !events.includes(f));
+  save();
+  saveFixed();
+}
+
 // ----- 고정지출 -----
 // 보고 있는 달의 결제일 (31일이 없는 달은 마지막 날)
 function fixedDate(day) {
@@ -114,6 +136,7 @@ function renderFixedMonth(month) {
 
 function renderFixed() {
   fillFixedDate();
+  showOnceNote();
   const month = fixedDate(1).slice(0, 7);
   renderFixedMonth(month);
   $("fixed-total").textContent = won(monthFixedTotal(month)); // 달력 옆 카드와 같은 합계
@@ -164,6 +187,7 @@ function renderFixed() {
       $("fixed-date").value = toKey(new Date(y, m - 1, Math.min(f.day, new Date(y, m, 0).getDate())));
       $("fixed-date").dataset.kept = $("fixed-date").value;
       $("fixed-category").value = fixedCategoryOf(f);
+      showOnceNote();
       $("fixed-submit").textContent = tr("수정 완료");
       $("fixed-cancel").hidden = false;
       $("fixed-date").scrollIntoView({ behavior: "smooth", block: "center" });
@@ -232,6 +256,7 @@ function onceRow(it) {
     editingOnceId = it.id;
     $("fixed-date").value = it.date;
     $("fixed-category").value = category;
+    showOnceNote();
     fillAmount($("fixed-amount"), it);
     $("fixed-submit").textContent = tr("수정 완료");
     $("fixed-cancel").hidden = false;
@@ -261,10 +286,16 @@ function resetFixedForm() {
   delete $("fixed-date").dataset.kept;
   fixedDefaultDate = ""; // 날짜 칸을 선택한 날짜로 다시 채움
   fillFixedDate();
+  showOnceNote();
 }
 
 // 수입 칸처럼 달력에서 고른 날짜를 날짜 칸에 채워 줌
 let fixedDefaultDate = "";
+function showOnceNote() {
+  $("once-note").hidden = $("fixed-category").value !== ONCE_CATEGORY;
+}
+$("fixed-category").addEventListener("change", showOnceNote);
+
 function fillFixedDate() {
   if (editingFixedId !== null || editingOnceId !== null || fixedDefaultDate === selected) return;
   fixedDefaultDate = selected;
@@ -307,6 +338,7 @@ $("fixed-form").addEventListener("submit", (e) => {
     save();
   }
   saveFixed();
+  migrateEvents(); // 수정하면서 경조사로 바꾼 항목도 반복하지 않음
   resetFixedForm();
   render();
 });
@@ -368,6 +400,7 @@ $("backup-file").addEventListener("change", async () => {
         localStorage.setItem(TITLE_KEY, JSON.stringify(title));
         showTitle(title.text, title.size);
       }
+      migrateEvents(); // 예전 백업에 있는 반복 경조사도 바꿈
       render();
       $("backup-msg").textContent = tr("불러왔어요.");
     }
@@ -404,4 +437,5 @@ $("print-btn").addEventListener("click", () => {
   window.print(); // 인쇄 창에서 컴퓨터에 연결된 프린터를 고릅니다.
 });
 
+migrateEvents();
 render();
