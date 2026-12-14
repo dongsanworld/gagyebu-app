@@ -50,6 +50,7 @@ function makeButton(text, onClick) {
 // 이 달의 지출을 분류별로 묶어서: 분류 이름과 합계, 그 아래에 날짜·내용·금액
 function renderGroups(id, categories, lines) {
   const box = $(id);
+  if (!box) return; // 예전 화면이 남아 있어도 나머지 목록은 보이게
   box.hidden = !lines.length;
   const title = document.createElement("h3");
   title.textContent = tr("{m} 분류별 내역", { m: monthName(viewMonth) });
@@ -219,6 +220,7 @@ function renderFixed() {
 
 // 보고 있는 달의 경조사 내역 ('고정지출 저장' 버튼 위)
 function renderOnce(month) {
+  if (!$("once-box")) return; // 예전 화면이 남아 있어도 나머지 목록은 보이게
   const list = items.filter((x) => x.fixedId === ONCE && x.date.startsWith(month))
     .sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
   $("once-box").hidden = !list.length;
