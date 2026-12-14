@@ -152,6 +152,8 @@ const DICT = {
 
   "경조사는 매달 반복되지 않고, 고른 날짜에 한 번만 기록돼요.": ["Events don't repeat monthly. They are recorded once on the chosen date.", "慶弔費は毎月繰り返さず、選んだ日に一度だけ記録します。"],
 
+  "블루투스 프린터는 폰이나 컴퓨터에 먼저 연결한 뒤 인쇄 창에서 고르세요. 안 보이면 'PDF로 저장'해서 프린터 앱으로 여세요. (아이폰 인쇄 창에는 AirPrint 프린터만 나와요.)": ["For a Bluetooth printer, connect it to your phone or computer first, then pick it in the print window. If it is not listed, choose \"Save as PDF\" and open the file in your printer's app. (The iPhone print window lists AirPrint printers only.)", "Bluetoothプリンターは、先にスマホやパソコンに接続してから印刷画面で選んでください。表示されない場合は「PDFで保存」してプリンターのアプリで開いてください。(iPhoneの印刷画面にはAirPrint対応プリンターだけが表示されます。)"],
+
   // 카드 문자에서 가게 이름을 못 찾았을 때 붙는 이름
   "카드 결제": ["Card payment", "カード決済"],
 
