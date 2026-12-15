@@ -309,3 +309,14 @@ div.tax-ref li span + span { flex-shrink: 0; color: #555; }
   /* 혹시 종이가 모자라도 상자 중간이 잘리지 않게 */
   .calendar, .side, #print-table { break-inside: avoid; }
 }
+
+/* 앱 비밀번호 (lock.js) */
+html.locked body > :not(.lock) { visibility: hidden !important; }
+.lock { position: fixed; inset: 0; z-index: 100; display: flex; overflow: auto; padding: 20px; background: #f5f6fa; }
+.lock .form { width: 100%; max-width: 340px; margin: auto; padding: 20px; }
+.lock .form strong { font-size: 19px; text-align: center; }
+.lock .field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: bold; }
+.lock .field input { min-width: 0; padding: 12px; font: inherit; font-size: 18px; font-weight: normal; border: 1px solid #d5d9e3; border-radius: 8px; }
+.lock-msg { margin: 0; color: #e11d48; text-align: center; }
+.lock-msg:empty { display: none; }
+.lock-set { display: block; margin: 10px auto 0; padding: 9px 16px; font-size: 13px; border: 1px solid #d5d9e3; border-radius: 999px; background: #fff; color: #333; cursor: pointer; }

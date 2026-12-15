@@ -2,7 +2,7 @@
 // 저장은 항상 원화이고, 화면의 글자와 금액만 고른 버전으로 바꿔 보여줍니다.
 // 화면에 쓰는 한국어 문장이 그대로 번역표의 열쇠입니다. 직접 적은 내용은 번역하지 않습니다.
 // 업데이트 번호(화면에는 안 보임, 새 버전 확인용). 고칠 때마다 sw.js의 CACHE 번호와 함께 올림
-const APP_VERSION = 117;
+const APP_VERSION = 118;
 const LANG_KEY = "gagyebu-lang";
 const FX_KEY = "gagyebu-fx";
 // 맨 아래 '만든이·문의' 연결 주소 (비어 있으면 글자만 보임)
@@ -237,6 +237,41 @@ const DICT = {
   "여행은 {max}곳까지 저장할 수 있어요. 지난 여행을 삭제해 주세요.": ["You can record up to {max} trips. Delete an old one.", "旅行は{max}件まで記録できます。古い旅行を削除してください。"],
   "저장했어요. 아래 '저장한 여행'에서 볼 수 있어요.": ["Recorded. See it under \"Recorded trips\" below.", "記録しました。下の「記録した旅行」で確認できます。"],
   "\"{name}\" 여행계획을 삭제할까요?": ["Delete the trip \"{name}\"?", "旅行計画「{name}」を削除しますか?"],
+
+  // 앱 비밀번호 (lock.js)
+  "🔒 앱 비밀번호": ["🔒 App password", "🔒 アプリのパスワード"],
+  "🔒 앱 비밀번호를 설정할까요?": ["🔒 Set an app password?", "🔒 アプリのパスワードを設定しますか？"],
+  "설정하면 가계부를 열 때 비밀번호를 물어봐요. 나중에 맨 아래 '앱 비밀번호'에서 바꿀 수 있어요.": ["You will be asked for it when you open the app. You can change this later with 'App password' at the bottom.", "設定すると、家計簿を開くときにパスワードを聞きます。あとで一番下の「アプリのパスワード」で変更できます。"],
+  "설정하기": ["Set password", "設定する"],
+  "설정 안 함": ["Not now", "設定しない"],
+  "🔒 비밀번호 만들기": ["🔒 Create a password", "🔒 パスワードを作る"],
+  "비밀번호 (숫자 4~6자리)": ["Password (4–6 digits)", "パスワード（数字4～6桁）"],
+  "비밀번호 한 번 더": ["Password again", "もう一度パスワード"],
+  "복구 단어 (비밀번호를 잊었을 때 써요)": ["Recovery word (for a forgotten password)", "復旧ワード（パスワードを忘れたとき用）"],
+  "예: 우리 강아지 이름": ["e.g. my dog's name", "例：犬の名前"],
+  "비밀번호와 복구 단어를 둘 다 잊으면 잠금을 풀 수 없어요. 꼭 적어 두세요.": ["If you forget both the password and the recovery word, you cannot unlock. Please write them down.", "パスワードと復旧ワードを両方忘れると解除できません。必ずメモしてください。"],
+  "숫자 4~6자리로 적어 주세요.": ["Enter 4–6 digits.", "数字4～6桁で入力してください。"],
+  "두 비밀번호가 달라요.": ["The two passwords do not match.", "2つのパスワードが違います。"],
+  "복구 단어를 두 글자 이상 적어 주세요.": ["Recovery word needs at least 2 characters.", "復旧ワードは2文字以上で入力してください。"],
+  "저장하지 못했어요. 저장 공간을 확인해 주세요.": ["Could not save. Please check storage space.", "保存できませんでした。空き容量を確認してください。"],
+  "🔒 비밀번호를 설정했어요.": ["🔒 Password set.", "🔒 パスワードを設定しました。"],
+  "비밀번호": ["Password", "パスワード"],
+  "확인": ["OK", "確認"],
+  "잠시 후에 다시 해 주세요.": ["Please try again shortly.", "しばらくしてからお試しください。"],
+  "5번 틀렸어요. 30초 뒤에 다시 해 주세요.": ["5 wrong tries. Try again in 30 seconds.", "5回間違えました。30秒後にお試しください。"],
+  "비밀번호가 달라요.": ["Wrong password.", "パスワードが違います。"],
+  "🔒 비밀번호를 입력하세요": ["🔒 Enter your password", "🔒 パスワードを入力してください"],
+  "비밀번호를 잊었어요": ["Forgot password", "パスワードを忘れました"],
+  "복구 단어": ["Recovery word", "復旧ワード"],
+  "비밀번호를 만들 때 적은 복구 단어를 입력하세요. 기록은 지워지지 않아요.": ["Enter the recovery word you chose. Your records are not deleted.", "作成時の復旧ワードを入力してください。記録は消えません。"],
+  "복구 단어가 달라요.": ["Wrong recovery word.", "復旧ワードが違います。"],
+  "뒤로": ["Back", "戻る"],
+  "지금 비밀번호를 입력하세요": ["Enter the current password", "今のパスワードを入力してください"],
+  "비밀번호가 켜져 있어요.": ["Password is on.", "パスワードはオンです。"],
+  "비밀번호 바꾸기": ["Change password", "パスワードを変更"],
+  "비밀번호 끄기": ["Turn off password", "パスワードをオフ"],
+  "닫기": ["Close", "閉じる"],
+  "비밀번호를 껐어요.": ["Password turned off.", "パスワードをオフにしました。"],
 };
 
 // 日本語·English 버전은 번역이 아니라 그 나라 기준의 세금 정보를 보여줌 (한국어는 아래 TAXES·HOME 그대로)
