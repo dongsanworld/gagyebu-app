@@ -52,6 +52,39 @@ if (local) {
   ref.replaceChildren(title, list, note);
 }
 
+// 실행 표시: 내용을 적은 칸 아래에 버튼이 생기고, 누르면 '실행 완료'로 바뀜 (다시 누르면 취소)
+const checks = []; // { key: "goal" 또는 달 번호, area, card, button }
+function addCheck(key, area, card) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "done-btn";
+  button.addEventListener("click", () => {
+    const plan = (plans[year] ||= {});
+    plan.done ||= {};
+    plan.done[key] = !plan.done[key];
+    save();
+  });
+  // 실행 완료한 칸은 입력 칸 대신 가운데에 빨간 줄을 그은 글로 보여줌 (고치려면 버튼을 다시 눌러 취소)
+  const struck = document.createElement("p");
+  struck.className = "done-text";
+  area.after(struck, button);
+  checks.push({ key, area, card, button, struck });
+}
+function mark() {
+  for (const { key, area, card, button, struck } of checks) {
+    const written = !!area.value.trim();
+    const on = written && !!plans[year]?.done?.[key];
+    button.hidden = !written;
+    button.textContent = tr(on ? "✅ 실행 완료" : "☐ 실행했어요");
+    button.setAttribute("aria-pressed", on);
+    card.classList.toggle("done", on);
+    area.hidden = on;
+    struck.hidden = !on;
+    struck.textContent = on ? area.value : "";
+  }
+}
+addCheck("goal", $("plan-goal"), $("plan-goal").closest(".plan-card"));
+
 const boxes = [];
 for (let m = 0; m < 12; m++) {
   const section = document.createElement("section");
@@ -83,6 +116,7 @@ for (let m = 0; m < 12; m++) {
   section.append(label, tax, area);
   $("plan-months").append(section);
   boxes.push(area);
+  addCheck(m, area, section);
 }
 
 function show() {
@@ -91,10 +125,14 @@ function show() {
   $("goal-label").textContent = tr("{y} 목표", { y: yearName(year) });
   $("plan-goal").value = plan.goal || "";
   boxes.forEach((box, m) => (box.value = plan.months?.[m] || ""));
+  mark();
 }
 
 function save() {
-  plans[year] = { goal: $("plan-goal").value, months: boxes.map((b) => b.value) };
+  const done = { ...plans[year]?.done };
+  for (const { key, area } of checks) if (!area.value.trim() || !done[key]) delete done[key]; // 지운 내용의 표시는 없앰
+  plans[year] = { goal: $("plan-goal").value, months: boxes.map((b) => b.value), done };
+  mark();
   try {
     localStorage.setItem(PLAN_KEY, JSON.stringify(plans));
     $("plan-msg").textContent = tr("저장했어요.");
