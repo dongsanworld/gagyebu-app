@@ -329,7 +329,7 @@ html.framed body { display: none; }
 .plan-row { display: flex; gap: 8px; align-items: flex-start; }
 .plan-row textarea, .done-text { flex: 1; min-width: 0; width: auto; box-sizing: border-box; overflow: hidden; resize: none; }
 .plan-row textarea { min-height: 44px; }
-.done-btn { flex: 0 0 76px; white-space: nowrap; min-height: 44px; padding: 0 4px; font-size: 15px; border: 1px solid #d5d9e3; border-radius: 8px; background: #fff; color: #222; cursor: pointer; }
+.done-btn { flex: 0 0 88px; white-space: nowrap; min-height: 44px; padding: 0 4px; font-size: 15px; border: 1px solid #d5d9e3; border-radius: 8px; background: #fff; color: #222; cursor: pointer; }
 .done-btn[hidden] { display: none; }
 .done-btn[aria-pressed="true"] { border-color: #047857; background: #047857; color: #fff; font-weight: bold; }
 .plan-card textarea[hidden], .done-text[hidden] { display: none; }

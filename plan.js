@@ -2,9 +2,9 @@
 const PLAN_KEY = "gagyebu-plan"; // { "2027": { goal: "...", months: ["1월 계획", ...] } }
 const $ = (id) => document.getElementById(id);
 let plans = JSON.parse(localStorage.getItem(PLAN_KEY) || "{}");
-let year = Math.min(2037, Math.max(2025, new Date().getFullYear()));
+let year = Math.min(2037, Math.max(2026, new Date().getFullYear()));
 
-for (let y = 2025; y <= 2037; y++) $("plan-year").append(new Option(tr("{y} 계획", { y: yearName(y) }), y));
+for (let y = 2026; y <= 2037; y++) $("plan-year").append(new Option(tr("{y} 계획", { y: yearName(y) }), y));
 
 // 참고 자료: 달마다 내는 세금 (일반적인 납부 기한). '사업자' 표시는 장사·사업을 하는 경우만
 const TAXES = [
@@ -67,7 +67,7 @@ function paint(row) {
   const written = !!area.value.trim();
   const on = written && row.done;
   button.hidden = !written;
-  button.textContent = tr(on ? "✅ 완료" : "실행");
+  button.textContent = tr(on ? "✅ 완료" : "▶ 실행");
   button.setAttribute("aria-pressed", on);
   area.hidden = on;
   struck.hidden = !on;
@@ -82,7 +82,7 @@ function tail(list) {
   while (rows.length > 1 && !textOf(rows.at(-1)) && !textOf(rows.at(-2))) rows.pop().remove();
   if (!rows.length || textOf(rows.at(-1))) list.host.append(itemRow(list));
   const last = list.host.lastElementChild;
-  for (const row of list.host.children) row.children[0].placeholder = row === last ? (list.host.children.length === 1 ? list.hint : tr("항목 추가")) : "";
+  for (const row of list.host.children) row.children[0].placeholder = row === last ? (list.host.children.length === 1 ? list.hint : tr("메모 적기")) : "";
 }
 
 function itemRow(list, text = "", done = false) {
@@ -200,7 +200,7 @@ function save() {
 }
 
 function goTo(y) {
-  year = Math.min(2037, Math.max(2025, y));
+  year = Math.min(2037, Math.max(2026, y));
   $("plan-msg").textContent = "";
   show();
 }

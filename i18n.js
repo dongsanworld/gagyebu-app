@@ -2,7 +2,7 @@
 // 저장은 항상 원화이고, 화면의 글자와 금액만 고른 버전으로 바꿔 보여줍니다.
 // 화면에 쓰는 한국어 문장이 그대로 번역표의 열쇠입니다. 직접 적은 내용은 번역하지 않습니다.
 // 업데이트 번호(화면에는 안 보임, 새 버전 확인용). 고칠 때마다 sw.js의 CACHE 번호와 함께 올림
-const APP_VERSION = 124;
+const APP_VERSION = 125;
 const LANG_KEY = "gagyebu-lang";
 const FX_KEY = "gagyebu-fx";
 // 맨 아래 '만든이·문의' 연결 주소 (비어 있으면 글자만 보임)
@@ -190,9 +190,9 @@ const DICT = {
   "적는 대로 자동으로 저장돼요.": ["Recorded automatically as you type.", "入力すると自動で記録されます。"],
   "이전 해": ["Previous year", "前の年"],
   "다음 해": ["Next year", "次の年"],
-  "항목 추가": ["Add an item", "項目を追加"],
+  "메모 적기": ["Write a note", "メモを書く"],
   "계획 항목": ["Plan item", "計画の項目"],
-  "실행": ["Do it", "実行"],
+  "▶ 실행": ["▶ Do it", "▶ 実行"],
   "✅ 완료": ["✅ Done", "✅ 済み"],
   "📩 카드 문자 붙여넣기": ["📩 Paste card message", "📩 カードのメッセージを貼り付け"],
   "카드 문자 내용": ["Card message", "カードのメッセージ"],
