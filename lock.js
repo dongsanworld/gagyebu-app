@@ -227,8 +227,10 @@
   document.addEventListener("DOMContentLoaded", () => {
     const button = el("button", { type: "button", className: "lock-set", textContent: tr("🔒 앱 비밀번호") });
     button.addEventListener("click", settings);
-    const footer = document.querySelector("footer.maker");
-    (footer || document.querySelector(".app")).append(button);
+    // '업데이트 확인' 버튼 바로 옆에 (안내 글은 두 버튼 아래)
+    const update = document.querySelector(".update");
+    if (update) update.querySelector("p").before(button);
+    else document.querySelector(".app").append(button);
     if (mustLock()) unlock();
     else if (!saved() && !localStorage.getItem(ASKED)) ask();
   });

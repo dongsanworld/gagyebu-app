@@ -320,4 +320,6 @@ html.framed body { display: none; }
 .lock .field input { min-width: 0; padding: 12px; font: inherit; font-size: 18px; font-weight: normal; border: 1px solid #d5d9e3; border-radius: 8px; }
 .lock-msg { margin: 0; color: #e11d48; text-align: center; }
 .lock-msg:empty { display: none; }
-.lock-set { display: block; margin: 10px auto 0; padding: 9px 16px; font-size: 13px; border: 1px solid #d5d9e3; border-radius: 999px; background: #fff; color: #333; cursor: pointer; }
+.update { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
+.update button { flex: 1; max-width: 190px; min-height: 40px; padding: 8px 6px; font-size: 13px; white-space: nowrap; }
+.update p { width: 100%; }
