@@ -2,7 +2,7 @@
 // 저장은 항상 원화이고, 화면의 글자와 금액만 고른 버전으로 바꿔 보여줍니다.
 // 화면에 쓰는 한국어 문장이 그대로 번역표의 열쇠입니다. 직접 적은 내용은 번역하지 않습니다.
 // 업데이트 번호(화면에는 안 보임, 새 버전 확인용). 고칠 때마다 sw.js의 CACHE 번호와 함께 올림
-const APP_VERSION = 127;
+const APP_VERSION = 128;
 const LANG_KEY = "gagyebu-lang";
 const FX_KEY = "gagyebu-fx";
 // 맨 아래 '만든이·문의' 연결 주소 (비어 있으면 글자만 보임)
@@ -192,6 +192,10 @@ const DICT = {
   "다음 해": ["Next year", "次の年"],
   "메모 적기": ["Write a note", "メモを書く"],
   "계획 항목": ["Plan item", "計画の項目"],
+  "완료한 이 항목을 삭제할까요? 되돌릴 수 없어요.": ["Delete this completed item? This cannot be undone.", "この完了した項目を削除しますか？元に戻せません。"],
+  "{y}의 완료한 항목 {n}개를 모두 삭제할까요? 되돌릴 수 없어요.": ["Delete all {n} completed items of {y}? This cannot be undone.", "{y}の完了した項目{n}件をすべて削除しますか？元に戻せません。"],
+  "완료한 항목이 없어요.": ["There are no completed items.", "完了した項目はありません。"],
+  "🗑 완료한 항목 모두 삭제": ["🗑 Delete all completed items", "🗑 完了した項目をすべて削除"],
   "▶ 실행": ["▶ Do it", "▶ 実行"],
   "✅ 완료": ["✅ Done", "✅ 済み"],
   "📩 카드 문자 붙여넣기": ["📩 Paste card message", "📩 カードのメッセージを貼り付け"],

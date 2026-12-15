@@ -339,3 +339,6 @@ html.framed body { display: none; }
 #sms-box[hidden] { display: none; }
 #sms-box textarea { width: 100%; padding: 10px; font: inherit; font-size: 16px; border: 1px solid #d5d9e3; border-radius: 8px; resize: vertical; }
 .trip-more { margin: 14px 0 8px; padding: 8px 12px; border-radius: 8px; background: #eef2ff; color: #3730a3; font-size: 14px; font-weight: bold; text-align: center; list-style: none; }
+.del-btn { flex: 0 0 56px; min-height: 44px; padding: 0 4px; font-size: 14px; color: #b91c1c; border: 1px solid #fecaca; border-radius: 8px; background: #fff; cursor: pointer; white-space: nowrap; }
+.del-btn[hidden] { display: none; }
+#plan-clear-done { margin-top: 8px; color: #b91c1c; }

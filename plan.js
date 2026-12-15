@@ -63,7 +63,7 @@ function fit(area) {
 }
 
 function paint(row) {
-  const [area, struck, button] = row.children;
+  const [area, struck, button, del] = row.children;
   const written = !!area.value.trim();
   const on = written && row.done;
   button.hidden = !written;
@@ -72,6 +72,7 @@ function paint(row) {
   area.hidden = on;
   struck.hidden = !on;
   struck.textContent = on ? area.value : ""; // 완료한 항목은 가운데에 빨간 줄을 그은 글로 보여줌
+  del.hidden = !on; // 완료한 줄에만 삭제 버튼
   row.classList.toggle("done", on);
   if (!on) fit(area);
 }
@@ -92,7 +93,8 @@ function itemRow(list, text = "", done = false) {
   area.setAttribute("aria-label", tr("계획 항목"));
   const struck = Object.assign(document.createElement("p"), { className: "done-text" });
   const button = Object.assign(document.createElement("button"), { type: "button", className: "done-btn" });
-  row.append(area, struck, button);
+  const del = Object.assign(document.createElement("button"), { type: "button", className: "del-btn", textContent: tr("삭제") });
+  row.append(area, struck, button, del);
   row.done = done;
   paint(row);
 
@@ -126,6 +128,12 @@ function itemRow(list, text = "", done = false) {
   button.addEventListener("click", () => {
     row.done = !row.done;
     paint(row);
+    save();
+  });
+  del.addEventListener("click", () => {
+    if (!confirm(tr("완료한 이 항목을 삭제할까요? 되돌릴 수 없어요."))) return;
+    row.remove();
+    tail(list);
     save();
   });
   return row;
@@ -205,6 +213,14 @@ function goTo(y) {
   show();
 }
 
+$("plan-clear-done").addEventListener("click", () => {
+  const done = [...document.querySelectorAll(".plan-row")].filter((r) => r.done && textOf(r));
+  if (!done.length) return alert(tr("완료한 항목이 없어요."));
+  if (!confirm(tr("{y}의 완료한 항목 {n}개를 모두 삭제할까요? 되돌릴 수 없어요.", { y: yearName(year), n: done.length }))) return;
+  done.forEach((r) => r.remove());
+  lists.forEach(tail);
+  save();
+});
 $("plan-save").addEventListener("click", save); // 적는 대로 저장되지만, 눌러서 확인할 수도 있게
 $("plan-year").addEventListener("change", () => goTo(Number($("plan-year").value)));
 $("prev-year").addEventListener("click", () => goTo(year - 1));
