@@ -52,50 +52,102 @@ if (local) {
   ref.replaceChildren(title, list, note);
 }
 
-// 실행 표시: 내용을 적은 칸 아래에 버튼이 생기고, 누르면 '실행 완료'로 바뀜 (다시 누르면 취소)
-const checks = []; // { key: "goal" 또는 달 번호, area, card, button }
-function addCheck(key, area, card) {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = "done-btn";
-  button.addEventListener("click", () => {
-    const plan = (plans[year] ||= {});
-    plan.done ||= {};
-    plan.done[key] = !plan.done[key];
+// 항목마다 '실행' 버튼: 한 줄이 한 항목. 누르면 '완료'가 되고 글에 빨간 줄이 그어짐 (다시 누르면 취소)
+// 저장 모양: months[m]은 항목을 줄바꿈으로 이은 글, done[칸]은 항목 순서대로 완료 여부 (옛 기록도 그대로 읽음)
+const lists = []; // { key: "goal" 또는 달 번호, host, hint }
+const textOf = (row) => row.children[0].value.trim();
+
+function fit(area) {
+  area.style.height = "auto";
+  if (area.scrollHeight) area.style.height = area.scrollHeight + "px";
+}
+
+function paint(row) {
+  const [area, struck, button] = row.children;
+  const written = !!area.value.trim();
+  const on = written && row.done;
+  button.hidden = !written;
+  button.textContent = tr(on ? "✅ 완료" : "실행");
+  button.setAttribute("aria-pressed", on);
+  area.hidden = on;
+  struck.hidden = !on;
+  struck.textContent = on ? area.value : ""; // 완료한 항목은 가운데에 빨간 줄을 그은 글로 보여줌
+  row.classList.toggle("done", on);
+  if (!on) fit(area);
+}
+
+// 맨 아래에는 항상 빈 줄 하나 (여기에 적으면 새 항목)
+function tail(list) {
+  const rows = [...list.host.children];
+  while (rows.length > 1 && !textOf(rows.at(-1)) && !textOf(rows.at(-2))) rows.pop().remove();
+  if (!rows.length || textOf(rows.at(-1))) list.host.append(itemRow(list));
+  const last = list.host.lastElementChild;
+  for (const row of list.host.children) row.children[0].placeholder = row === last ? (list.host.children.length === 1 ? list.hint : tr("항목 추가")) : "";
+}
+
+function itemRow(list, text = "", done = false) {
+  const row = document.createElement("div");
+  row.className = "plan-row";
+  const area = Object.assign(document.createElement("textarea"), { rows: 1, value: text });
+  area.setAttribute("aria-label", tr("계획 항목"));
+  const struck = Object.assign(document.createElement("p"), { className: "done-text" });
+  const button = Object.assign(document.createElement("button"), { type: "button", className: "done-btn" });
+  row.append(area, struck, button);
+  row.done = done;
+  paint(row);
+
+  area.addEventListener("input", () => {
+    // 여러 줄을 붙여넣으면 한 줄씩 항목으로 나눔
+    const parts = area.value.split(/\r?\n/).map((t) => t.trim());
+    if (parts.length > 1) {
+      area.value = parts[0];
+      let prev = row;
+      for (const t of parts.slice(1).filter(Boolean)) {
+        const next = itemRow(list, t);
+        prev.after(next);
+        prev = next;
+      }
+    }
+    paint(row);
+    tail(list);
     save();
   });
-  // 실행 완료한 칸은 입력 칸 대신 가운데에 빨간 줄을 그은 글로 보여줌 (고치려면 버튼을 다시 눌러 취소)
-  const struck = document.createElement("p");
-  struck.className = "done-text";
-  area.after(struck, button);
-  checks.push({ key, area, card, button, struck });
+  area.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" || e.isComposing) return;
+    e.preventDefault(); // 줄바꿈 대신 다음 항목으로
+    if (!textOf(row)) return;
+    tail(list);
+    row.nextElementSibling?.children[0].focus();
+  });
+  area.addEventListener("focus", () => {
+    // 다른 항목을 적기 시작하면 중간의 빈 줄은 치움
+    for (const l of lists) for (const r of [...l.host.children]) if (r !== row && r !== l.host.lastElementChild && !textOf(r)) r.remove();
+  });
+  button.addEventListener("click", () => {
+    row.done = !row.done;
+    paint(row);
+    save();
+  });
+  return row;
 }
-function mark() {
-  for (const { key, area, card, button, struck } of checks) {
-    const written = !!area.value.trim();
-    const on = written && !!plans[year]?.done?.[key];
-    button.hidden = !written;
-    button.textContent = tr(on ? "✅ 실행 완료" : "☐ 실행했어요");
-    button.setAttribute("aria-pressed", on);
-    card.classList.toggle("done", on);
-    area.hidden = on;
-    struck.hidden = !on;
-    struck.textContent = on ? area.value : "";
-  }
-}
-addCheck("goal", $("plan-goal"), $("plan-goal").closest(".plan-card"));
 
-const boxes = [];
+function fillList(list, text, flags) {
+  const lines = String(text || "").split("\n").map((t) => t.trim()).filter(Boolean);
+  const all = flags === true; // 처음 만든 방식: 칸 전체 완료
+  list.host.replaceChildren(...lines.map((t, i) => itemRow(list, t, all || !!flags?.[i])));
+  tail(list);
+}
+
+for (const list of [{ key: "goal", host: $("plan-goal"), hint: tr("예: 1년에 600만 원 모으기, 보험 점검하기") }]) lists.push(list);
+
 for (let m = 0; m < 12; m++) {
   const section = document.createElement("section");
   section.className = "plan-card";
   const label = document.createElement("label");
-  label.htmlFor = "plan-" + m;
   label.textContent = monthName(m);
-  const area = document.createElement("textarea");
-  area.id = "plan-" + m;
-  area.rows = 3;
-  area.placeholder = tr("이 달의 계획 ({home})", { home: local ? local.home[m] : HOME[m] });
+  const host = document.createElement("div");
+  host.className = "plan-items";
+  const hint = tr("이 달의 계획 ({home})", { home: local ? local.home[m] : HOME[m] });
   const tax = document.createElement("div");
   tax.className = "tax-ref";
   const title = document.createElement("strong");
@@ -113,26 +165,32 @@ for (let m = 0; m < 12; m++) {
   }
   tax.append(title, list);
   tax.hidden = !list.children.length; // 낼 세금이 없는 달
-  section.append(label, tax, area);
+  section.append(label, tax, host);
   $("plan-months").append(section);
-  boxes.push(area);
-  addCheck(m, area, section);
+  lists.push({ key: m, host, hint });
 }
 
 function show() {
   const plan = plans[year] || {};
   $("plan-year").value = year;
   $("goal-label").textContent = tr("{y} 목표", { y: yearName(year) });
-  $("plan-goal").value = plan.goal || "";
-  boxes.forEach((box, m) => (box.value = plan.months?.[m] || ""));
-  mark();
+  for (const list of lists) {
+    fillList(list, list.key === "goal" ? plan.goal : plan.months?.[list.key], plan.done?.[list.key]);
+  }
+  for (const area of document.querySelectorAll(".plan-row textarea")) fit(area);
 }
 
 function save() {
-  const done = { ...plans[year]?.done };
-  for (const { key, area } of checks) if (!area.value.trim() || !done[key]) delete done[key]; // 지운 내용의 표시는 없앰
-  plans[year] = { goal: $("plan-goal").value, months: boxes.map((b) => b.value), done };
-  mark();
+  const out = { goal: "", months: [], done: {} };
+  for (const list of lists) {
+    const rows = [...list.host.children].filter(textOf);
+    const text = rows.map(textOf).join("\n");
+    if (list.key === "goal") out.goal = text;
+    else out.months[list.key] = text;
+    const flags = rows.map((r) => !!r.done);
+    if (flags.some(Boolean)) out.done[list.key] = flags; // 지운 항목의 표시는 저절로 없어짐
+  }
+  plans[year] = out;
   try {
     localStorage.setItem(PLAN_KEY, JSON.stringify(plans));
     $("plan-msg").textContent = tr("저장했어요.");
@@ -147,7 +205,6 @@ function goTo(y) {
   show();
 }
 
-for (const box of [$("plan-goal"), ...boxes]) box.addEventListener("input", save);
 $("plan-save").addEventListener("click", save); // 적는 대로 저장되지만, 눌러서 확인할 수도 있게
 $("plan-year").addEventListener("change", () => goTo(Number($("plan-year").value)));
 $("prev-year").addEventListener("click", () => goTo(year - 1));

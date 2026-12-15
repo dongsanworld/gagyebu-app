@@ -325,10 +325,13 @@ html.framed body { display: none; }
 .update p { width: 100%; }
 
 /* 연간계획의 실행 표시 (plan.js) */
-.done-btn { display: block; width: 100%; min-height: 42px; margin-top: 8px; font-size: 15px; border: 1px solid #d5d9e3; border-radius: 8px; background: #fff; color: #222; cursor: pointer; }
+.plan-items { display: flex; flex-direction: column; gap: 6px; }
+.plan-row { display: flex; gap: 8px; align-items: flex-start; }
+.plan-row textarea, .done-text { flex: 1; min-width: 0; width: auto; box-sizing: border-box; overflow: hidden; resize: none; }
+.plan-row textarea { min-height: 44px; }
+.done-btn { flex: 0 0 76px; white-space: nowrap; min-height: 44px; padding: 0 4px; font-size: 15px; border: 1px solid #d5d9e3; border-radius: 8px; background: #fff; color: #222; cursor: pointer; }
 .done-btn[hidden] { display: none; }
 .done-btn[aria-pressed="true"] { border-color: #047857; background: #047857; color: #fff; font-weight: bold; }
-.plan-card.done { background: #ecfdf5; box-shadow: inset 0 0 0 2px #10b981; }
 .plan-card textarea[hidden], .done-text[hidden] { display: none; }
 .done-text { margin: 0; padding: 10px; border-radius: 8px; background: #fff; font-size: 16px; color: #4b5563; white-space: pre-wrap; overflow-wrap: anywhere; text-decoration: line-through; text-decoration-color: #e11d48; text-decoration-thickness: 2px; }
 
