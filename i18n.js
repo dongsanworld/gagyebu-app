@@ -2,7 +2,7 @@
 // 저장은 항상 원화이고, 화면의 글자와 금액만 고른 버전으로 바꿔 보여줍니다.
 // 화면에 쓰는 한국어 문장이 그대로 번역표의 열쇠입니다. 직접 적은 내용은 번역하지 않습니다.
 // 업데이트 번호(화면에는 안 보임, 새 버전 확인용). 고칠 때마다 sw.js의 CACHE 번호와 함께 올림
-const APP_VERSION = 128;
+const APP_VERSION = 130;
 const LANG_KEY = "gagyebu-lang";
 const FX_KEY = "gagyebu-fx";
 // 맨 아래 '만든이·문의' 연결 주소 (비어 있으면 글자만 보임)
@@ -85,6 +85,9 @@ const DICT = {
   "🛒 {m} 변동지출": ["🛒 {m} variable expenses", "🛒 {m}の変動支出"],
   "{d} 합계 ": ["{d} total ", "{d}の合計 "],
   "수정": ["Edit", "編集"],
+  "이 파일의 내역 {a}건, 고정지출 {b}건, 연간계획 메모를 지금 내용에 더해요.\n지금 내용은 지워지지 않아요. 더할까요?": ["This file adds {a} records, {b} fixed expenses and yearly plan notes to what you have now.\nNothing you have now is deleted. Add them?", "このファイルの記録{a}件、固定支出{b}件、年間計画メモを今の内容に追加します。\n今の内容は消えません。追加しますか？"],
+  "더했어요.": ["Added.", "追加しました。"],
+  "이미 모두 들어 있어요.": ["Everything is already in.", "すべて入っています。"],
   "삭제": ["Delete", "削除"],
   "수정 완료": ["Finish editing", "修正を完了"],
   "매월": ["Monthly", "毎月"],

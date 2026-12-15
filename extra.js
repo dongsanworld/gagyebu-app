@@ -396,12 +396,55 @@ function applyBackup(data) {
   render();
 }
 
+// '더하기' 파일(merge): 지금 내용은 그대로 두고, 파일의 내역·고정지출·메모를 더함. 같은 번호는 건너뛰어서 두 번 불러와도 겹치지 않음
+function mergeBackup(data) {
+  stopEdit();
+  resetFixedForm();
+  const have = new Set(items.map((x) => x.id));
+  const haveFixed = new Set(fixed.map((x) => x.id));
+  items = [...items, ...data.items.filter((x) => !have.has(x.id))];
+  fixed = [...fixed, ...data.fixed.filter((x) => !haveFixed.has(x.id))];
+  save();
+  saveFixed();
+  const names = (a) => (Array.isArray(a) ? a.filter((n) => typeof n === "string" && n) : []);
+  const addNames = (target, extra) => target.splice(0, target.length, ...sortCategories([...new Set([...target, ...names(extra)])]));
+  addNames(CATEGORIES, data.categories?.variable);
+  addNames(FIXED_CATEGORIES, data.categories?.fixed);
+  saveCategories();
+  refreshSelects();
+  // 연간계획 메모: 이미 적은 글은 그대로 두고, 없는 줄만 뒤에 더함
+  if (data.plan && typeof data.plan === "object") {
+    const plans = JSON.parse(localStorage.getItem("gagyebu-plan") || "{}");
+    for (const [year, add] of Object.entries(data.plan)) {
+      const mine = (plans[year] ||= { goal: "", months: [], done: {} });
+      mine.months ||= [];
+      (add.months || []).forEach((text, m) => {
+        const lines = String(mine.months[m] || "").split("\n").filter(Boolean);
+        for (const line of String(text || "").split("\n").filter(Boolean)) if (!lines.includes(line)) lines.push(line);
+        mine.months[m] = lines.join("\n");
+      });
+    }
+    localStorage.setItem("gagyebu-plan", JSON.stringify(plans));
+  }
+  render();
+}
+
 $("backup-load").addEventListener("click", () => $("backup-file").click());
 $("backup-file").addEventListener("change", async () => {
   const file = $("backup-file").files[0];
   if (!file) return;
   try {
     const data = readBackup(await file.text());
+    if (data.merge === true) {
+      const more = data.items.filter((x) => !items.some((y) => y.id === x.id)).length;
+      if (!more && data.fixed.every((f) => fixed.some((y) => y.id === f.id))) $("backup-msg").textContent = tr("이미 모두 들어 있어요.");
+      else if (confirm(tr("이 파일의 내역 {a}건, 고정지출 {b}건, 연간계획 메모를 지금 내용에 더해요.\n지금 내용은 지워지지 않아요. 더할까요?", { a: more, b: data.fixed.filter((f) => !fixed.some((y) => y.id === f.id)).length }))) {
+        mergeBackup(data);
+        $("backup-msg").textContent = tr("더했어요.");
+      }
+      $("backup-file").value = "";
+      return;
+    }
     const question = tr("백업 파일에는 내역 {a}건, 고정지출 {b}건이 있어요.\n지금 내용(내역 {c}건)은 지워지고 파일 내용으로 바뀝니다. 불러올까요?", { a: data.items.length, b: data.fixed.length, c: items.length });
     if (confirm(question)) {
       applyBackup(data);
