@@ -2,7 +2,7 @@
 // 저장은 항상 원화이고, 화면의 글자와 금액만 고른 버전으로 바꿔 보여줍니다.
 // 화면에 쓰는 한국어 문장이 그대로 번역표의 열쇠입니다. 직접 적은 내용은 번역하지 않습니다.
 // 업데이트 번호(화면에는 안 보임, 새 버전 확인용). 고칠 때마다 sw.js의 CACHE 번호와 함께 올림
-const APP_VERSION = 118;
+const APP_VERSION = 119;
 const LANG_KEY = "gagyebu-lang";
 const FX_KEY = "gagyebu-fx";
 // 맨 아래 '만든이·문의' 연결 주소 (비어 있으면 글자만 보임)
@@ -258,7 +258,7 @@ const DICT = {
   "비밀번호": ["Password", "パスワード"],
   "확인": ["OK", "確認"],
   "잠시 후에 다시 해 주세요.": ["Please try again shortly.", "しばらくしてからお試しください。"],
-  "5번 틀렸어요. 30초 뒤에 다시 해 주세요.": ["5 wrong tries. Try again in 30 seconds.", "5回間違えました。30秒後にお試しください。"],
+  "여러 번 틀렸어요. 잠시 후에 다시 해 주세요.": ["Too many wrong tries. Please try again shortly.", "何度も間違えました。しばらくしてからお試しください。"],
   "비밀번호가 달라요.": ["Wrong password.", "パスワードが違います。"],
   "🔒 비밀번호를 입력하세요": ["🔒 Enter your password", "🔒 パスワードを入力してください"],
   "비밀번호를 잊었어요": ["Forgot password", "パスワードを忘れました"],

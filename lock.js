@@ -7,6 +7,9 @@
   const LEFT = "gagyebu-left"; // 앱에서 나간 시각
   const AWAY = 60 * 1000; // 1분 넘게 나갔다 오면 다시 잠금
 
+  // 다른 사이트가 이 앱을 몰래 끼워 넣어 누르게 하지 못하게
+  if (window.top !== window.self) return document.documentElement.classList.add("framed");
+
   if (!window.crypto?.subtle) return; // https나 localhost가 아니면 쓸 수 없음
 
   const saved = () => JSON.parse(localStorage.getItem(KEY) || "null");
@@ -18,10 +21,29 @@
     document.documentElement.classList.add("locked");
   }
 
-  const hash = async (salt, text) => {
-    const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(salt + ":" + text));
-    return [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  const ROUNDS = 310000; // 여러 번 섞어서, 저장된 값으로 비밀번호를 알아맞히기 어렵게 (PBKDF2)
+  const hex = (bytes) => [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  const hash = async (salt, text, rounds) => {
+    const data = new TextEncoder();
+    // rounds가 없는 것은 처음 방식으로 만든 비밀번호 (그대로 열리게)
+    if (!rounds) return hex(await crypto.subtle.digest("SHA-256", data.encode(salt + ":" + text)));
+    const key = await crypto.subtle.importKey("raw", data.encode(text), "PBKDF2", false, ["deriveBits"]);
+    return hex(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: data.encode(salt), iterations: rounds }, key, 256));
   };
+
+  // 틀린 횟수는 저장해 둠 (앱을 다시 열어도 이어짐). 5번마다 30초씩, 점점 길게 기다림
+  const TRIES = "gagyebu-lock-tries";
+  const tries = () => JSON.parse(localStorage.getItem(TRIES) || "null") || { wrong: 0, until: 0 };
+  const waiting = () => Date.now() < tries().until;
+  const missed = () => {
+    const t = tries();
+    t.wrong++;
+    const stop = t.wrong % 5 === 0;
+    if (stop) t.until = Date.now() + (t.wrong / 5) * 30 * 1000;
+    localStorage.setItem(TRIES, JSON.stringify(t));
+    return stop;
+  };
+  const passed = () => localStorage.removeItem(TRIES);
   const plain = (word) => word.replace(/\s/g, "").toLowerCase(); // 복구 단어는 띄어쓰기·대소문자 무시
 
   let box = null; // 지금 떠 있는 잠금 화면
@@ -106,10 +128,11 @@
         if (pin.input.value !== again.input.value) return tr("두 비밀번호가 달라요.");
         if (plain(word.input.value).length < 2) return tr("복구 단어를 두 글자 이상 적어 주세요.");
         const salt = crypto.randomUUID();
-        const lock = { salt, pin: await hash(salt, pin.input.value), word: await hash(salt, plain(word.input.value)) };
+        const lock = { salt, rounds: ROUNDS, pin: await hash(salt, pin.input.value, ROUNDS), word: await hash(salt, plain(word.input.value), ROUNDS) };
         try {
           localStorage.setItem(KEY, JSON.stringify(lock));
           localStorage.setItem(ASKED, "1");
+          passed();
         } catch {
           return tr("저장하지 못했어요. 저장 공간을 확인해 주세요.");
         }
@@ -124,22 +147,19 @@
   // 비밀번호 확인. 맞으면 then()
   function enter(title, then, extra) {
     const pin = pinField("비밀번호");
-    let wrong = 0;
-    let until = 0;
     screen({
       title,
       fields: [pin],
       ok: "확인",
       async onOk() {
-        if (Date.now() < until) return tr("잠시 후에 다시 해 주세요.");
+        if (waiting()) return tr("잠시 후에 다시 해 주세요.");
         const lock = saved();
-        if (!lock || (await hash(lock.salt, pin.input.value)) === lock.pin) return then();
-        pin.input.value = "";
-        if (++wrong % 5 === 0) {
-          until = Date.now() + 30 * 1000;
-          return tr("5번 틀렸어요. 30초 뒤에 다시 해 주세요.");
+        if (!lock || (await hash(lock.salt, pin.input.value, lock.rounds)) === lock.pin) {
+          passed();
+          return then();
         }
-        return tr("비밀번호가 달라요.");
+        pin.input.value = "";
+        return tr(missed() ? "여러 번 틀렸어요. 잠시 후에 다시 해 주세요." : "비밀번호가 달라요.");
       },
       subs: extra,
     });
@@ -162,8 +182,12 @@
       fields: [word],
       ok: "확인",
       async onOk() {
+        if (waiting()) return tr("잠시 후에 다시 해 주세요.");
         const lock = saved();
-        if (lock && (await hash(lock.salt, plain(word.input.value))) !== lock.word) return tr("복구 단어가 달라요.");
+        if (lock && (await hash(lock.salt, plain(word.input.value), lock.rounds)) !== lock.word) {
+          return tr(missed() ? "여러 번 틀렸어요. 잠시 후에 다시 해 주세요." : "복구 단어가 달라요.");
+        }
+        passed();
         localStorage.removeItem(KEY);
         sessionStorage.setItem(OPEN, "1");
         setup(); // 새 비밀번호 만들기 (취소하면 잠금 없이 열림)
