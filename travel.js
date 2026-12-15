@@ -4,7 +4,8 @@ const COSTS = ["항공권", "숙박비", "렌트", "교통비", "식비", "관�
 const $ = (id) => document.getElementById(id);
 let trips = JSON.parse(localStorage.getItem(TRIP_KEY) || "[]");
 let editingId = null;
-const MAX_TRIPS = 20;
+const BASE_TRIPS = 20; // 처음 보이는 칸 수. 넘으면 '추가 기록' 칸이 이어짐
+const MAX_TRIPS = 100; // 폰 저장 공간을 지키기 위한 넉넉한 한도
 
 // 달러·엔은 마지막으로 받은 환율로 원화 계산 (예상 경비라 볼 때마다 새 환율 적용)
 function costWon(cost) {
@@ -84,7 +85,7 @@ function renderTotal() {
 
 function renderList() {
   const sorted = [...trips].sort((a, b) => a.start.localeCompare(b.start));
-  $("trip-list").replaceChildren(...sorted.map((t) => {
+  const cards = sorted.map((t) => {
     const li = document.createElement("li");
     li.className = "plan-card";
     const add = (tag, text, className) => {
@@ -125,15 +126,24 @@ function renderList() {
       actions.append(b);
     }
     return li;
-  }));
-  // 남은 자리는 번호만 있는 빈 칸으로 보여줌 (모두 20칸)
-  for (let n = trips.length + 1; n <= MAX_TRIPS; n++) {
+  });
+  // 21번째부터는 '추가 기록' 구분선을 넣어 이어서 보여줌
+  if (cards.length > BASE_TRIPS) {
+    const more = document.createElement("li");
+    more.className = "trip-more";
+    more.textContent = tr("➕ 추가 기록 ({n}번째부터)", { n: BASE_TRIPS + 1 });
+    cards.splice(BASE_TRIPS, 0, more);
+  }
+  $("trip-list").replaceChildren(...cards);
+  // 남은 자리는 번호만 있는 빈 칸으로 보여줌 (기본 20칸, 가득 차면 다음 칸 하나)
+  const slots = Math.min(MAX_TRIPS, Math.max(BASE_TRIPS, trips.length + 1));
+  for (let n = trips.length + 1; n <= slots; n++) {
     const li = document.createElement("li");
     li.className = "trip-slot";
     li.textContent = tr("{n}. 비어 있음", { n });
     $("trip-list").append(li);
   }
-  $("trip-count").textContent = tr("{n} / {max}곳", { n: trips.length, max: MAX_TRIPS });
+  $("trip-count").textContent = tr("{n}곳", { n: trips.length });
 }
 
 function store() {

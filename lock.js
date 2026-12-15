@@ -110,7 +110,7 @@
       note: "설정하면 가계부를 열 때 비밀번호를 물어봐요. 나중에 맨 아래 '앱 비밀번호'에서 바꿀 수 있어요.",
       ok: "설정하기",
       onOk: () => setup(later),
-      subs: [subButton("설정 안 함", later)],
+      subs: [subButton("비밀번호 없이 접속", later)],
     });
   }
 

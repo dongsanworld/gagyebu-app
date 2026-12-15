@@ -2,7 +2,7 @@
 // 저장은 항상 원화이고, 화면의 글자와 금액만 고른 버전으로 바꿔 보여줍니다.
 // 화면에 쓰는 한국어 문장이 그대로 번역표의 열쇠입니다. 직접 적은 내용은 번역하지 않습니다.
 // 업데이트 번호(화면에는 안 보임, 새 버전 확인용). 고칠 때마다 sw.js의 CACHE 번호와 함께 올림
-const APP_VERSION = 125;
+const APP_VERSION = 127;
 const LANG_KEY = "gagyebu-lang";
 const FX_KEY = "gagyebu-fx";
 // 맨 아래 '만든이·문의' 연결 주소 (비어 있으면 글자만 보임)
@@ -241,7 +241,8 @@ const DICT = {
   "환율 {date} 기준으로 원화 계산 (참고용)": ["Converted at the {date} rate (for reference)", "{date}のレートで換算(参考)"],
   "환율을 아직 받지 못해 달러·엔 금액은 합계에서 빠졌어요.": ["No exchange rate yet, so USD/JPY amounts are not in the total.", "為替レート未取得のため、ドル・円は合計に含まれていません。"],
   "{n}. 비어 있음": ["{n}. Empty", "{n}. 空き"],
-  "{n} / {max}곳": ["{n} / {max} trips", "{n} / {max}件"],
+  "{n}곳": ["{n} trips", "{n}件"],
+  "➕ 추가 기록 ({n}번째부터)": ["➕ More trips (from #{n})", "➕ 追加の記録({n}件目から)"],
   "여행은 {max}곳까지 저장할 수 있어요. 지난 여행을 삭제해 주세요.": ["You can record up to {max} trips. Delete an old one.", "旅行は{max}件まで記録できます。古い旅行を削除してください。"],
   "저장했어요. 아래 '저장한 여행'에서 볼 수 있어요.": ["Recorded. See it under \"Recorded trips\" below.", "記録しました。下の「記録した旅行」で確認できます。"],
   "\"{name}\" 여행계획을 삭제할까요?": ["Delete the trip \"{name}\"?", "旅行計画「{name}」を削除しますか?"],
@@ -251,7 +252,7 @@ const DICT = {
   "🔒 앱 비밀번호를 설정할까요?": ["🔒 Set an app password?", "🔒 アプリのパスワードを設定しますか？"],
   "설정하면 가계부를 열 때 비밀번호를 물어봐요. 나중에 맨 아래 '앱 비밀번호'에서 바꿀 수 있어요.": ["You will be asked for it when you open the app. You can change this later with 'App password' at the bottom.", "設定すると、家計簿を開くときにパスワードを聞きます。あとで一番下の「アプリのパスワード」で変更できます。"],
   "설정하기": ["Set password", "設定する"],
-  "설정 안 함": ["Not now", "設定しない"],
+  "비밀번호 없이 접속": ["Continue without a password", "パスワードなしで使う"],
   "🔒 비밀번호 만들기": ["🔒 Create a password", "🔒 パスワードを作る"],
   "비밀번호 (숫자 4~6자리)": ["Password (4–6 digits)", "パスワード（数字4～6桁）"],
   "비밀번호 한 번 더": ["Password again", "もう一度パスワード"],

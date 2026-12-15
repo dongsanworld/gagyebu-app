@@ -338,3 +338,4 @@ html.framed body { display: none; }
 /* 카드 문자 붙여넣기 칸 */
 #sms-box[hidden] { display: none; }
 #sms-box textarea { width: 100%; padding: 10px; font: inherit; font-size: 16px; border: 1px solid #d5d9e3; border-radius: 8px; resize: vertical; }
+.trip-more { margin: 14px 0 8px; padding: 8px 12px; border-radius: 8px; background: #eef2ff; color: #3730a3; font-size: 14px; font-weight: bold; text-align: center; list-style: none; }
