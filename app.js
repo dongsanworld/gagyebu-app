@@ -583,6 +583,22 @@ function readShared() {
 window.addEventListener("hashchange", readShared);
 readShared();
 
+// 복사해 둔 카드 문자를 한 번 눌러 기록. 복사한 글을 읽을 수 없으면 붙여넣는 칸을 보여줌
+function pasteSms(text) {
+  $("sms-box").hidden = true;
+  $("sms-text").value = "";
+  applySms(text);
+}
+$("sms-paste").addEventListener("click", async () => {
+  const text = await navigator.clipboard?.readText().catch(() => "");
+  if (text?.trim()) return pasteSms(text);
+  $("sms-box").hidden = false;
+  $("sms-text").focus();
+});
+$("sms-add").addEventListener("click", () => {
+  if ($("sms-text").value.trim()) pasteSms($("sms-text").value);
+});
+
 // 서비스 워커 등록 (설치형 앱 + 오프라인 사용을 위해)
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js");

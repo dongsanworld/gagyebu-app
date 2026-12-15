@@ -148,6 +148,11 @@
     <section id="day-panel">
       <h2 class="with-desc">🛒 변동지출 <small>식비, 외식, 교통처럼 그때그때 쓰는 돈을 적어 두세요.</small></h2>
       <p id="form-date" class="total"></p>
+      <button type="button" id="sms-paste" class="wide">📩 카드 문자 붙여넣기</button>
+      <div id="sms-box" class="form" hidden>
+        <textarea id="sms-text" rows="4" aria-label="카드 문자 내용" placeholder="여기를 길게 눌러 카드 문자를 붙여넣으세요"></textarea>
+        <button type="button" id="sms-add" class="sub">문자 내용 기록하기</button>
+      </div>
       <button type="button" id="variable-cat-edit-2" class="wide">✏️ 분류 수정</button>
       <form id="form" class="form">
         <input type="date" id="edit-date" min="2025-01-01" max="2037-12-31" aria-label="쓴 날짜">
